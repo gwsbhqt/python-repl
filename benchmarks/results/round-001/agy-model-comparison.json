@@ -1,0 +1,109 @@
+{
+  "source": "Initial official desktop session configuration and per-turn actual model route; this comparison records only exposed values. The per-turn tool schemas and native messages are separately content-addressed in each group.",
+  "expected_and_observed_route": "gemini-4-hydrogen-high",
+  "campaigns": {
+    "A": {
+      "standard": {
+        "desktop_model_selector": "MODEL_PLACEHOLDER_M525",
+        "command_execution_policy": "",
+        "registered_project_folder_count": 0,
+        "builtin_cascade_config_present": false,
+        "explicit_session_model_sampler": {
+          "temperature": null,
+          "topP": null,
+          "topK": null,
+          "seed": null,
+          "maxOutputTokens": null,
+          "thinkingBudget": null
+        }
+      },
+      "pinned_repl": {
+        "desktop_model_selector": "MODEL_PLACEHOLDER_M525",
+        "command_execution_policy": "",
+        "registered_project_folder_count": 0,
+        "builtin_cascade_config_present": false,
+        "explicit_session_model_sampler": {
+          "temperature": null,
+          "topP": null,
+          "topK": null,
+          "seed": null,
+          "maxOutputTokens": null,
+          "thinkingBudget": null
+        }
+      },
+      "matches_for_observed_fields": true,
+      "null_sampling_values": "The dedicated session metadata does not expose these requested or effective sampler values. No wire-level equality claim is made."
+    },
+    "B": {
+      "standard": {
+        "desktop_model_selector": "MODEL_PLACEHOLDER_M525",
+        "command_execution_policy": "",
+        "registered_project_folder_count": 0,
+        "builtin_cascade_config_present": false,
+        "explicit_session_model_sampler": {
+          "temperature": null,
+          "topP": null,
+          "topK": null,
+          "seed": null,
+          "maxOutputTokens": null,
+          "thinkingBudget": null
+        }
+      },
+      "pinned_repl": {
+        "desktop_model_selector": "MODEL_PLACEHOLDER_M525",
+        "command_execution_policy": "",
+        "registered_project_folder_count": 0,
+        "builtin_cascade_config_present": false,
+        "explicit_session_model_sampler": {
+          "temperature": null,
+          "topP": null,
+          "topK": null,
+          "seed": null,
+          "maxOutputTokens": null,
+          "thinkingBudget": null
+        }
+      },
+      "matches_for_observed_fields": true,
+      "null_sampling_values": "The dedicated session metadata does not expose these requested or effective sampler values. No wire-level equality claim is made."
+    },
+    "C": {
+      "standard": {
+        "desktop_model_selector": "MODEL_PLACEHOLDER_M525",
+        "command_execution_policy": "",
+        "registered_project_folder_count": 0,
+        "builtin_cascade_config_present": false,
+        "explicit_session_model_sampler": {
+          "temperature": null,
+          "topP": null,
+          "topK": null,
+          "seed": null,
+          "maxOutputTokens": null,
+          "thinkingBudget": null
+        }
+      },
+      "pinned_repl": {
+        "desktop_model_selector": "MODEL_PLACEHOLDER_M525",
+        "command_execution_policy": "",
+        "registered_project_folder_count": 0,
+        "builtin_cascade_config_present": false,
+        "explicit_session_model_sampler": {
+          "temperature": null,
+          "topP": null,
+          "topK": null,
+          "seed": null,
+          "maxOutputTokens": null,
+          "thinkingBudget": null
+        }
+      },
+      "matches_for_observed_fields": true,
+      "null_sampling_values": "The dedicated session metadata does not expose these requested or effective sampler values. No wire-level equality claim is made."
+    }
+  },
+  "tool_and_business_parameter_evidence": {
+    "issued_business_questions": "repl-{A,B,C}/matched-inputs.json",
+    "one_row_per_tool_invocation": "repl-{A,B,C}/tool-argument-equivalence.json",
+    "native_tool_schema_full_text_reference": "repl-{A,B,C}/model-inputs/index.jsonl with adjacent text/<sha256>",
+    "observed_tool_name_counts": "repl-{A,B,C}/declared-tools.json",
+    "exact_predelivery_source_fingerprint": "runtime-attestation.json"
+  }
+}

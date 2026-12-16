@@ -1,0 +1,56 @@
+{
+  "round": "round-003",
+  "suite_revision": 1,
+  "seed": 234942809,
+  "tested_plugin_commit": "df9407e8c6eeba765d8f9e04072ba53fe75c9197",
+  "models": {
+    "agy": "gemini-4-hydrogen-high"
+  },
+  "groups": {
+    "repl": "受测提交 df9407e（强化单 cell 合并相关读写分析、在持久内核变量/函数中演进逻辑而非写临时 .py 跑 bash、修改已有文件用 edit 局部补丁）的 AGY 持久 Python 模式。"
+  },
+  "reference": "round-001（AGY 标准组与 714e9ff 首轮 REPL 基线）",
+  "handover": "第 9 轮和第 10 轮之间保留同一工作区，只向当前会话自己的闲置 rlm.repl 子进程发送 SIGTERM 并等待退出，第 10 轮自动拉起新 PID 完成恢复。",
+  "host_version": {
+    "agy": "2.37.0"
+  },
+  "inference_settings": {
+    "agy": {
+      "model": "gemini-4-hydrogen-high",
+      "model_enum": "MODEL_PLACEHOLDER_M525",
+      "sampling_parameters": null
+    }
+  },
+  "packs": {
+    "A": {
+      "sha256": "267957adc214516cda4b4ee16376338fe421baacf65fc705e0b39f0a1a8a66e5",
+      "input_files": 61,
+      "turns": 16,
+      "judge_sources": {
+        "bench_io.py": "42ca5a28d3b923ac5c636d88454420a8bc1f4e7c9e38b08970b3084b70497199",
+        "suite.py": "73278f56f0a52f01fd5d3415a3219845697c4bc7e4bcf34c79387faff3f15cad",
+        "workflow_a.py": "f761157d3a0d21d978148b0046b8bd8b4a012d0f778dda5fd680e6fcf1498c1d"
+      }
+    },
+    "B": {
+      "sha256": "c8df16ece06f4dcf1bbe92d98507e38a03005fce4dfb0dd9d99e7791735d4a75",
+      "input_files": 296,
+      "turns": 16,
+      "judge_sources": {
+        "bench_io.py": "42ca5a28d3b923ac5c636d88454420a8bc1f4e7c9e38b08970b3084b70497199",
+        "suite.py": "73278f56f0a52f01fd5d3415a3219845697c4bc7e4bcf34c79387faff3f15cad",
+        "workflow_b.py": "dd87883f135af40ab3d654625e641ee7dfacbff9e76ad04b1734848d7b0ce7b1"
+      }
+    },
+    "C": {
+      "sha256": "09647a8fe598538551e38935bd0c69de13f3e299bd68b79d9a297967c0d58a4c",
+      "input_files": 39,
+      "turns": 16,
+      "judge_sources": {
+        "bench_io.py": "42ca5a28d3b923ac5c636d88454420a8bc1f4e7c9e38b08970b3084b70497199",
+        "suite.py": "73278f56f0a52f01fd5d3415a3219845697c4bc7e4bcf34c79387faff3f15cad",
+        "workflow_c.py": "8298a3d42be78215dcc3160c49e3834e925dd641b401bf4dc94052547ed59447"
+      }
+    }
+  }
+}

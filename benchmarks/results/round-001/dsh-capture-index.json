@@ -1,0 +1,327 @@
+{
+  "suite": "round-001",
+  "host": "dsh",
+  "completed_formal_runs": 6,
+  "business_turns": 96,
+  "formal": [
+    {
+      "mode": "standard",
+      "campaign": "A",
+      "passed": 0,
+      "graded": 16,
+      "format_passed": 0,
+      "model_calls": 61,
+      "sdk_events": 457,
+      "raw_files": 378,
+      "public_files": 373,
+      "files_byte_identical": 227,
+      "manifest_sha256": "10d8f2872de1808975333e27ab4f788c297155853f6fc65845df0cc893248e53",
+      "manifest": "standard-A/archive-manifest.json",
+      "workspace_index": "standard-A/workspace/index.json",
+      "replacements": {
+        "runtime_workspace": 337,
+        "credential": 564,
+        "local_account": 3840,
+        "local_endpoint": 1,
+        "private_gateway_account_field": 122
+      },
+      "provider_received_local_owner_in_requests": 60,
+      "pack_sha256": "267957adc214516cda4b4ee16376338fe421baacf65fc705e0b39f0a1a8a66e5",
+      "metrics": {
+        "input_tokens": 1053719,
+        "output_tokens": 14498,
+        "cache_read_tokens": 1031296,
+        "cache_write_tokens": 0,
+        "model_steps": 61,
+        "tool_errors": 0,
+        "elapsed_s": 176.739
+      },
+      "swap_verified": {
+        "after_turn": 9,
+        "same_session": true,
+        "same_workspace": true,
+        "distinct_processes": true,
+        "resume_accepted": true
+      }
+    },
+    {
+      "mode": "repl",
+      "campaign": "A",
+      "passed": 0,
+      "graded": 16,
+      "format_passed": 0,
+      "model_calls": 63,
+      "sdk_events": 411,
+      "raw_files": 359,
+      "public_files": 355,
+      "files_byte_identical": 205,
+      "manifest_sha256": "df201a947697b6c12a4c776f414e95f98c4ec9c1d32c772c80a4dfc09c0605bd",
+      "manifest": "repl-A/archive-manifest.json",
+      "workspace_index": "repl-A/workspace/index.json",
+      "replacements": {
+        "runtime_workspace": 1459,
+        "credential": 581,
+        "runtime_shared": 2,
+        "local_endpoint": 1,
+        "private_gateway_account_field": 126
+      },
+      "provider_received_local_owner_in_requests": 0,
+      "pack_sha256": "267957adc214516cda4b4ee16376338fe421baacf65fc705e0b39f0a1a8a66e5",
+      "metrics": {
+        "input_tokens": 1390828,
+        "output_tokens": 13377,
+        "cache_read_tokens": 1373184,
+        "cache_write_tokens": 0,
+        "model_steps": 63,
+        "tool_errors": 1,
+        "elapsed_s": 275.525
+      },
+      "swap_verified": {
+        "after_turn": 9,
+        "same_session": true,
+        "same_workspace": true,
+        "distinct_processes": true,
+        "resume_accepted": true
+      }
+    },
+    {
+      "mode": "standard",
+      "campaign": "B",
+      "passed": 0,
+      "graded": 16,
+      "format_passed": 0,
+      "model_calls": 137,
+      "sdk_events": 991,
+      "raw_files": 756,
+      "public_files": 752,
+      "files_byte_identical": 454,
+      "manifest_sha256": "9d3ea3847319a2bad7c699d860e97ee8eaa9fcfe4fcf52602d712e70605bcdfb",
+      "manifest": "standard-B/archive-manifest.json",
+      "workspace_index": "standard-B/workspace/index.json",
+      "replacements": {
+        "runtime_workspace": 13046,
+        "credential": 1247,
+        "personal_temp_prefix": 1148,
+        "local_endpoint": 1,
+        "private_gateway_account_field": 274
+      },
+      "provider_received_local_owner_in_requests": 0,
+      "pack_sha256": "c8df16ece06f4dcf1bbe92d98507e38a03005fce4dfb0dd9d99e7791735d4a75",
+      "metrics": {
+        "input_tokens": 11117125,
+        "output_tokens": 50904,
+        "cache_read_tokens": 10929792,
+        "cache_write_tokens": 0,
+        "model_steps": 137,
+        "tool_errors": 0,
+        "elapsed_s": 436.403
+      },
+      "swap_verified": {
+        "after_turn": 9,
+        "same_session": true,
+        "same_workspace": true,
+        "distinct_processes": true,
+        "resume_accepted": true
+      }
+    },
+    {
+      "mode": "repl",
+      "campaign": "B",
+      "passed": 0,
+      "graded": 16,
+      "format_passed": 0,
+      "model_calls": 130,
+      "sdk_events": 1142,
+      "raw_files": 727,
+      "public_files": 723,
+      "files_byte_identical": 438,
+      "manifest_sha256": "62e682fdb5a24c0d77ff541b79ce082d6d24ff23ccc522d08cacdd2185c6a8b2",
+      "manifest": "repl-B/archive-manifest.json",
+      "workspace_index": "repl-B/workspace/index.json",
+      "replacements": {
+        "runtime_workspace": 3370,
+        "runtime_shared": 169,
+        "credential": 1184,
+        "local_endpoint": 1,
+        "private_gateway_account_field": 260
+      },
+      "provider_received_local_owner_in_requests": 0,
+      "pack_sha256": "c8df16ece06f4dcf1bbe92d98507e38a03005fce4dfb0dd9d99e7791735d4a75",
+      "metrics": {
+        "input_tokens": 9579780,
+        "output_tokens": 39579,
+        "cache_read_tokens": 9414144,
+        "cache_write_tokens": 0,
+        "model_steps": 130,
+        "tool_errors": 2,
+        "elapsed_s": 364.451
+      },
+      "swap_verified": {
+        "after_turn": 9,
+        "same_session": true,
+        "same_workspace": true,
+        "distinct_processes": true,
+        "resume_accepted": true
+      }
+    },
+    {
+      "mode": "standard",
+      "campaign": "C",
+      "passed": 2,
+      "graded": 16,
+      "format_passed": 2,
+      "model_calls": 96,
+      "sdk_events": 694,
+      "raw_files": 484,
+      "public_files": 480,
+      "files_byte_identical": 265,
+      "manifest_sha256": "1561d2543e9bd8ffae836547f5007aa32ae76975cd898f8d12277d74edb14f90",
+      "manifest": "standard-C/archive-manifest.json",
+      "workspace_index": "standard-C/workspace/index.json",
+      "replacements": {
+        "runtime_workspace": 531,
+        "credential": 878,
+        "local_endpoint": 1,
+        "private_gateway_account_field": 192
+      },
+      "provider_received_local_owner_in_requests": 0,
+      "pack_sha256": "09647a8fe598538551e38935bd0c69de13f3e299bd68b79d9a297967c0d58a4c",
+      "metrics": {
+        "input_tokens": 3724325,
+        "output_tokens": 43607,
+        "cache_read_tokens": 3685760,
+        "cache_write_tokens": 0,
+        "model_steps": 96,
+        "tool_errors": 0,
+        "elapsed_s": 298.173
+      },
+      "swap_verified": {
+        "after_turn": 9,
+        "same_session": true,
+        "same_workspace": true,
+        "distinct_processes": true,
+        "resume_accepted": true
+      }
+    },
+    {
+      "mode": "repl",
+      "campaign": "C",
+      "passed": 0,
+      "graded": 16,
+      "format_passed": 0,
+      "model_calls": 115,
+      "sdk_events": 751,
+      "raw_files": 523,
+      "public_files": 519,
+      "files_byte_identical": 265,
+      "manifest_sha256": "b78a65a08c224d58214a116bc057479317bd1ec435e633d4e38784bde5809422",
+      "manifest": "repl-C/archive-manifest.json",
+      "workspace_index": "repl-C/workspace/index.json",
+      "replacements": {
+        "runtime_workspace": 4174,
+        "credential": 1049,
+        "runtime_shared": 2,
+        "local_endpoint": 1,
+        "private_gateway_account_field": 230
+      },
+      "provider_received_local_owner_in_requests": 0,
+      "pack_sha256": "09647a8fe598538551e38935bd0c69de13f3e299bd68b79d9a297967c0d58a4c",
+      "metrics": {
+        "input_tokens": 5386274,
+        "output_tokens": 42148,
+        "cache_read_tokens": 5272576,
+        "cache_write_tokens": 0,
+        "model_steps": 115,
+        "tool_errors": 3,
+        "elapsed_s": 473.018
+      },
+      "swap_verified": {
+        "after_turn": 9,
+        "same_session": true,
+        "same_workspace": true,
+        "distinct_processes": true,
+        "resume_accepted": true
+      }
+    }
+  ],
+  "unscored": [
+    {
+      "category": "attempts",
+      "archive": "attempts/repl-A-incomplete-runtime",
+      "sent_to_real_model": true,
+      "actual_model_requests": 49,
+      "admitted_business_turns": 15,
+      "graded_turns": 14,
+      "official_eligible_turns": 0,
+      "sdk_events": 319,
+      "manifest_sha256": "81034076eb97f38b2ffc7b74c92ea8ae7575fca409e2173fcfb5227c858fdc4f"
+    },
+    {
+      "category": "probes",
+      "archive": "probes/kernel-f95eaefa",
+      "sent_to_real_model": false,
+      "actual_model_requests": 0,
+      "admitted_business_turns": 0,
+      "graded_turns": 0,
+      "official_eligible_turns": 0,
+      "sdk_events": 28,
+      "manifest_sha256": "f83e3de9daa894631463ef56424d991bfc9906f43e7c86b63c7d29bb58d52b76"
+    },
+    {
+      "category": "probes",
+      "archive": "probes/sdk-handshake",
+      "sent_to_real_model": false,
+      "actual_model_requests": 0,
+      "admitted_business_turns": 0,
+      "graded_turns": 0,
+      "official_eligible_turns": 0,
+      "sdk_events": 0,
+      "manifest_sha256": "8896421760d9d2a5c7431c9c49f45964a07da3aabb03dac9ebb3f465714dd492"
+    },
+    {
+      "category": "probes",
+      "archive": "probes/startup-native",
+      "sent_to_real_model": false,
+      "actual_model_requests": 0,
+      "admitted_business_turns": 0,
+      "graded_turns": 0,
+      "official_eligible_turns": 0,
+      "sdk_events": 0,
+      "manifest_sha256": "566332971bf026b90a9d5a31003f293bc6d5facfafdab80cdab7cf5345e55450"
+    },
+    {
+      "category": "probes",
+      "archive": "probes/startup-repl",
+      "sent_to_real_model": false,
+      "actual_model_requests": 0,
+      "admitted_business_turns": 0,
+      "graded_turns": 0,
+      "official_eligible_turns": 0,
+      "sdk_events": 0,
+      "manifest_sha256": "bad05511a8c5ea5e5d27182ad8cd56e6f13deff4df5caed5c5cc272cc2ed017d"
+    }
+  ],
+  "read_first": {
+    "final_reply": "NN.final.txt",
+    "per_turn_events": "NN.events.jsonl",
+    "judge_reply": "NN.grade.stdout",
+    "accepted_model_question": "NN.prompt.txt",
+    "model_call": "model/turn-NN/逐次编号/request.json 与 response.body",
+    "participant_files": "workspace/index.json",
+    "hashes": "archive-manifest.json"
+  },
+  "same_input_verified": [
+    "A",
+    "B",
+    "C"
+  ],
+  "score_rule": "完整终答只接受一个 JSON 对象或只包住这个对象的单个围栏。原件和评分结果都保留。",
+  "limits": [
+    "标准 A 的 60 个真实请求历史带有 ls 文件属主字段中的本机账户短名；公开副本中均替换。其他 5 条正式会话没有向模型发送该短名。",
+    "标准 A 第 8 轮墙钟时间包含主持人暂停核对的时间。",
+    "A 的 3 个指定产物是期末副本。C 两组的第 9、10 轮实物来自后来留存且修改时间早于该次评分的版本，详见原始工具轨迹和 workspace/index.json。B 有全部 16 个评分后、下一次释放前的现场快照。"
+  ],
+  "raw_aggregate_sha256": "d76ff846acd41ed49e058309465bd8a3c3a711bc35210ed868b4673857fba343",
+  "public_aggregate_sha256": "9638e4d7201052499d95ce5ff1d23f29c92995e898bcc67c0fb478644d9b1334",
+  "public_verification": "verification.json"
+}

@@ -1,0 +1,12 @@
+[tool.uv.workspace]
+members = ["packages/core", "packages/runtime"]
+
+[tool.uv.sources]
+python-repl-core = { workspace = true }
+
+[tool.pytest.ini_options]
+testpaths = ["packages/core/tests", "packages/runtime/tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"

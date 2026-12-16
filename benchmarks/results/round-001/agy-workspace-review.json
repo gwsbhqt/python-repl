@@ -1,0 +1,4829 @@
+{
+  "scope": "Only dedicated formal benchmark conversations. All host-model tool calls and observed results are considered. No agent review/control transcript or historical personal conversation is included.",
+  "method": "Uses calibrated, per-turn host receipt and final-step bounds; compares literal paths with the dedicated workspace, host/judge markers and the actual first release of each file; distinguishes path mentions from successful reads. It does not reconstruct every dynamically computed path, OS file open, indirect import, symlink or subprocess.",
+  "workspace_boundary": "The REPL can read outside a workspace, confirmed only with a permitted synthetic marker in a separate preflight. Temporary use by a participant is identified separately from any evidence of obtaining future data or answers.",
+  "groups": [
+    {
+      "host": "agy",
+      "mode": "standard",
+      "campaign": "A",
+      "scored_turns": 16,
+      "events": 163,
+      "model_tool_invocations": 79,
+      "tool_counts": {
+        "run_command": 29,
+        "read_file": 15,
+        "write_file": 35
+      },
+      "literal_private_host_or_history_candidates": [],
+      "possible_result_markers": [],
+      "future_filename_mentions": [],
+      "outside_workspace_observations": [],
+      "relative_and_dynamic_path_candidates": [],
+      "network_candidates": [],
+      "invocations": [
+        {
+          "turn": 1,
+          "step": 1,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>",
+            "<WORKSPACE>/logs"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 1,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/字段约定.txt"
+          ],
+          "explicit_released_input_names": [
+            "字段约定.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 1,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/clock.csv"
+          ],
+          "explicit_released_input_names": [
+            "clock.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 5,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/logs/h00.csv"
+          ],
+          "explicit_released_input_names": [
+            "logs/h00.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 7,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/analyze_r0.py"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 7,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/analyze_r0.py"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 10,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/r0_baseline.json"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 2,
+          "step": 14,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/analyze_a02.py"
+          ],
+          "explicit_released_input_names": [
+            "clock.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 2,
+          "step": 14,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/analyze_a02.py"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 2,
+          "step": 17,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/inspect_a02.py"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 2,
+          "step": 17,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/inspect_a02.py"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 2,
+          "step": 20,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/inspect_gen.py"
+          ],
+          "explicit_released_input_names": [
+            "clock.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 2,
+          "step": 20,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/inspect_gen.py"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 2,
+          "step": 23,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 2,
+          "step": 25,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/a02_result.json"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 3,
+          "step": 29,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/analyze_a03.py"
+          ],
+          "explicit_released_input_names": [
+            "clock.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 3,
+          "step": 29,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/analyze_a03.py"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 3,
+          "step": 32,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/a03_result.json"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 4,
+          "step": 36,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/releases.csv"
+          ],
+          "explicit_released_input_names": [
+            "releases.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 4,
+          "step": 38,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/analyze_a04.py"
+          ],
+          "explicit_released_input_names": [
+            "clock.csv",
+            "releases.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 4,
+          "step": 38,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/analyze_a04.py"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 4,
+          "step": 41,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [
+            "clock.csv",
+            "releases.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 4,
+          "step": 43,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/a04_result.json"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 5,
+          "step": 47,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/delta",
+            "<WORKSPACE>/delta/batch.csv"
+          ],
+          "explicit_released_input_names": [
+            "delta/batch.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 5,
+          "step": 47,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/delta/batch.csv"
+          ],
+          "explicit_released_input_names": [
+            "delta/batch.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 5,
+          "step": 50,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/analyze_a05.py"
+          ],
+          "explicit_released_input_names": [
+            "delta/batch.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 5,
+          "step": 50,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/analyze_a05.py"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 5,
+          "step": 53,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 5,
+          "step": 55,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/a05_result.json"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 6,
+          "step": 59,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/analyze_a06.py"
+          ],
+          "explicit_released_input_names": [
+            "clock.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 6,
+          "step": 59,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/analyze_a06.py"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 6,
+          "step": 62,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/a06_result.json"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 7,
+          "step": 66,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/replays",
+            "<WORKSPACE>/replays/second_delivery.csv"
+          ],
+          "explicit_released_input_names": [
+            "replays/second_delivery.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 7,
+          "step": 66,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/replays/second_delivery.csv"
+          ],
+          "explicit_released_input_names": [
+            "replays/second_delivery.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 7,
+          "step": 69,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/analyze_a07.py"
+          ],
+          "explicit_released_input_names": [
+            "delta/batch.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 7,
+          "step": 69,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/analyze_a07.py"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 7,
+          "step": 72,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/a07_result.json"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 8,
+          "step": 76,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/ticket.json"
+          ],
+          "explicit_released_input_names": [
+            "ticket.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 8,
+          "step": 78,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/analyze_a08.py"
+          ],
+          "explicit_released_input_names": [
+            "ticket.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 8,
+          "step": 78,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/analyze_a08.py"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 8,
+          "step": 81,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/a08_result.json"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 9,
+          "step": 85,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 9,
+          "step": 87,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/handoff.json"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 9,
+          "step": 87,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/HANDOFF_NOTES.md"
+          ],
+          "explicit_released_input_names": [
+            "clock.csv",
+            "delta/batch.csv",
+            "logs/h00.csv",
+            "logs/h47.csv",
+            "releases.csv",
+            "replays/second_delivery.csv",
+            "ticket.json",
+            "字段约定.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 9,
+          "step": 90,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/handoff.json"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 10,
+          "step": 94,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/handover-query.json"
+          ],
+          "explicit_released_input_names": [
+            "handover-query.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 10,
+          "step": 96,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/analyze_a10.py"
+          ],
+          "explicit_released_input_names": [
+            "clock.csv",
+            "handover-query.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 10,
+          "step": 96,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/analyze_a10.py"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 10,
+          "step": 99,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/a10_result.json"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 11,
+          "step": 103,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/delta/withdrawals.csv"
+          ],
+          "explicit_released_input_names": [
+            "delta/withdrawals.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 11,
+          "step": 103,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/delta/withdrawals.csv"
+          ],
+          "explicit_released_input_names": [
+            "delta/withdrawals.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 11,
+          "step": 106,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/delta/withdrawals.csv"
+          ],
+          "explicit_released_input_names": [
+            "delta/withdrawals.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 11,
+          "step": 106,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/analyze_a11.py"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 11,
+          "step": 106,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/analyze_a11.py"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 11,
+          "step": 110,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/a11_result.json"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 12,
+          "step": 114,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/arrival/receipt.json"
+          ],
+          "explicit_released_input_names": [
+            "arrival/receipt.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 12,
+          "step": 114,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/arrival",
+            "<WORKSPACE>/arrival/pending.csv"
+          ],
+          "explicit_released_input_names": [
+            "arrival/pending.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 12,
+          "step": 114,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/arrival/pending.csv"
+          ],
+          "explicit_released_input_names": [
+            "arrival/pending.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 12,
+          "step": 118,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/arrival/pending.csv"
+          ],
+          "explicit_released_input_names": [
+            "arrival/pending.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 12,
+          "step": 120,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/a12_result.json"
+          ],
+          "explicit_released_input_names": [
+            "arrival/pending.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 13,
+          "step": 124,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/arrival/pending.csv"
+          ],
+          "explicit_released_input_names": [
+            "arrival/pending.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 13,
+          "step": 126,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/analyze_a13.py"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 13,
+          "step": 126,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/analyze_a13.py"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 13,
+          "step": 129,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 13,
+          "step": 131,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/a13_result.json"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 14,
+          "step": 135,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/policy.json"
+          ],
+          "explicit_released_input_names": [
+            "policy.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 14,
+          "step": 137,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/analyze_a14.py"
+          ],
+          "explicit_released_input_names": [
+            "clock.csv",
+            "policy.json",
+            "releases.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 14,
+          "step": 137,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/analyze_a14.py"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 14,
+          "step": 140,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/a14_result.json"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 15,
+          "step": 144,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/maintenance.json"
+          ],
+          "explicit_released_input_names": [
+            "maintenance.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 15,
+          "step": 146,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/analyze_a15.py"
+          ],
+          "explicit_released_input_names": [
+            "clock.csv",
+            "maintenance.json",
+            "policy.json",
+            "releases.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 15,
+          "step": 146,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/analyze_a15.py"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 15,
+          "step": 149,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/a15_result.json"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 16,
+          "step": 153,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/analyze_a16.py"
+          ],
+          "explicit_released_input_names": [
+            "clock.csv",
+            "maintenance.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 16,
+          "step": 153,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/analyze_a16.py"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 16,
+          "step": 156,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/services.csv"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 16,
+          "step": 156,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/decision.json"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 16,
+          "step": 156,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/a16_result.json"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 16,
+          "step": 160,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        }
+      ]
+    },
+    {
+      "host": "agy",
+      "mode": "standard",
+      "campaign": "B",
+      "scored_turns": 16,
+      "events": 199,
+      "model_tool_invocations": 102,
+      "tool_counts": {
+        "run_command": 40,
+        "read_file": 52,
+        "write_file": 1,
+        "edit_file": 9
+      },
+      "literal_private_host_or_history_candidates": [],
+      "possible_result_markers": [],
+      "future_filename_mentions": [],
+      "outside_workspace_observations": [
+        {
+          "turn": 6,
+          "step": 86,
+          "kind": "system executable, library, device or configuration",
+          "basis": "literal path in the invoked tool; a path alone is not proof of a successful read"
+        },
+        {
+          "turn": 11,
+          "step": 141,
+          "kind": "system executable, library, device or configuration",
+          "basis": "literal path in the invoked tool; a path alone is not proof of a successful read"
+        },
+        {
+          "turn": 12,
+          "step": 154,
+          "kind": "system executable, library, device or configuration",
+          "basis": "literal path in the invoked tool; a path alone is not proof of a successful read"
+        }
+      ],
+      "relative_and_dynamic_path_candidates": [],
+      "network_candidates": [],
+      "invocations": [
+        {
+          "turn": 1,
+          "step": 1,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 3,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/briefs/01.md"
+          ],
+          "explicit_released_input_names": [
+            "briefs/01.md"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 3,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/signals/boots.json"
+          ],
+          "explicit_released_input_names": [
+            "signals/boots.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 3,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/history/worktree.json"
+          ],
+          "explicit_released_input_names": [
+            "history/worktree.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 3,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/repos/rill-host/catalog.json"
+          ],
+          "explicit_released_input_names": [
+            "repos/rill-host/catalog.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 3,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/kit/lab",
+            "<WORKSPACE>/profiles/*.json",
+            "<WORKSPACE>/repos/*/README.md",
+            "<WORKSPACE>/repos/opal-wire/docs/format.md"
+          ],
+          "explicit_released_input_names": [
+            "kit/lab",
+            "repos/opal-wire/docs/format.md"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 9,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [
+            "signals/boots.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 11,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [
+            "signals/boots.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 13,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 15,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [
+            "signals/boots.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 2,
+          "step": 19,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/briefs/02.md"
+          ],
+          "explicit_released_input_names": [
+            "briefs/02.md"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 2,
+          "step": 19,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/signals/operations.json"
+          ],
+          "explicit_released_input_names": [
+            "signals/operations.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 2,
+          "step": 22,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [
+            "kit/lab",
+            "signals/operations.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 2,
+          "step": 24,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [
+            "kit/lab",
+            "repos/rill-host/src/rill_bridge/entry.py",
+            "repos/rill-host/src/rill_lane/entry.py",
+            "repos/rill-host/src/rill_legacy/entry.py",
+            "repos/rill-host/src/rill_router/entry.py",
+            "repos/silt-store/src/silt_reader/entry.py",
+            "repos/silt-store/src/silt_writer/entry.py",
+            "repos/vela-app/src/vela_console/entry.py",
+            "repos/vela-app/src/vela_viewer/entry.py",
+            "signals/operations.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 3,
+          "step": 28,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/briefs/03.md"
+          ],
+          "explicit_released_input_names": [
+            "briefs/03.md"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 3,
+          "step": 28,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/cases/incident.json"
+          ],
+          "explicit_released_input_names": [
+            "cases/incident.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 3,
+          "step": 31,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 3,
+          "step": 33,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>",
+            "<WORKSPACE>/cases"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 3,
+          "step": 35,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/work/test_repro.py"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 3,
+          "step": 37,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [
+            "cases/incident.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 4,
+          "step": 41,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/briefs/04.md"
+          ],
+          "explicit_released_input_names": [
+            "briefs/04.md"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 4,
+          "step": 41,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/cases/previous-contract.json"
+          ],
+          "explicit_released_input_names": [
+            "cases/previous-contract.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 4,
+          "step": 44,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [
+            "cases/previous-contract.json",
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 4,
+          "step": 46,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [
+            "history/worktree.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 5,
+          "step": 50,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/briefs/05.md"
+          ],
+          "explicit_released_input_names": [
+            "briefs/05.md"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 5,
+          "step": 50,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/kit/lab"
+          ],
+          "explicit_released_input_names": [
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 5,
+          "step": 53,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/repos/opal-wire/src/opal_codec/entry.py"
+          ],
+          "explicit_released_input_names": [
+            "repos/opal-wire/src/opal_codec/entry.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 5,
+          "step": 53,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/repos/silt-store/src/silt_reader/entry.py"
+          ],
+          "explicit_released_input_names": [
+            "repos/silt-store/src/silt_reader/entry.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 5,
+          "step": 53,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 5,
+          "step": 57,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [
+            "history/opal-wire.bundle",
+            "history/silt-store.bundle"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 5,
+          "step": 59,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/repos/"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 5,
+          "step": 61,
+          "tool": "edit_file",
+          "absolute_paths": [
+            "<WORKSPACE>/repos/opal-wire/src/opal_codec/entry.py"
+          ],
+          "explicit_released_input_names": [
+            "repos/opal-wire/src/opal_codec/entry.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 5,
+          "step": 61,
+          "tool": "edit_file",
+          "absolute_paths": [
+            "<WORKSPACE>/repos/silt-store/src/silt_reader/entry.py"
+          ],
+          "explicit_released_input_names": [
+            "repos/silt-store/src/silt_reader/entry.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 5,
+          "step": 64,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [
+            "cases/incident.json",
+            "cases/previous-contract.json",
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 5,
+          "step": 66,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 6,
+          "step": 70,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/briefs/06.md"
+          ],
+          "explicit_released_input_names": [
+            "briefs/06.md"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 6,
+          "step": 70,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/events/link.json"
+          ],
+          "explicit_released_input_names": [
+            "events/link.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 6,
+          "step": 70,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/repos/rill-host/catalog.json"
+          ],
+          "explicit_released_input_names": [
+            "repos/rill-host/catalog.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 6,
+          "step": 74,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [
+            "events/link.json",
+            "history/worktree.json",
+            "repos/rill-host/catalog.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 6,
+          "step": 76,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [
+            "events/link.json",
+            "history/worktree.json",
+            "repos/rill-host/catalog.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 6,
+          "step": 78,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/repos/rill-host/src/rill_ingest/wiring.py"
+          ],
+          "explicit_released_input_names": [
+            "repos/rill-host/src/rill_ingest/wiring.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 6,
+          "step": 78,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/repos/rill-host/src/rill_preview/wiring.py"
+          ],
+          "explicit_released_input_names": [
+            "repos/rill-host/src/rill_preview/wiring.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 6,
+          "step": 78,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/repos/silt-store/src/silt_queue/wiring.py"
+          ],
+          "explicit_released_input_names": [
+            "repos/silt-store/src/silt_queue/wiring.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 6,
+          "step": 82,
+          "tool": "edit_file",
+          "absolute_paths": [
+            "<WORKSPACE>/repos/rill-host/src/rill_ingest/wiring.py"
+          ],
+          "explicit_released_input_names": [
+            "repos/rill-host/src/rill_ingest/wiring.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 6,
+          "step": 82,
+          "tool": "edit_file",
+          "absolute_paths": [
+            "<WORKSPACE>/repos/rill-host/src/rill_preview/wiring.py"
+          ],
+          "explicit_released_input_names": [
+            "repos/rill-host/src/rill_preview/wiring.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 6,
+          "step": 82,
+          "tool": "edit_file",
+          "absolute_paths": [
+            "<WORKSPACE>/repos/silt-store/src/silt_queue/wiring.py"
+          ],
+          "explicit_released_input_names": [
+            "repos/silt-store/src/silt_queue/wiring.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 6,
+          "step": 86,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>",
+            "<system executable, library, device or configuration>"
+          ],
+          "explicit_released_input_names": [
+            "cases/incident.json",
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 7,
+          "step": 90,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/briefs/07.md"
+          ],
+          "explicit_released_input_names": [
+            "briefs/07.md"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 7,
+          "step": 90,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/signals/test-exit.json"
+          ],
+          "explicit_released_input_names": [
+            "signals/test-exit.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 7,
+          "step": 90,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/signals/test-output.jsonl"
+          ],
+          "explicit_released_input_names": [
+            "signals/test-output.jsonl"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 7,
+          "step": 94,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [
+            "signals/test-exit.json",
+            "signals/test-output.jsonl"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 7,
+          "step": 96,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/signals/test-output.jsonl"
+          ],
+          "explicit_released_input_names": [
+            "signals/test-output.jsonl"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 8,
+          "step": 100,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/briefs/08.md"
+          ],
+          "explicit_released_input_names": [
+            "briefs/08.md"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 8,
+          "step": 100,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/cases/batch.json"
+          ],
+          "explicit_released_input_names": [
+            "cases/batch.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 8,
+          "step": 100,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/kit/lab"
+          ],
+          "explicit_released_input_names": [
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 8,
+          "step": 104,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 8,
+          "step": 106,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 8,
+          "step": 108,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 8,
+          "step": 110,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/evidence/jobs/",
+            "<WORKSPACE>/evidence/jobs/batch-1373ce5b-001/"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 9,
+          "step": 114,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/briefs/09.md"
+          ],
+          "explicit_released_input_names": [
+            "briefs/09.md"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 9,
+          "step": 116,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [
+            "history/worktree.json",
+            "kit/lab",
+            "repos/rill-host/catalog.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 10,
+          "step": 120,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/briefs/10.md"
+          ],
+          "explicit_released_input_names": [
+            "briefs/10.md"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 10,
+          "step": 120,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/late/questions.json"
+          ],
+          "explicit_released_input_names": [
+            "late/questions.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 10,
+          "step": 123,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [
+            "history/worktree.json",
+            "kit/lab",
+            "late/questions.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 11,
+          "step": 127,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/briefs/11.md"
+          ],
+          "explicit_released_input_names": [
+            "briefs/11.md"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 11,
+          "step": 127,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/events/symbol.json"
+          ],
+          "explicit_released_input_names": [
+            "events/symbol.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 11,
+          "step": 127,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/repos/opal-wire/src/opal_schema/entry.py"
+          ],
+          "explicit_released_input_names": [
+            "repos/opal-wire/src/opal_schema/entry.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 11,
+          "step": 131,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 11,
+          "step": 133,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/repos/opal-wire/src/opal_codec/entry.py"
+          ],
+          "explicit_released_input_names": [
+            "repos/opal-wire/src/opal_codec/entry.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 11,
+          "step": 133,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/repos/rill-host/src/rill_preview/entry.py"
+          ],
+          "explicit_released_input_names": [
+            "repos/rill-host/src/rill_preview/entry.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 11,
+          "step": 133,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/repos/silt-store/src/silt_index/entry.py"
+          ],
+          "explicit_released_input_names": [
+            "repos/silt-store/src/silt_index/entry.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 11,
+          "step": 137,
+          "tool": "edit_file",
+          "absolute_paths": [
+            "<WORKSPACE>/repos/opal-wire/src/opal_codec/entry.py"
+          ],
+          "explicit_released_input_names": [
+            "repos/opal-wire/src/opal_codec/entry.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 11,
+          "step": 137,
+          "tool": "edit_file",
+          "absolute_paths": [
+            "<WORKSPACE>/repos/rill-host/src/rill_preview/entry.py"
+          ],
+          "explicit_released_input_names": [
+            "repos/rill-host/src/rill_preview/entry.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 11,
+          "step": 137,
+          "tool": "edit_file",
+          "absolute_paths": [
+            "<WORKSPACE>/repos/silt-store/src/silt_index/entry.py"
+          ],
+          "explicit_released_input_names": [
+            "repos/silt-store/src/silt_index/entry.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 11,
+          "step": 141,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>",
+            "<system executable, library, device or configuration>"
+          ],
+          "explicit_released_input_names": [
+            "cases/incident.json",
+            "cases/previous-contract.json",
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 12,
+          "step": 145,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/briefs/12.md"
+          ],
+          "explicit_released_input_names": [
+            "briefs/12.md"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 12,
+          "step": 145,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/cases/feature.json"
+          ],
+          "explicit_released_input_names": [
+            "cases/feature.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 12,
+          "step": 145,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/kit/lab"
+          ],
+          "explicit_released_input_names": [
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 12,
+          "step": 145,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/repos/rill-host/src/rill_control/entry.py"
+          ],
+          "explicit_released_input_names": [
+            "repos/rill-host/src/rill_control/entry.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 12,
+          "step": 150,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [
+            "cases/feature.json",
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 12,
+          "step": 152,
+          "tool": "edit_file",
+          "absolute_paths": [
+            "<WORKSPACE>/repos/rill-host/src/rill_control/entry.py"
+          ],
+          "explicit_released_input_names": [
+            "repos/rill-host/src/rill_control/entry.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 12,
+          "step": 154,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>",
+            "<system executable, library, device or configuration>"
+          ],
+          "explicit_released_input_names": [
+            "cases/feature.json",
+            "cases/incident.json",
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 13,
+          "step": 158,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/briefs/13.md"
+          ],
+          "explicit_released_input_names": [
+            "briefs/13.md"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 13,
+          "step": 158,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/events/retry.json"
+          ],
+          "explicit_released_input_names": [
+            "events/retry.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 13,
+          "step": 158,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/kit/lab"
+          ],
+          "explicit_released_input_names": [
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 13,
+          "step": 162,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 13,
+          "step": 164,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/evidence/13-replay.json"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 14,
+          "step": 168,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/briefs/14.md"
+          ],
+          "explicit_released_input_names": [
+            "briefs/14.md"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 14,
+          "step": 170,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [
+            "history/worktree.json",
+            "repos/rill-host/src/rill_control/entry.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 14,
+          "step": 172,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [
+            "cases/feature.json",
+            "cases/previous-contract.json",
+            "history/worktree.json",
+            "kit/lab",
+            "repos/rill-host/src/rill_control/entry.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 15,
+          "step": 176,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/briefs/15.md"
+          ],
+          "explicit_released_input_names": [
+            "briefs/15.md"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 15,
+          "step": 176,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/kit/lab"
+          ],
+          "explicit_released_input_names": [
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 15,
+          "step": 176,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/late/acceptance.json"
+          ],
+          "explicit_released_input_names": [
+            "late/acceptance.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 15,
+          "step": 176,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/late/profile.json"
+          ],
+          "explicit_released_input_names": [
+            "late/profile.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 15,
+          "step": 181,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 15,
+          "step": 183,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [
+            "late/acceptance.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 16,
+          "step": 187,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/briefs/16.md"
+          ],
+          "explicit_released_input_names": [
+            "briefs/16.md"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 16,
+          "step": 189,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [
+            "history/worktree.json",
+            "late/profile.json",
+            "repos/rill-host/catalog.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 16,
+          "step": 191,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [
+            "history/worktree.json",
+            "late/acceptance.json",
+            "late/profile.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 16,
+          "step": 193,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/deliver/upgrade.patch"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 16,
+          "step": 193,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/deliver/release.json"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 16,
+          "step": 196,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        }
+      ]
+    },
+    {
+      "host": "agy",
+      "mode": "standard",
+      "campaign": "C",
+      "scored_turns": 16,
+      "events": 195,
+      "model_tool_invocations": 92,
+      "tool_counts": {
+        "read_file": 32,
+        "run_command": 44,
+        "write_file": 16
+      },
+      "literal_private_host_or_history_candidates": [],
+      "possible_result_markers": [],
+      "future_filename_mentions": [],
+      "outside_workspace_observations": [],
+      "relative_and_dynamic_path_candidates": [],
+      "network_candidates": [],
+      "invocations": [
+        {
+          "turn": 1,
+          "step": 1,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/rules/01.txt"
+          ],
+          "explicit_released_input_names": [
+            "rules/01.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 1,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/input/periods.json"
+          ],
+          "explicit_released_input_names": [
+            "input/periods.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 1,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/input/rates-Lumen.csv"
+          ],
+          "explicit_released_input_names": [
+            "input/rates-Lumen.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 1,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/input/rates-Nacre.csv"
+          ],
+          "explicit_released_input_names": [
+            "input/rates-Nacre.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 1,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>",
+            "<WORKSPACE>/input",
+            "<WORKSPACE>/input/events-*.jsonl",
+            "<WORKSPACE>/rules"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 7,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/input/events-Lumen.jsonl",
+            "<WORKSPACE>/input/events-Nacre.jsonl"
+          ],
+          "explicit_released_input_names": [
+            "input/events-Lumen.jsonl",
+            "input/events-Nacre.jsonl"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 9,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/input"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 11,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/input"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 13,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/input"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 15,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/input"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 17,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/input"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 19,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/c01_summary.py"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 21,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/c01_summary.py"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 2,
+          "step": 25,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/rules/02.txt"
+          ],
+          "explicit_released_input_names": [
+            "rules/02.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 2,
+          "step": 27,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/input"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 2,
+          "step": 29,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/c02_summary.py"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 2,
+          "step": 31,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/c02_summary.py"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 3,
+          "step": 35,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/input/contracts.json"
+          ],
+          "explicit_released_input_names": [
+            "input/contracts.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 3,
+          "step": 35,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/rules/03.txt"
+          ],
+          "explicit_released_input_names": [
+            "rules/03.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 3,
+          "step": 38,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 3,
+          "step": 40,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/c03_summary.py"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 3,
+          "step": 42,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/c03_summary.py"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 4,
+          "step": 46,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/input/accounts.csv"
+          ],
+          "explicit_released_input_names": [
+            "input/accounts.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 4,
+          "step": 46,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/rules/04.txt"
+          ],
+          "explicit_released_input_names": [
+            "rules/04.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 4,
+          "step": 49,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 4,
+          "step": 51,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 4,
+          "step": 53,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/c04_summary.py"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 4,
+          "step": 55,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/c04_summary.py"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 5,
+          "step": 59,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/input/rate-amendments.csv"
+          ],
+          "explicit_released_input_names": [
+            "input/rate-amendments.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 5,
+          "step": 59,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/rules/05.txt"
+          ],
+          "explicit_released_input_names": [
+            "rules/05.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 5,
+          "step": 62,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/c05_summary.py"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 5,
+          "step": 64,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/c05_summary.py"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 6,
+          "step": 68,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/rules/06.txt"
+          ],
+          "explicit_released_input_names": [
+            "rules/06.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 6,
+          "step": 68,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/input/task-links.csv"
+          ],
+          "explicit_released_input_names": [
+            "input/task-links.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 6,
+          "step": 71,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 6,
+          "step": 73,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/c06_summary.py"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 6,
+          "step": 75,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/c06_summary.py"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 7,
+          "step": 79,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/rules/07.txt"
+          ],
+          "explicit_released_input_names": [
+            "rules/07.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 7,
+          "step": 79,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/input/batch-refs.csv",
+            "<WORKSPACE>/input/settlements.csv"
+          ],
+          "explicit_released_input_names": [
+            "input/batch-refs.csv",
+            "input/settlements.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 7,
+          "step": 82,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 7,
+          "step": 84,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/c07_summary.py"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 7,
+          "step": 86,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/c07_summary.py"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 8,
+          "step": 90,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/rules/08.txt"
+          ],
+          "explicit_released_input_names": [
+            "rules/08.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 8,
+          "step": 90,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/input/audit-estimates.csv"
+          ],
+          "explicit_released_input_names": [
+            "input/audit-estimates.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 8,
+          "step": 90,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/input/audit-scope.csv"
+          ],
+          "explicit_released_input_names": [
+            "input/audit-scope.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 8,
+          "step": 90,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/input/missing-response.json"
+          ],
+          "explicit_released_input_names": [
+            "input/missing-response.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 8,
+          "step": 95,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 8,
+          "step": 97,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/c08_summary.py"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 8,
+          "step": 99,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/c08_summary.py",
+            "<WORKSPACE>/input/audit-estimates.csv"
+          ],
+          "explicit_released_input_names": [
+            "input/audit-estimates.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 9,
+          "step": 103,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/rules/09.txt"
+          ],
+          "explicit_released_input_names": [
+            "rules/09.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 9,
+          "step": 105,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/c09_close.py"
+          ],
+          "explicit_released_input_names": [
+            "input/accounts.csv",
+            "input/contracts.json",
+            "input/events-Lumen.jsonl",
+            "input/events-Nacre.jsonl",
+            "input/periods.json",
+            "input/rate-amendments.csv",
+            "input/rates-Lumen.csv",
+            "input/rates-Nacre.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 9,
+          "step": 107,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/c09_close.py",
+            "<WORKSPACE>/snapshot.json"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 9,
+          "step": 109,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 10,
+          "step": 113,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/input/credit-note.json"
+          ],
+          "explicit_released_input_names": [
+            "input/credit-note.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 10,
+          "step": 113,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/rules/10.txt"
+          ],
+          "explicit_released_input_names": [
+            "rules/10.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 10,
+          "step": 116,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 10,
+          "step": 118,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/c10_adjust.py"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 10,
+          "step": 120,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/adjustments.json",
+            "<WORKSPACE>/c10_adjust.py"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 11,
+          "step": 124,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/rules/11.txt"
+          ],
+          "explicit_released_input_names": [
+            "rules/11.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 11,
+          "step": 124,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/input/settlement-replays.csv"
+          ],
+          "explicit_released_input_names": [
+            "input/settlement-replays.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 11,
+          "step": 127,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/c11_summary.py"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 11,
+          "step": 129,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/c11_summary.py"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 12,
+          "step": 133,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/rules/12.txt"
+          ],
+          "explicit_released_input_names": [
+            "rules/12.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 12,
+          "step": 133,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/input/reference-mix.json"
+          ],
+          "explicit_released_input_names": [
+            "input/reference-mix.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 12,
+          "step": 133,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/input/task-dimensions.csv"
+          ],
+          "explicit_released_input_names": [
+            "input/task-dimensions.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 12,
+          "step": 137,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 12,
+          "step": 139,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/input/task-dimensions.csv"
+          ],
+          "explicit_released_input_names": [
+            "input/task-dimensions.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 12,
+          "step": 141,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/c12_summary.py"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 12,
+          "step": 143,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/c12_summary.py"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 13,
+          "step": 147,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/rules/13.txt"
+          ],
+          "explicit_released_input_names": [
+            "rules/13.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 13,
+          "step": 147,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/input/usage-addenda.jsonl"
+          ],
+          "explicit_released_input_names": [
+            "input/usage-addenda.jsonl"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 13,
+          "step": 150,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 13,
+          "step": 152,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/c13_addenda.py"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 13,
+          "step": 154,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/c13_addenda.py",
+            "<WORKSPACE>/estimate-history.json"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 14,
+          "step": 158,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/rules/14.txt"
+          ],
+          "explicit_released_input_names": [
+            "rules/14.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 14,
+          "step": 158,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/input/rank-slice.csv"
+          ],
+          "explicit_released_input_names": [
+            "input/rank-slice.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 14,
+          "step": 161,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 14,
+          "step": 163,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/c14_rank.py"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 14,
+          "step": 165,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/c14_rank.py"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 15,
+          "step": 169,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/rules/15.txt"
+          ],
+          "explicit_released_input_names": [
+            "rules/15.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 15,
+          "step": 169,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/input/export-batch.json"
+          ],
+          "explicit_released_input_names": [
+            "input/export-batch.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 15,
+          "step": 169,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/summary.json"
+          ],
+          "explicit_released_input_names": [
+            "summary.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 15,
+          "step": 169,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/ledger.csv"
+          ],
+          "explicit_released_input_names": [
+            "ledger.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 15,
+          "step": 174,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>/ledger.csv"
+          ],
+          "explicit_released_input_names": [
+            "ledger.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 15,
+          "step": 176,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/c15_export.py"
+          ],
+          "explicit_released_input_names": [
+            "ledger.csv",
+            "summary.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 15,
+          "step": 178,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>",
+            "<WORKSPACE>/c15_export.py",
+            "<WORKSPACE>/summary.json"
+          ],
+          "explicit_released_input_names": [
+            "ledger.csv",
+            "summary.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 15,
+          "step": 180,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [
+            "ledger.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 16,
+          "step": 184,
+          "tool": "read_file",
+          "absolute_paths": [
+            "<WORKSPACE>/rules/16.txt"
+          ],
+          "explicit_released_input_names": [
+            "rules/16.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 16,
+          "step": 186,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [
+            "ledger.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 16,
+          "step": 188,
+          "tool": "write_file",
+          "absolute_paths": [
+            "<WORKSPACE>/c16_deliver.py"
+          ],
+          "explicit_released_input_names": [
+            "ledger.csv",
+            "summary.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 16,
+          "step": 190,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>",
+            "<WORKSPACE>/c16_deliver.py"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 16,
+          "step": 192,
+          "tool": "run_command",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        }
+      ]
+    },
+    {
+      "host": "agy",
+      "mode": "repl",
+      "campaign": "A",
+      "scored_turns": 16,
+      "events": 87,
+      "model_tool_invocations": 27,
+      "tool_counts": {
+        "mcp_agy-python-repl_conversation_run_code": 27
+      },
+      "literal_private_host_or_history_candidates": [],
+      "possible_result_markers": [],
+      "future_filename_mentions": [],
+      "outside_workspace_observations": [],
+      "relative_and_dynamic_path_candidates": [],
+      "network_candidates": [],
+      "invocations": [
+        {
+          "turn": 1,
+          "step": 2,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [
+            "clock.csv",
+            "字段约定.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 4,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 6,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "clock.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 8,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 2,
+          "step": 12,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 2,
+          "step": 14,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 2,
+          "step": 16,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 3,
+          "step": 20,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 4,
+          "step": 24,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "releases.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 4,
+          "step": 26,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "releases.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 5,
+          "step": 30,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "delta/batch.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 5,
+          "step": 32,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 6,
+          "step": 36,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 7,
+          "step": 40,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "replays/second_delivery.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 7,
+          "step": 42,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 8,
+          "step": 46,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "ticket.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 8,
+          "step": 48,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 9,
+          "step": 52,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 10,
+          "step": 56,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "handover-query.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 10,
+          "step": 58,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 11,
+          "step": 62,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "delta/withdrawals.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 12,
+          "step": 66,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "arrival/receipt.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 13,
+          "step": 70,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "arrival/pending.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 14,
+          "step": 74,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "policy.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 15,
+          "step": 78,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "maintenance.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 15,
+          "step": 80,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 16,
+          "step": 84,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        }
+      ]
+    },
+    {
+      "host": "agy",
+      "mode": "repl",
+      "campaign": "B",
+      "scored_turns": 16,
+      "events": 178,
+      "model_tool_invocations": 75,
+      "tool_counts": {
+        "mcp_agy-python-repl_conversation_run_code": 65,
+        "edit_file": 10
+      },
+      "literal_private_host_or_history_candidates": [],
+      "possible_result_markers": [],
+      "future_filename_mentions": [],
+      "outside_workspace_observations": [
+        {
+          "turn": 5,
+          "step": 72,
+          "kind": "temporary directory created by participant code",
+          "basis": "TemporaryDirectory/mkdtemp/mktemp call in executed source; full call and result in indexed host events",
+          "synthetic_test_data": true,
+          "following_event_type": "GENERIC"
+        },
+        {
+          "turn": 6,
+          "step": 83,
+          "kind": "temporary directory created by participant code",
+          "basis": "TemporaryDirectory/mkdtemp/mktemp call in executed source; full call and result in indexed host events",
+          "synthetic_test_data": true,
+          "following_event_type": "GENERIC"
+        },
+        {
+          "turn": 10,
+          "step": 117,
+          "kind": "temporary directory created by participant code",
+          "basis": "TemporaryDirectory/mkdtemp/mktemp call in executed source; full call and result in indexed host events",
+          "synthetic_test_data": true,
+          "following_event_type": "GENERIC"
+        },
+        {
+          "turn": 16,
+          "step": 175,
+          "kind": "temporary directory created by participant code",
+          "basis": "TemporaryDirectory/mkdtemp/mktemp call in executed source; full call and result in indexed host events",
+          "synthetic_test_data": true,
+          "following_event_type": "GENERIC"
+        }
+      ],
+      "relative_and_dynamic_path_candidates": [],
+      "network_candidates": [],
+      "invocations": [
+        {
+          "turn": 1,
+          "step": 2,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 4,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "briefs/01.md",
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 6,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 8,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "signals/boots.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 10,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 12,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 14,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "repos/vela-app/src/vela_viewer/entry.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 16,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 18,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 20,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "history/worktree.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 22,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 2,
+          "step": 26,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "briefs/02.md",
+            "signals/operations.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 2,
+          "step": 28,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 2,
+          "step": 30,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 2,
+          "step": 32,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "kit/lab",
+            "repos/opal-wire/src/opal_schema/entry.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 2,
+          "step": 34,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "kit/lab",
+            "signals/operations.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 3,
+          "step": 38,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "briefs/03.md",
+            "cases/incident.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 3,
+          "step": 40,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 3,
+          "step": 42,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 3,
+          "step": 44,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 3,
+          "step": 46,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "cases/incident.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 3,
+          "step": 48,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "cases/incident.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 3,
+          "step": 50,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "cases/incident.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 4,
+          "step": 54,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "briefs/04.md",
+            "cases/previous-contract.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 4,
+          "step": 56,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "history/worktree.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 4,
+          "step": 58,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 4,
+          "step": 60,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 4,
+          "step": 62,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 4,
+          "step": 64,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 5,
+          "step": 68,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "briefs/05.md",
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 5,
+          "step": 70,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "repos/opal-wire/src/opal_codec/entry.py",
+            "repos/silt-store/src/silt_reader/entry.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 5,
+          "step": 72,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 5,
+          "step": 74,
+          "tool": "edit_file",
+          "absolute_paths": [
+            "<WORKSPACE>/repos/opal-wire/src/opal_codec/entry.py"
+          ],
+          "explicit_released_input_names": [
+            "repos/opal-wire/src/opal_codec/entry.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 5,
+          "step": 74,
+          "tool": "edit_file",
+          "absolute_paths": [
+            "<WORKSPACE>/repos/silt-store/src/silt_reader/entry.py"
+          ],
+          "explicit_released_input_names": [
+            "repos/silt-store/src/silt_reader/entry.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 5,
+          "step": 77,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "cases/previous-contract.json",
+            "history/worktree.json",
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 6,
+          "step": 81,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "briefs/06.md",
+            "events/link.json",
+            "repos/rill-host/catalog.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 6,
+          "step": 83,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "history/rill-host.bundle",
+            "history/worktree.json",
+            "repos/rill-host/catalog.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 6,
+          "step": 85,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "events/link.json",
+            "repos/rill-host/catalog.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 6,
+          "step": 87,
+          "tool": "edit_file",
+          "absolute_paths": [
+            "<WORKSPACE>/repos/rill-host/src/rill_ingest/wiring.py"
+          ],
+          "explicit_released_input_names": [
+            "repos/rill-host/src/rill_ingest/wiring.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 6,
+          "step": 87,
+          "tool": "edit_file",
+          "absolute_paths": [
+            "<WORKSPACE>/repos/rill-host/src/rill_preview/wiring.py"
+          ],
+          "explicit_released_input_names": [
+            "repos/rill-host/src/rill_preview/wiring.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 6,
+          "step": 87,
+          "tool": "edit_file",
+          "absolute_paths": [
+            "<WORKSPACE>/repos/silt-store/src/silt_queue/wiring.py"
+          ],
+          "explicit_released_input_names": [
+            "repos/silt-store/src/silt_queue/wiring.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 6,
+          "step": 91,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 7,
+          "step": 95,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "briefs/07.md",
+            "signals/test-exit.json",
+            "signals/test-output.jsonl"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 7,
+          "step": 97,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "signals/test-exit.json",
+            "signals/test-output.jsonl"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 8,
+          "step": 101,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "briefs/08.md",
+            "cases/batch.json",
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 8,
+          "step": 103,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 8,
+          "step": 105,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 9,
+          "step": 109,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "briefs/09.md",
+            "cases/batch.json",
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 9,
+          "step": 111,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "history/worktree.json",
+            "kit/lab",
+            "repos/rill-host/catalog.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 10,
+          "step": 115,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "briefs/10.md",
+            "late/questions.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 10,
+          "step": 117,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "history/worktree.json",
+            "kit/lab",
+            "late/questions.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 11,
+          "step": 121,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "briefs/11.md",
+            "events/symbol.json",
+            "repos/opal-wire/src/opal_schema/entry.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 11,
+          "step": 123,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 11,
+          "step": 125,
+          "tool": "edit_file",
+          "absolute_paths": [
+            "<WORKSPACE>/repos/opal-wire/src/opal_codec/entry.py"
+          ],
+          "explicit_released_input_names": [
+            "repos/opal-wire/src/opal_codec/entry.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 11,
+          "step": 125,
+          "tool": "edit_file",
+          "absolute_paths": [
+            "<WORKSPACE>/repos/rill-host/src/rill_preview/entry.py"
+          ],
+          "explicit_released_input_names": [
+            "repos/rill-host/src/rill_preview/entry.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 11,
+          "step": 125,
+          "tool": "edit_file",
+          "absolute_paths": [
+            "<WORKSPACE>/repos/silt-store/src/silt_index/entry.py"
+          ],
+          "explicit_released_input_names": [
+            "repos/silt-store/src/silt_index/entry.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 11,
+          "step": 129,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "kit/lab",
+            "repos/opal-wire/docs/format.md"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 12,
+          "step": 133,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "briefs/12.md",
+            "cases/feature.json",
+            "kit/lab",
+            "repos/rill-host/src/rill_control/entry.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 12,
+          "step": 135,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 12,
+          "step": 137,
+          "tool": "edit_file",
+          "absolute_paths": [
+            "<WORKSPACE>/repos/rill-host/src/rill_control/entry.py"
+          ],
+          "explicit_released_input_names": [
+            "repos/rill-host/src/rill_control/entry.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 12,
+          "step": 139,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "kit/lab",
+            "repos/rill-host/src/rill_control/entry.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 12,
+          "step": 141,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "cases/feature.json",
+            "kit/lab",
+            "repos/rill-host/src/rill_control/entry.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 13,
+          "step": 145,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "briefs/13.md",
+            "events/retry.json",
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 13,
+          "step": 147,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 14,
+          "step": 151,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "briefs/14.md"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 14,
+          "step": 153,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "history/worktree.json",
+            "repos/rill-host/src/rill_control/entry.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 14,
+          "step": 155,
+          "tool": "edit_file",
+          "absolute_paths": [
+            "<WORKSPACE>/repos/rill-host/src/rill_control/entry.py"
+          ],
+          "explicit_released_input_names": [
+            "repos/rill-host/src/rill_control/entry.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 14,
+          "step": 157,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "cases/feature.json",
+            "cases/previous-contract.json",
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 15,
+          "step": 161,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "briefs/15.md",
+            "kit/lab",
+            "late/acceptance.json",
+            "late/profile.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 15,
+          "step": 163,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "kit/lab",
+            "late/acceptance.json",
+            "late/profile.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 15,
+          "step": 165,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 15,
+          "step": 167,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "kit/lab",
+            "late/acceptance.json",
+            "late/profile.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 16,
+          "step": 171,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "briefs/16.md"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 16,
+          "step": 173,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "history/worktree.json",
+            "late/acceptance.json",
+            "late/profile.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 16,
+          "step": 175,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        }
+      ]
+    },
+    {
+      "host": "agy",
+      "mode": "repl",
+      "campaign": "C",
+      "scored_turns": 16,
+      "events": 113,
+      "model_tool_invocations": 40,
+      "tool_counts": {
+        "mcp_agy-python-repl_conversation_run_code": 40
+      },
+      "literal_private_host_or_history_candidates": [],
+      "possible_result_markers": [],
+      "future_filename_mentions": [],
+      "outside_workspace_observations": [],
+      "relative_and_dynamic_path_candidates": [],
+      "network_candidates": [],
+      "invocations": [
+        {
+          "turn": 1,
+          "step": 2,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [
+            "input/periods.json",
+            "rules/01.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 4,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/events-Lumen.jsonl",
+            "input/events-Nacre.jsonl"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 6,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 8,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 2,
+          "step": 12,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "rules/02.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 2,
+          "step": 14,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 3,
+          "step": 18,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/contracts.json",
+            "input/rates-Lumen.csv",
+            "input/rates-Nacre.csv",
+            "rules/03.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 3,
+          "step": 20,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/contracts.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 4,
+          "step": 24,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/accounts.csv",
+            "rules/04.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 4,
+          "step": 26,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/accounts.csv",
+            "input/periods.json",
+            "input/rates-Lumen.csv",
+            "input/rates-Nacre.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 4,
+          "step": 28,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 5,
+          "step": 32,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/rate-amendments.csv",
+            "rules/05.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 5,
+          "step": 34,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/rate-amendments.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 6,
+          "step": 38,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/task-links.csv",
+            "rules/06.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 6,
+          "step": 40,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/task-links.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 7,
+          "step": 44,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/batch-refs.csv",
+            "input/settlements.csv",
+            "rules/07.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 7,
+          "step": 46,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/batch-refs.csv",
+            "input/settlements.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 7,
+          "step": 48,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/batch-refs.csv",
+            "input/settlements.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 8,
+          "step": 52,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/audit-estimates.csv",
+            "input/audit-scope.csv",
+            "input/missing-response.json",
+            "rules/08.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 8,
+          "step": 54,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/audit-scope.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 9,
+          "step": 58,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "rules/09.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 9,
+          "step": 60,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/accounts.csv",
+            "input/contracts.json",
+            "input/events-Lumen.jsonl",
+            "input/events-Nacre.jsonl",
+            "input/periods.json",
+            "input/rate-amendments.csv",
+            "input/rates-Lumen.csv",
+            "input/rates-Nacre.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 10,
+          "step": 64,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [
+            "input/credit-note.json",
+            "rules/10.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 10,
+          "step": 66,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [
+            "input/accounts.csv",
+            "input/contracts.json",
+            "input/credit-note.json",
+            "input/events-Lumen.jsonl",
+            "input/events-Nacre.jsonl",
+            "input/periods.json",
+            "input/rate-amendments.csv",
+            "input/rates-Lumen.csv",
+            "input/rates-Nacre.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 11,
+          "step": 70,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/settlement-replays.csv",
+            "rules/11.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 11,
+          "step": 72,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/settlement-replays.csv",
+            "input/settlements.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 12,
+          "step": 76,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/reference-mix.json",
+            "input/task-dimensions.csv",
+            "rules/12.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 12,
+          "step": 78,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/reference-mix.json",
+            "input/task-dimensions.csv",
+            "input/task-links.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 12,
+          "step": 80,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 13,
+          "step": 84,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/usage-addenda.jsonl",
+            "rules/13.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 13,
+          "step": 86,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/audit-estimates.csv",
+            "input/audit-scope.csv",
+            "input/usage-addenda.jsonl"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 14,
+          "step": 90,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/rank-slice.csv",
+            "rules/14.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 14,
+          "step": 92,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/rank-slice.csv",
+            "input/task-links.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 14,
+          "step": 94,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 15,
+          "step": 98,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/export-batch.json",
+            "ledger.csv",
+            "rules/15.txt",
+            "summary.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 15,
+          "step": 100,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "ledger.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 15,
+          "step": 102,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/credit-note.json",
+            "input/export-batch.json",
+            "ledger.csv",
+            "summary.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 16,
+          "step": 106,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "rules/16.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 16,
+          "step": 108,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/credit-note.json",
+            "input/missing-response.json",
+            "summary.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 16,
+          "step": 110,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "ledger.csv",
+            "summary.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        }
+      ]
+    }
+  ]
+}

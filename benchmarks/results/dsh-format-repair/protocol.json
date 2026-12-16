@@ -1,0 +1,72 @@
+{
+  "scope": "dsh-format-repair",
+  "formal_comparison": false,
+  "model": "magpie/group/deepseek-v4.1-flash",
+  "seed": 234942809,
+  "host": {
+    "version": "0.2.2-rc.5",
+    "commit": "714e9ff12caf3b0e78093a7a225edcb9d3c7aa59",
+    "plugin_entry_sha256": "e58905ebb489da53dc054e229c2da1c30083f32b1ac21254dda5963c275cef8b",
+    "app_build_sha256": "bea0d1abc99f0a36c711659fe60b8d76e352262ac481262caa69907f7d050682"
+  },
+  "format_plugin_sha256": "81a7fba5b346463588b853993af3cc2d7a52ebb63a95a8feb9c72aff44dd5ace",
+  "benchmark_config_sha256": "38753b0ac4c8af383603fb66e74fd059d2a0b57170cad3360a37cff0ad4bc06b",
+  "original_pack": {
+    "A": "267957adc214516cda4b4ee16376338fe421baacf65fc705e0b39f0a1a8a66e5",
+    "B": "c8df16ece06f4dcf1bbe92d98507e38a03005fce4dfb0dd9d99e7791735d4a75",
+    "C": "09647a8fe598538551e38935bd0c69de13f3e299bd68b79d9a297967c0d58a4c"
+  },
+  "updated_packs": {
+    "A": {
+      "sha256": "d814a07c3dc9522a5aa69e35e38a5a69c67275dcf223ceeb7b9aa7d7f0640905",
+      "same_inputs": 61,
+      "reworded": [
+        2,
+        9,
+        12,
+        16
+      ]
+    },
+    "C": {
+      "sha256": "a8be5e5541a14266cc577b5b0629e087aa2d655b0d1b062c8cc15a7aed88b93e",
+      "same_inputs": 39,
+      "reworded": [
+        9
+      ]
+    }
+  },
+  "first_live_trial": {
+    "pack": "original A",
+    "turns": [
+      1,
+      2
+    ],
+    "format_retry_limit": 0,
+    "raw_results": "prompt-only/results.json"
+  },
+  "format_guard": {
+    "eligible_prompt_first_line": "使用当前专用工作区。最终答复仅提交题面要求的 JSON 对象。",
+    "correction_source_kind": "benchmark-final-format",
+    "max_corrections_per_turn": 1,
+    "score_source": "original judge / complete final answer",
+    "offline_archive": "sdk-replay.zip"
+  },
+  "final_live_trial": {
+    "pack": "updated A",
+    "turns": [
+      1,
+      2
+    ],
+    "format_retry_limit": 1,
+    "raw_results": "validated/results.json",
+    "new_model_requests": 20,
+    "first_pass": {
+      "standard": 0,
+      "repl": 2
+    },
+    "final_pass": {
+      "standard": 2,
+      "repl": 2
+    }
+  }
+}

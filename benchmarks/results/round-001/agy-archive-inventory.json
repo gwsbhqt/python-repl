@@ -1,0 +1,311 @@
+{
+  "schema": "agy-locally-verified-archive-v1",
+  "formal_route": "gemini-4-hydrogen-high",
+  "pinned_commit": "714e9ff12caf3b0e78093a7a225edcb9d3c7aa59",
+  "formal_groups": 6,
+  "formal_completed_turns": 96,
+  "formal_passed_turns": 96,
+  "comparison_set": {
+    "standard": "First and only standard A/B/C",
+    "repl": "Independent frozen source, live runtime attested",
+    "non_comparison_original_repl_observations": "3 initial observations retained separately; served version not fully known"
+  },
+  "formal_tool_invocations_reviewed": 412,
+  "original_observation_invocations_reviewed": 142,
+  "coverage": {
+    "standard-A": {
+      "available_full_generations": 40,
+      "total_generation_indices": 68,
+      "declared_tool_counts": [
+        19
+      ]
+    },
+    "standard-B": {
+      "available_full_generations": 81,
+      "total_generation_indices": 81,
+      "declared_tool_counts": [
+        19
+      ]
+    },
+    "standard-C": {
+      "available_full_generations": 87,
+      "total_generation_indices": 87,
+      "declared_tool_counts": [
+        19
+      ]
+    },
+    "observed-repl-A": {
+      "available_full_generations": 1,
+      "total_generation_indices": 43,
+      "declared_tool_counts": [
+        20
+      ]
+    },
+    "observed-repl-B": {
+      "available_full_generations": 73,
+      "total_generation_indices": 86,
+      "declared_tool_counts": [
+        20
+      ]
+    },
+    "observed-repl-C": {
+      "available_full_generations": 38,
+      "total_generation_indices": 56,
+      "declared_tool_counts": [
+        20
+      ]
+    },
+    "pinned-repl-A": {
+      "available_full_generations": 47,
+      "total_generation_indices": 47,
+      "declared_tool_counts": [
+        20
+      ]
+    },
+    "pinned-repl-B": {
+      "available_full_generations": 77,
+      "total_generation_indices": 78,
+      "declared_tool_counts": [
+        20
+      ]
+    },
+    "pinned-repl-C": {
+      "available_full_generations": 56,
+      "total_generation_indices": 57,
+      "declared_tool_counts": [
+        20
+      ]
+    }
+  },
+  "missing_historical_postgrade_workspace_snapshots": {
+    "standard-A": [],
+    "standard-B": [],
+    "standard-C": [],
+    "observed-repl-A": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14
+    ],
+    "observed-repl-B": [],
+    "observed-repl-C": [
+      1,
+      2,
+      3
+    ],
+    "pinned-repl-A": [],
+    "pinned-repl-B": [],
+    "pinned-repl-C": []
+  },
+  "public_tree_hash_algorithm": "Sort all regular file paths in the directory lexicographically. For each, hash its exact file bytes with SHA256, then append lowercase hex, two spaces, relative POSIX path, LF to an outer SHA256. The manifest itself is outside the hashed group directories.",
+  "participant_tool_input_unavailable": "Two final-candidate generations and additional early standard/observation generations retained only as metadata; exact available indices are stored per-group. Provider network bytes and unpublished sampler values are unavailable.",
+  "privacy_check": "Whole exported tree scanned for native UUIDs, known compact session IDs, user and private directory markers, account addresses, common credential formats and private network addresses. Public IDs are stable hashes.",
+  "groups": {
+    "standard-A": {
+      "public": {
+        "files": 736,
+        "bytes": 3304158,
+        "sha256_tree": "e1dd58542b38777dc156749c29d95aeb163a7bcc6db5a6ac77a83874e2ab96c8"
+      },
+      "local_original": {
+        "verified_original_and_persistent_files": 952,
+        "private_inventory_sha256": "e7a07ad463a0ef58efc4791db518ebe252f850b53e557cefad374453b7899e8c"
+      },
+      "unredacted_uuid_absent": true,
+      "relative_public_source": "standard-A"
+    },
+    "standard-B": {
+      "public": {
+        "files": 819,
+        "bytes": 10569048,
+        "sha256_tree": "cd81e3031da84e414e3676895f0493495be66d40f1d909a07a317592939f20f6"
+      },
+      "local_original": {
+        "verified_original_and_persistent_files": 1091,
+        "private_inventory_sha256": "63807e8d0d4b33e89f4affba7e70ca86d38bf743ed8eb0dfd20b837fa785dc86"
+      },
+      "unredacted_uuid_absent": true,
+      "relative_public_source": "standard-B"
+    },
+    "standard-C": {
+      "public": {
+        "files": 802,
+        "bytes": 13772230,
+        "sha256_tree": "26465093e14c145445ecd887ff8dd0bc66589cddac717989ad2f806608e1c036"
+      },
+      "local_original": {
+        "verified_original_and_persistent_files": 1087,
+        "private_inventory_sha256": "4bc8e9412dc274fe0e178758310f6c51479157434f84fcacb608e1925138af99"
+      },
+      "unredacted_uuid_absent": true,
+      "relative_public_source": "standard-C"
+    },
+    "observed-repl-A": {
+      "public": {
+        "files": 417,
+        "bytes": 429652,
+        "sha256_tree": "cc5d0742c4b5e40fc722892b5f175ee9b3b58b74429066d13c1fc9d43ac2890f"
+      },
+      "local_original": {
+        "verified_original_and_persistent_files": 570,
+        "private_inventory_sha256": "9fbbcbe5478cf5d8b153f325c5f43cc2accd94df5fe9a4ad04a476b3e492a8ca"
+      },
+      "unredacted_uuid_absent": true,
+      "relative_public_source": "repl-A"
+    },
+    "observed-repl-B": {
+      "public": {
+        "files": 748,
+        "bytes": 8071166,
+        "sha256_tree": "e2ceaac0afb603bdada1906216fbca98ebdf0a849f52e2a6cfa32d3f49a98afd"
+      },
+      "local_original": {
+        "verified_original_and_persistent_files": 1019,
+        "private_inventory_sha256": "249ea549943edf9fb955989f03b140ce97c586f254b32352c5df73915416d1b8"
+      },
+      "unredacted_uuid_absent": true,
+      "relative_public_source": "repl-B"
+    },
+    "observed-repl-C": {
+      "public": {
+        "files": 512,
+        "bytes": 6915366,
+        "sha256_tree": "5b4bf94a0b8597008dc139eafb00996cd29e0b01577385b95ebfe9ee5f57342f"
+      },
+      "local_original": {
+        "verified_original_and_persistent_files": 719,
+        "private_inventory_sha256": "65385e99ac139f179b10e869a9a7c08391ee7d0245823b600a8da4d072f4f779"
+      },
+      "unredacted_uuid_absent": true,
+      "relative_public_source": "repl-C"
+    },
+    "pinned-repl-A": {
+      "public": {
+        "files": 462,
+        "bytes": 26900065,
+        "sha256_tree": "3d339ac49e0f83823435f0cd67e3e3652cd2329b50c3c52bb58c1ec6d84bfb17"
+      },
+      "local_original": {
+        "verified_original_and_persistent_files": 665,
+        "private_inventory_sha256": "6b21dd4aff605296998b40986155a7c4d347b95fae2acb5e4192ea647ed77101"
+      },
+      "unredacted_uuid_absent": true,
+      "relative_public_source": "candidate-714e9ff12caf/repl-A"
+    },
+    "pinned-repl-B": {
+      "public": {
+        "files": 702,
+        "bytes": 7386902,
+        "sha256_tree": "7ad5f2d17711444db8370a72f7b2d6f1fb88dfd70a1dc23153902cfc1ba76777"
+      },
+      "local_original": {
+        "verified_original_and_persistent_files": 970,
+        "private_inventory_sha256": "cd874222babcbdd6e23a204b27ba201c9cb45173b6bd47021c10ca6dec9acf34"
+      },
+      "unredacted_uuid_absent": true,
+      "relative_public_source": "candidate-714e9ff12caf/repl-B"
+    },
+    "pinned-repl-C": {
+      "public": {
+        "files": 531,
+        "bytes": 8348333,
+        "sha256_tree": "6b0aded090554ecc2c8af31070d5b0a20429dc19c34fcc58209dd54647de032e"
+      },
+      "local_original": {
+        "verified_original_and_persistent_files": 758,
+        "private_inventory_sha256": "dad3b8cebf68fc5fe9ae6ceed23e29691ad6aa3bafc239848d188f875d844728"
+      },
+      "unredacted_uuid_absent": true,
+      "relative_public_source": "candidate-714e9ff12caf/repl-C"
+    },
+    "probe-empty-delivery": {
+      "public": {
+        "files": 10,
+        "bytes": 3910,
+        "sha256_tree": "9792977a92962b25a21c36a6756ca94aeb41a208e8ee8108d7f1cc1a000955f8"
+      },
+      "local_original": {
+        "verified_original_and_persistent_files": 21,
+        "private_inventory_sha256": "87ccbd1dd9cdb9c326564fd8c7e7412d06190c351f7a76d88f2031bd89e74ba2"
+      },
+      "unredacted_uuid_absent": true,
+      "relative_public_source": "attempts/probes/empty-delivery"
+    },
+    "probe-restored-daily-mode-check": {
+      "public": {
+        "files": 64,
+        "bytes": 60984,
+        "sha256_tree": "d6d6e41046fe6854e5f7fc212d51b3f2de408f9d343431ea03d8911b344c5610"
+      },
+      "local_original": {
+        "verified_original_and_persistent_files": 91,
+        "private_inventory_sha256": "7830d533a6dabdefa46ec9cf4cb13e1612e9f4b52704d3eba0c7a6c41d895a20"
+      },
+      "unredacted_uuid_absent": true,
+      "relative_public_source": "attempts/probes/restored-daily-mode-check"
+    },
+    "probe-synthetic-tool-check": {
+      "public": {
+        "files": 63,
+        "bytes": 61232,
+        "sha256_tree": "19300aa1df1dda21ec0d55cfb1b61528349d04e2d08a5ae702d9025bab1a49ee"
+      },
+      "local_original": {
+        "verified_original_and_persistent_files": 91,
+        "private_inventory_sha256": "366427ad06f96e1468d90da2775c4c9d03ced28b6f4922be2f445876edb0a8d8"
+      },
+      "unredacted_uuid_absent": true,
+      "relative_public_source": "attempts/probes/synthetic-tool-check"
+    },
+    "probe-source-attestation": {
+      "public": {
+        "files": 61,
+        "bytes": 78216,
+        "sha256_tree": "26de5117032faec9db478c6fe1918e04996a89469bb9c2aa53fb285a6118b82d"
+      },
+      "local_original": {
+        "verified_original_and_persistent_files": 92,
+        "private_inventory_sha256": "7628616acf907a051dc46edfef4bd7b61845bfc5ddd4ef39f2737b4e8a622bf0"
+      },
+      "unredacted_uuid_absent": true,
+      "relative_public_source": "candidate-714e9ff12caf/attempts/probes/source-attestation"
+    },
+    "probe-restored-after-frozen-candidate": {
+      "public": {
+        "files": 62,
+        "bytes": 60421,
+        "sha256_tree": "fe529ccabec283831dabd352c0174e819fe18f916226c0584e573b457a9a4450"
+      },
+      "local_original": {
+        "verified_original_and_persistent_files": 91,
+        "private_inventory_sha256": "b27a986f56ed56ea55f27f0da9b344f21e79fde7a4fc9aae862b50ef4676b81e"
+      },
+      "unredacted_uuid_absent": true,
+      "relative_public_source": "attempts/probes/restored-after-frozen-candidate"
+    },
+    "unsubmitted-standard-ui": {
+      "public": {
+        "files": 4,
+        "bytes": 1756,
+        "sha256_tree": "9b05739fe1c6afc1ac1e200a131f5d862102ebd6199e6c28c06d2fd1a108461a"
+      },
+      "relative_public_source": "attempts/probes/standard-ui-check",
+      "actual_model_called": false,
+      "non_scoring_attempts": 2
+    }
+  },
+  "formal_results_sha256": "461b3033702e0acf29eea2ea431694b60580fe0e04b5951cde546a362909db04",
+  "access_audit_sha256": "4162d2f0d5453310c74ee9a47c5b13d9ccdfe1178e03c3966a45ab073b3938f8",
+  "frozen_action_equivalence_sha256": "02210e621538411b792be4437132ab5a8f951728bc6dccb61da949bfb19b1e2e",
+  "actual_restore_probe_tree": "fe529ccabec283831dabd352c0174e819fe18f916226c0584e573b457a9a4450"
+}

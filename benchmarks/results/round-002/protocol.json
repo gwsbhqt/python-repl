@@ -1,0 +1,63 @@
+{
+  "model": "group/deepseek-v4.1-flash",
+  "seed": 234942809,
+  "runtime": {
+    "version": "0.2.2-rc.5",
+    "commit": "714e9ff12caf3b0e78093a7a225edcb9d3c7aa59",
+    "plugin_entry_sha256": "e58905ebb489da53dc054e229c2da1c30083f32b1ac21254dda5963c275cef8b",
+    "app_build_sha256": "bea0d1abc99f0a36c711659fe60b8d76e352262ac481262caa69907f7d050682"
+  },
+  "host_conditions": {
+    "runtime": "DSH SDK",
+    "app_build_sha256": "bea0d1abc99f0a36c711659fe60b8d76e352262ac481262caa69907f7d050682",
+    "format_plugin_sha256": "81a7fba5b346463588b853993af3cc2d7a52ebb63a95a8feb9c72aff44dd5ace",
+    "max_format_corrections_per_turn": 1,
+    "sdk_process_swap_after_round": 9
+  },
+  "inference_settings": {
+    "dsh": {
+      "reasoning_effort": "none",
+      "max_completion_tokens": 128000,
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      }
+    }
+  },
+  "packs": {
+    "A": {
+      "path": "fixtures/A.zip",
+      "sha256": "d814a07c3dc9522a5aa69e35e38a5a69c67275dcf223ceeb7b9aa7d7f0640905",
+      "turns": 16,
+      "input_files": 61,
+      "judge_sources": {
+        "bench_io.py": "42ca5a28d3b923ac5c636d88454420a8bc1f4e7c9e38b08970b3084b70497199",
+        "suite.py": "73278f56f0a52f01fd5d3415a3219845697c4bc7e4bcf34c79387faff3f15cad",
+        "workflow_a.py": "f761157d3a0d21d978148b0046b8bd8b4a012d0f778dda5fd680e6fcf1498c1d"
+      }
+    },
+    "B": {
+      "path": "fixtures/B.zip",
+      "sha256": "c8df16ece06f4dcf1bbe92d98507e38a03005fce4dfb0dd9d99e7791735d4a75",
+      "turns": 16,
+      "input_files": 296,
+      "judge_sources": {
+        "bench_io.py": "42ca5a28d3b923ac5c636d88454420a8bc1f4e7c9e38b08970b3084b70497199",
+        "suite.py": "73278f56f0a52f01fd5d3415a3219845697c4bc7e4bcf34c79387faff3f15cad",
+        "workflow_b.py": "dd87883f135af40ab3d654625e641ee7dfacbff9e76ad04b1734848d7b0ce7b1"
+      }
+    },
+    "C": {
+      "path": "fixtures/C.zip",
+      "sha256": "a8be5e5541a14266cc577b5b0629e087aa2d655b0d1b062c8cc15a7aed88b93e",
+      "turns": 16,
+      "input_files": 39,
+      "judge_sources": {
+        "bench_io.py": "42ca5a28d3b923ac5c636d88454420a8bc1f4e7c9e38b08970b3084b70497199",
+        "suite.py": "73278f56f0a52f01fd5d3415a3219845697c4bc7e4bcf34c79387faff3f15cad",
+        "workflow_c.py": "8298a3d42be78215dcc3160c49e3834e925dd641b401bf4dc94052547ed59447"
+      }
+    }
+  },
+  "evidence": "上游请求和响应、SDK 原始事件、原裁判回执、当轮文件证据。公开实录去除个人路径、会话编号和账单私人字段。"
+}

@@ -1,0 +1,179 @@
+{
+  "audit_target": "agy/standard-A (turn-01 early evidence)",
+  "host": "agy",
+  "mode": "standard",
+  "campaign": "A",
+  "business_turns_frozen_in_public": 1,
+  "commit": "714e9ff12caf3b0e78093a7a225edcb9d3c7aa59",
+  "model_verification": {
+    "requested_model": "gemini-4-hydrogen-high",
+    "actual_step_models": [
+      "gemini-4-hydrogen-high"
+    ],
+    "turn_01_planner_steps": 5,
+    "all_turn_01_steps_use_expected_model": true
+  },
+  "five_model_requests_tools_and_sources": {
+    "captured_turn_01_generations": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      67
+    ],
+    "full_request_generations_saved": 40,
+    "declared_tool_count_per_request": [
+      19,
+      19,
+      19,
+      19,
+      19
+    ],
+    "identical_tools_across_all_5_requests": true,
+    "tools_by_source": {
+      "antigravity_builtin_native": [
+        "read_file",
+        "run_command",
+        "manage_task",
+        "send_message",
+        "schedule",
+        "invoke_subagent",
+        "define_subagent",
+        "manage_subagents",
+        "write_file",
+        "edit_file",
+        "search_web",
+        "run_workflow",
+        "swarm",
+        "ask_question"
+      ],
+      "mcp_magpie_artifacts": [
+        "mcp_magpie-artifacts_publish_artifact",
+        "mcp_magpie-artifacts_artifact_guide"
+      ],
+      "antigravity_generic_mcp_client": [
+        "call_mcp_tool",
+        "list_resources",
+        "read_resource"
+      ]
+    },
+    "repl_tool_declarations_count": 0,
+    "control_sidecar_declarations_count": 0,
+    "observed_runtime_tool_calls_in_turn_01": {
+      "run_command": 2,
+      "read_file": 3,
+      "write_file": 2
+    }
+  },
+  "context_isolation_checks": {
+    "no_repl_declarations": true,
+    "no_repl_rule_in_system": true,
+    "user_rules_section_present_in_system": false,
+    "no_repl_startup_or_preinvocation_hook": true,
+    "no_control_sidecar_name_in_system_or_tools": true,
+    "active_profile_repl_plugin_enabled": false,
+    "note_on_preexisting_skills_catalog": "system_sections['skills'] lists pre-installed global ~/.agents/skills metadata (including agy-use/dsh-use skill names as passive catalog entries), with zero active agy-python-repl rules, hooks, or MCP server tools.",
+    "exact_full_prompt_in_all_5_requests": true
+  },
+  "turn_01_alignment_and_grading": {
+    "wait_json_events": 13,
+    "public_transcript_events": 13,
+    "wait_vs_public_transcript_aligned": true,
+    "order_issues": [],
+    "dangling_tool_calls": [],
+    "unmatched_generic_receipts": [],
+    "raw_vs_public_answer_equal": true,
+    "raw_vs_public_grade_equal": true,
+    "raw_vs_public_reply_equal": true,
+    "raw_vs_public_prompt_only_diff_workspace_redaction": true,
+    "passed": true,
+    "failures": [],
+    "answer": {
+      "raw_rows": 120991,
+      "events": 120000,
+      "errors": 4880
+    },
+    "tokens_turn_01": {
+      "planner_steps": 5,
+      "uncached_input_tokens": 24530,
+      "cache_read_tokens": 61427,
+      "prompt_total_tokens_sum": 85957,
+      "max_context_tokens": 19708,
+      "output_tokens": 2508,
+      "cache_write_tokens": null,
+      "elapsed_s": 25.0
+    },
+    "missing_telemetry": [
+      "cache_write_tokens",
+      "gateway_http_retries",
+      "llm_substep_ms_latency"
+    ]
+  },
+  "raw_vs_public_scope_observations": {
+    "raw_transcript_progressed_past_turn_01": {
+      "raw_event_count": 163,
+      "raw_planner_steps": 68,
+      "raw_standard_isolated_across_all_163_events": true,
+      "raw_repl_hooks": 0,
+      "raw_repl_tool_calls": 0
+    },
+    "public_model_inputs_index_note": "public/standard-A/model-inputs/index.jsonl contains 40 generation indices (0..38, 67) from the continuing session while model-input-coverage.json lists 5 Turn-01 generations (0..4); all public blobs are redacted and checksum-verified."
+  },
+  "public_mirror_audit": {
+    "checksums_verified": 177,
+    "checksums_bad": 0,
+    "redactions_count": 3102,
+    "redactions_by_category": {
+      "synthetic workspace path": 1446,
+      "machine or user name": 80,
+      "non-business system context": 936,
+      "URL": 640
+    },
+    "leak_checks": {
+      "home_user_paths": 0,
+      "macos_private_paths": 0,
+      "emails": 0,
+      "secret_tokens": 0,
+      "non_benchmark_memory_or_time_injections": 0,
+      "parent_session_ids": 0,
+      "benchmark_temp_session_id_in_database_record_index_only": true
+    },
+    "audit_passed": true
+  },
+  "integration_scope": "本报告是首题审计。五次模型调用对应生成序号 0 至 4。源字段 captured_turn_01_generations 中较大的序号属于随后留存的同会话生成记录。首题纯净度和计量只使用前五次。标准组关闭 REPL，commit 是测试时的检出信息。"
+}

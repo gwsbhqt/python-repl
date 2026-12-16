@@ -1,0 +1,10 @@
+{
+  "status": "runtime_version_not_fully_verified",
+  "working_tree_commit": "714e9ff12caf3b0e78093a7a225edcb9d3c7aa59",
+  "server_start_checkout": "c51d4f749df922457c6f5c2d425a31ebad18ef21",
+  "observable_tool_contract_matches_candidate": true,
+  "runtime_confirmed_files": [
+    "agy-python-repl/src/agy_python_repl/server.py (model tool description and public parameter declarations only)"
+  ],
+  "unproven_content": "No module-byte map from the already-exited original processes. Snapshotting the live checkout later cannot reconstruct those in-memory bytes."
+}

@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "py": {
+      "command": "sh",
+      "args": [
+        "${PLUGIN_ROOT}/scripts/start_mcp.sh",
+        "--conversation"
+      ],
+      "tools": {
+        "run": { "eager": true }
+      }
+    }
+  }
+}

@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1" name="viewport"/>
+  <meta content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'" http-equiv="Content-Security-Policy"/>
+  <title>
+   Python REPL 长程测评
+  </title>
+  <style>
+   :root {
+  color-scheme:light;
+  --ink:#182d35;
+  --muted:#52666d;
+  --line:#d6dfdf;
+  --paper:#fff;
+  --bg:#f4f7f6;
+  --green:#0b6157;
+  --pale:#e2f0eb;
+  --orange:#983c24;
+  --orange-bg:#f9e7df;
+  --mono:ui-monospace,"SFMono-Regular",Consolas,monospace;
+  font-family:"Inter","PingFang SC","Microsoft YaHei",sans-serif;
+  color:var(--ink);
+  background:var(--bg);
+  font-synthesis:none;
+}
+* {
+  box-sizing:border-box;
+}
+body {
+  margin:0;
+  line-height:1.55;
+}
+main,.mast-inner {
+  width:min(1180px,calc(100% - 64px));
+  margin:auto;
+}
+.mast {
+  background:#143039;
+  color:#fff;
+  border-bottom:4px solid #65b99a;
+}
+.mast-inner {
+  padding:38px 0 30px;
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  gap:20px;
+}
+.mast h1 {
+  margin:0;
+  font-size:clamp(27px,4vw,44px);
+  font-weight:640;
+  line-height:1.25;
+  letter-spacing:-.035em;
+}
+.mast p {
+  margin:10px 0 0;
+  color:#c5dcd7;
+  font-size:14px;
+}
+.mast-count {
+  font-family:var(--mono);
+  font-size:13px;
+  color:#d3e7e2;
+  white-space:nowrap;
+}
+.filters {
+  display:grid;
+  grid-template-columns:.72fr 1.35fr 1.7fr 1fr;
+  gap:16px;
+  padding:22px 0;
+  border-bottom:1px solid var(--line);
+}
+label {
+  display:block;
+  font-size:13px;
+  color:var(--muted);
+  font-weight:620;
+}
+select {
+  margin-top:5px;
+  width:100%;
+  height:40px;
+  padding:0 10px;
+  border:1px solid #bcccca;
+  border-radius:5px;
+  background:var(--paper);
+  color:var(--ink);
+  font:inherit;
+  font-size:14px;
+}
+button,a,select {
+  touch-action:manipulation;
+}
+button {
+  cursor:pointer;
+}
+button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible {
+  outline:3px solid #20827a;
+  outline-offset:3px;
+}
+h2,h3,h4,p {
+  margin:0;
+}
+h2 {
+  font-size:23px;
+  letter-spacing:-.03em;
+  font-weight:650;
+}
+h3 {
+  font-size:18px;
+}
+h4 {
+  font-size:14px;
+}
+section.panel {
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:9px;
+  margin:21px 0;
+  overflow:hidden;
+}
+.section-head {
+  padding:21px 24px 12px;
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.section-head p,.meta,.hint {
+  font-size:13px;
+  color:var(--muted);
+}
+.settings {
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  padding:18px 0 0;
+}
+.settings p {
+  font-size:13px;
+  color:var(--muted);
+}
+.identifier {
+  font-family:var(--mono);
+  overflow-wrap:anywhere;
+}
+details {
+  font-size:13px;
+}
+summary {
+  cursor:pointer;
+  color:var(--green);
+}
+.proof {
+  margin-top:8px;
+  padding:10px 14px;
+  background:var(--paper);
+  border-left:3px solid #bdd7ce;
+  color:var(--muted);
+  overflow-wrap:anywhere;
+}
+.score-grid {
+  display:grid;
+  grid-auto-flow:column;
+  grid-auto-columns:minmax(0,1fr);
+  gap:0;
+  border-top:1px solid var(--line);
+  margin-top:3px;
+}
+.score-card {
+  padding:18px 24px 19px;
+  border-right:1px solid var(--line);
+}
+.score-card:last-child {
+  border-right:none;
+}
+.score-card.current {
+  background:#f0f7f4;
+}
+.score-label {
+  font-size:13px;
+  font-weight:660;
+  color:var(--muted);
+}
+.current .score-label {
+  color:var(--green);
+}
+.score-value {
+  font-family:var(--mono);
+  font-size:clamp(23px,3vw,35px);
+  font-weight:540;
+  letter-spacing:-.045em;
+  line-height:1.3;
+  margin:8px 0 4px;
+  overflow-wrap:anywhere;
+}
+.score-unit {
+  font-family:inherit;
+  font-size:12px;
+  color:var(--muted);
+  padding-left:5px;
+  letter-spacing:0;
+}
+.score-meta {
+  font-size:13px;
+  color:var(--muted);
+  overflow-wrap:anywhere;
+}
+.difference {
+  display:block;
+  margin-top:5px;
+  color:var(--ink);
+  font-size:13px;
+}
+.notice {
+  padding:12px 24px;
+  background:#eef3f0;
+  font-size:13px;
+  line-height:1.6;
+  border-top:1px solid var(--line);
+}
+.measure-note {
+  padding:0 24px 13px;
+  font-size:13px;
+  color:var(--muted);
+}
+.table-wrap {
+  overflow-x:auto;
+}
+table {
+  border-collapse:collapse;
+  width:100%;
+  font-size:13px;
+}
+th,td {
+  text-align:left;
+  padding:10px 14px;
+  border-top:1px solid #e2e8e6;
+}
+th {
+  white-space:nowrap;
+  background:#f6f8f7;
+  color:var(--muted);
+  font-weight:570;
+  font-size:12px;
+}
+th:first-child,td:first-child {
+  padding-left:24px;
+}
+tr.selected {
+  background:#eff7f3;
+}
+.num {
+  font-family:var(--mono);
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.run-button,.text-button {
+  font:inherit;
+  text-align:left;
+  border:0;
+  background:none;
+  padding:0;
+  color:var(--green);
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+.run-button {
+  font-weight:600;
+}
+.track {
+  height:3px;
+  min-width:52px;
+  width:100%;
+  max-width:125px;
+  margin-top:4px;
+  background:#e3e9e7;
+}
+.track span {
+  display:block;
+  height:100%;
+  background:#4b9383;
+}
+.anchor {
+  color:var(--green);
+  text-underline-offset:3px;
+}
+.other {
+  padding:14px 24px;
+  border-top:1px solid var(--line);
+}
+.other ul {
+  padding-left:18px;
+  margin-bottom:0;
+}
+.other li+li {
+  margin-top:7px;
+}
+.turn-grid {
+  display:grid;
+  grid-template-columns:repeat(8,minmax(0,1fr));
+  gap:7px;
+  padding:4px 24px 18px;
+}
+.turn {
+  font:inherit;
+  font-size:12px;
+  color:var(--muted);
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:5px;
+  text-align:left;
+  padding:7px 9px;
+  min-width:0;
+  line-height:1.42;
+}
+.turn:hover {
+  border-color:#799d94;
+}
+.turn[aria-pressed=true] {
+  outline:2px solid var(--green);
+  outline-offset:0;
+  background:var(--pale);
+  color:var(--ink);
+}
+.turn b {
+  font-family:var(--mono);
+  font-size:14px;
+  color:var(--ink);
+  font-weight:680;
+}
+.turn span {
+  display:block;
+  white-space:nowrap;
+}
+.state-pass {
+  color:var(--green);
+}
+.state-fail {
+  color:var(--orange);
+}
+.state-unknown {
+  color:#6e557a;
+}
+.turn-metric {
+  font-family:var(--mono);
+  font-size:11px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.detail {
+  padding:19px 24px 22px;
+  border-top:1px solid var(--line);
+  background:#fbfcfb;
+}
+.detail-title {
+  display:flex;
+  align-items:baseline;
+  gap:12px;
+  margin-bottom:11px;
+  flex-wrap:wrap;
+}
+.state {
+  font-size:12px;
+  font-weight:650;
+}
+.facts {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:14px 24px;
+  margin:0 0 14px;
+}
+.facts dt {
+  color:var(--muted);
+  font-size:12px;
+}
+.facts dd {
+  margin:2px 0 0;
+  font:15px/1.4 var(--mono);
+  overflow-wrap:anywhere;
+}
+.detail-line {
+  font-size:13px;
+  overflow-wrap:anywhere;
+}
+.detail-line+.detail-line {
+  margin-top:5px;
+}
+.reason {
+  border-left:3px solid #ce866e;
+  background:#fcf0e9;
+  padding:9px 12px;
+  margin:10px 0;
+  font-size:13px;
+}
+.reason ul {
+  padding-left:20px;
+  margin:3px 0;
+}
+.empty {
+  padding:48px 24px;
+  text-align:center;
+}
+.empty p {
+  margin-top:5px;
+  color:var(--muted);
+}
+footer {
+  font-size:12px;
+  color:var(--muted);
+  padding:0 2px 30px;
+}
+a[hidden],[hidden] {
+  display:none!important;
+}
+@media(max-width:850px) {
+  .filters {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .turn-grid {
+    grid-template-columns:repeat(4,minmax(0,1fr));
+  }
+  .score-card {
+    padding:14px;
+  }
+  .section-head,.detail {
+    padding-left:16px;
+    padding-right:16px;
+  }
+  .turn-grid {
+    padding-left:16px;
+    padding-right:16px;
+  }
+  .facts {
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+}
+@media(max-width:580px) {
+  main,.mast-inner {
+    width:calc(100% - 28px);
+  }
+  .mast-inner {
+    padding:25px 0 20px;
+    align-items:flex-start;
+    flex-direction:column;
+    gap:8px;
+  }
+  .filters {
+    gap:10px;
+    padding:14px 0;
+  }
+  .score-grid {
+    grid-auto-flow:row;
+    grid-template-columns:1fr;
+  }
+  .score-card {
+    display:grid;
+    grid-template-columns:1fr auto;
+    gap:2px 8px;
+    align-items:baseline;
+    border-right:none;
+    border-bottom:1px solid var(--line);
+  }
+  .score-card:last-child {
+    border-bottom:0;
+  }
+  .score-value {
+    grid-column:2;
+    grid-row:1/3;
+    align-self:center;
+    font-size:24px;
+    margin:0;
+  }
+  .score-meta,.difference {
+    grid-column:1;
+  }
+  .difference {
+    margin-top:0;
+  }
+  .notice,.measure-note,.other {
+    padding-left:16px;
+    padding-right:16px;
+  }
+  .facts {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .turn {
+    padding:6px 7px;
+  }
+  .section-head {
+    padding-top:16px;
+  }
+  th:first-child,td:first-child {
+    padding-left:14px;
+  }
+}
+
+.overview-section {
+  scroll-margin-top:18px;
+  margin:28px 0 40px;
+}
+.section-nav {
+  display:flex;
+  gap:25px;
+  align-items:center;
+  flex-wrap:wrap;
+  border-bottom:1px solid var(--line);
+  padding:15px 0;
+  font-size:14px;
+  font-weight:620;
+}
+.section-nav a,.matrix button,.failure-list button {
+  color:var(--green);
+}
+.section-nav a {
+  text-decoration:none;
+}
+.section-nav a:hover,.matrix button:hover,.failure-list button:hover {
+  text-decoration:underline;
+}
+.overview-heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  gap:18px;
+  margin:0 0 14px;
+}
+.overview-heading h2 {
+  font-size:clamp(23px,3vw,29px);
+  line-height:1.3;
+}
+.overview-heading p,.reading-note,.plot-note,.plot-dates {
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.55;
+}
+.overview-heading p {
+  margin-top:6px;
+}
+.overview-controls {
+  display:flex;
+  gap:12px;
+  flex-shrink:0;
+}
+.overview-controls select {
+  width:auto;
+  max-width:240px;
+}
+.plot-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:16px;
+}
+.plot-card {
+  --series:#08766b;
+  min-width:0;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:var(--paper);
+  padding:17px 18px 13px;
+}
+.plot-card[data-host=agy] {
+  --series:#514d9b;
+}
+.plot-top,.plot-controls {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+}
+.plot-top h3 {
+  font-size:22px;
+  line-height:1.2;
+}
+.plot-top p {
+  font:12px var(--mono);
+  color:var(--muted);
+  overflow-wrap:anywhere;
+}
+.plot-legend {
+  display:flex;
+  gap:16px;
+  flex-wrap:wrap;
+  align-items:center;
+  margin:12px 0 3px;
+  font-size:13px;
+}
+.plot-legend span {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+}
+.plot-legend strong {
+  font-variant-numeric:tabular-nums;
+}
+.plot-legend .dot-key::before {
+  content:'';
+  width:9px;
+  height:9px;
+  border-radius:50%;
+  background:var(--series);
+}
+.plot-legend .line-key::before {
+  content:'';
+  width:20px;
+  border-top:2px dashed #67787d;
+}
+.plot-scroll {
+  overflow:auto;
+  overscroll-behavior-inline:contain;
+}
+.plot-scroll svg {
+  display:block;
+  width:100%;
+  height:178px;
+  overflow:visible;
+}
+.axis-label {
+  font:11px var(--mono);
+  fill:var(--muted);
+}
+.grid-line {
+  stroke:#dce5e3;
+  stroke-width:1;
+}
+.baseline-line {
+  stroke:#66787f;
+  stroke-width:1.8;
+  stroke-dasharray:6 4;
+}
+.version-line {
+  stroke:var(--series);
+  stroke-width:2.7;
+  fill:none;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+.marker {
+  fill:var(--series);
+  stroke:white;
+  stroke-width:1.7;
+}
+.selection-ring {
+  fill:none;
+  stroke:var(--series);
+  stroke-width:1.4;
+}
+.point-hit {
+  fill:transparent;
+  cursor:pointer;
+}
+.chart-point:focus {
+  outline:none;
+}
+.chart-point:focus-visible .marker,.chart-point:hover .marker {
+  stroke:#162f38;
+  stroke-width:2.5;
+}
+.missing-label {
+  font:12px sans-serif;
+  fill:var(--muted);
+}
+.plot-readout {
+  min-height:1.5em;
+  margin:5px 0 7px;
+  padding-left:9px;
+  border-left:3px solid var(--series);
+  color:var(--ink);
+  font:12px/1.5 var(--mono);
+  overflow-wrap:anywhere;
+}
+.plot-controls {
+  justify-content:flex-start;
+  align-items:flex-end;
+  margin-top:5px;
+}
+.plot-controls label {
+  min-width:0;
+  max-width:100%;
+  font-size:12px;
+}
+.plot-controls select {
+  height:32px;
+  margin:2px 0;
+  max-width:100%;
+}
+.plot-note {
+  margin:5px 0;
+}
+.plot-card details {
+  margin:8px 0 0;
+}
+.plot-data {
+  min-width:0;
+  width:100%;
+  font-size:12px;
+}
+.plot-data th,.plot-data td {
+  padding:5px 7px;
+}
+.matrix-scroll {
+  overflow-x:auto;
+  background:white;
+  border:1px solid var(--line);
+  border-radius:9px;
+}
+.matrix {
+  min-width:620px;
+  width:100%;
+  font-variant-numeric:tabular-nums;
+}
+.matrix th,.matrix td {
+  padding:9px 16px;
+  text-align:right;
+}
+.matrix th:first-child {
+  text-align:left;
+}
+.matrix thead th {
+  background:#e9f1ef;
+  font-size:14px;
+  color:var(--ink);
+}
+.matrix thead tr:first-child th:not(:first-child) {
+  text-align:center;
+}
+.matrix thead tr:first-child th:last-child {
+  background:#eeedf7;
+}
+.matrix .matrix-group th {
+  text-align:left;
+  padding:7px 16px;
+  background:#f1f5f4;
+  color:var(--muted);
+  font-size:12px;
+}
+.matrix th[scope=row] {
+  font-weight:500;
+}
+.matrix .metric-choice {
+  padding:0;
+  border:0;
+  background:transparent;
+  text-align:left;
+  color:var(--ink);
+  font:inherit;
+}
+.matrix .metric-choice[aria-pressed=true] {
+  color:var(--green);
+  font-weight:700;
+}
+.matrix .metric-choice:hover {
+  color:var(--green);
+}
+.matrix .delta-value {
+  display:block;
+  color:var(--muted);
+  font:11px var(--mono);
+}
+.matrix-subtitle {
+  display:block;
+  font:11px var(--mono);
+  color:var(--muted);
+  margin-top:3px;
+}
+.reading-note {
+  margin-top:9px;
+}
+.failure-summary {
+  margin:8px 0;
+  color:var(--ink);
+  font-weight:600;
+}
+.failure-list {
+  border-top:1px solid var(--line);
+}
+.reason-row {
+  display:grid;
+  grid-template-columns:minmax(165px,.65fr) minmax(220px,2fr) auto;
+  align-items:center;
+  gap:16px;
+  border-bottom:1px solid var(--line);
+  padding:12px 2px;
+}
+.reason-count {
+  font-variant-numeric:tabular-nums;
+  font-weight:650;
+}
+.failure-list p {
+  font-size:14px;
+  color:var(--muted);
+}
+.failure-list button {
+  padding:3px 0;
+  border:0;
+  background:none;
+  font:inherit;
+  font-size:13px;
+  text-align:left;
+}
+.round-diagnosis {
+  margin:12px 0;
+}
+.round-diagnosis a {
+  margin-left:8px;
+}
+.overview-section .filters {
+  padding-top:0;
+}
+@media(max-width:850px) {
+  .overview-heading {
+    align-items:flex-start;
+    flex-direction:column;
+  }
+  .overview-controls {
+    width:100%;
+  }
+  .overview-controls label {
+    flex:1;
+    min-width:0;
+  }
+  .overview-controls select {
+    width:100%;
+    max-width:100%;
+  }
+}
+@media(max-width:680px) {
+  .plot-grid {
+    grid-template-columns:minmax(0,1fr);
+  }
+  .plot-card {
+    padding:14px;
+  }
+  .section-nav {
+    gap:15px;
+  }
+  .reason-row {
+    grid-template-columns:1fr auto;
+    gap:5px 12px;
+  }
+  .reason-row p {
+    grid-row:2;
+    grid-column:1/-1;
+  }
+  .plot-scroll svg {
+    height:165px;
+  }
+  .overview-section {
+    margin:22px 0 30px;
+  }
+}
+@media print {
+  .section-nav,.overview-controls,.plot-controls {
+    display:none;
+  }
+  .plot-grid {
+    grid-template-columns:1fr 1fr;
+  }
+  .plot-card,.matrix tr,.reason-row {
+    break-inside:avoid;
+  }
+}
+  </style>
+ </head>
+ <body>
+  <header class="mast">
+   <div class="mast-inner">
+    <div>
+     <h1>
+      Python REPL 长程测评
+     </h1>
+     <p>
+      同题比较 DSH 和 AGY 的标准模式与 Python REPL。每项工作流连续 16 轮，第 9 轮结束后更换执行进程。
+     </p>
+    </div>
+    <span class="mast-count" id="counts">
+    </span>
+   </div>
+  </header>
+  <main>
+   <nav class="section-nav" aria-label="看板目录">
+    <a href="#versions">版本趋势</a><a href="#modes">四种模式对照</a><a href="#failures">失分原因</a><a href="#rounds">逐轮原件</a>
+   </nav>
+   <section id="versions" class="overview-section" aria-labelledby="versions-title">
+    <div class="overview-heading"><div><h2 id="versions-title">版本趋势</h2><p>圆点是该版本的实测值，虚线是同条件下可用的固定标准。选择圆点可查看该版所有指标。</p></div>
+     <div class="overview-controls"><label>工作范围<select id="overview-scope"></select></label><label>折线指标<select id="overview-metric"></select></label></div>
+    </div>
+    <div class="plot-grid" id="version-plots"></div>
+   </section>
+   <section id="modes" class="overview-section" aria-labelledby="modes-title">
+    <div class="overview-heading"><div><h2 id="modes-title">四种模式对照</h2><p>每端展示所选条件下的标准和 REPL 记录。点击指标名称可查看历次实测值。</p></div></div>
+    <div class="matrix-scroll" role="region" aria-label="四种模式逐项对照" tabindex="0"><table class="matrix" id="mode-matrix"></table></div>
+    <p class="reading-note">“用过持久 Python 工具”按每轮真实调用计数。重复调用只认同一工具和完全相同的参数。每个点对应一个种子。同一项工作流的 16 回合前后相依，要判断版本差异能否重复出现，需要多个独立种子。</p>
+    <p class="reading-note">DSH 的输入 token 包含缓存读取，AGY 的输入 token 只计新输入。缓存占比统一用缓存读取除以总输入。未披露的用量显示为“未知”。</p>
+   </section>
+   <section id="failures" class="overview-section" aria-labelledby="failures-title">
+    <div class="overview-heading"><div><h2 id="failures-title">为什么失分</h2><p>正式评分先检查整份最终答复是否符合题面格式，再检查业务答案和当轮要交的文件。工具过程中出现错误，最后仍可能交对。</p></div></div>
+    <p id="failure-summary" class="failure-summary"></p><div id="failure-list" class="failure-list"></div>
+   </section>
+   <section id="rounds" class="overview-section" aria-labelledby="rounds-title">
+    <div class="overview-heading"><div><h2 id="rounds-title">逐轮原件</h2><p>查看一道工作流的原判理由、工具调用和完整会话。</p></div></div>
+   <div class="filters">
+    <label>
+     宿主
+     <select id="host">
+     </select>
+    </label>
+    <label>
+     工作流
+     <select id="campaign">
+     </select>
+    </label>
+    <label>
+     查看运行
+     <select id="run">
+     </select>
+    </label>
+    <label>
+     比较指标
+     <select id="metric">
+     </select>
+    </label>
+   </div>
+   <div class="empty" hidden="" id="empty">
+    <h2>
+     没有运行记录
+    </h2>
+    <p>
+     当前宿主与工作流组合尚未收件。
+    </p>
+   </div>
+   <div hidden="" id="report">
+    <div class="settings">
+     <p id="model">
+     </p>
+     <details>
+      <summary>
+       核对比较条件
+      </summary>
+      <div class="proof" id="proof">
+      </div>
+     </details>
+    </div>
+    <section class="panel">
+     <div class="section-head">
+      <h2 id="comparison-title">
+       工作流对照
+      </h2>
+      <p id="difference-caption">
+       差值按当前运行减去参照计算
+      </p>
+     </div>
+     <p class="measure-note" id="unit-note">
+     </p>
+     <div class="score-grid" id="cards">
+     </div>
+     <div class="notice" id="trend" role="status">
+     </div>
+    </section>
+    <section class="panel">
+     <div class="section-head">
+      <h2>
+       提交记录
+      </h2>
+      <p>
+       选择批次可回看当时的参照
+      </p>
+     </div>
+     <div class="table-wrap">
+      <table>
+       <thead>
+        <tr>
+         <th>
+          批次
+         </th>
+         <th>
+          模式与提交
+         </th>
+         <th>
+          完成情况
+         </th>
+         <th id="metric-head">
+          指标
+         </th>
+         <th>
+          较首次标准
+         </th>
+         <th>
+          较前次 REPL
+         </th>
+         <th>
+          归档
+         </th>
+        </tr>
+       </thead>
+       <tbody id="history">
+       </tbody>
+      </table>
+     </div>
+     <details class="other" hidden="" id="other">
+      <summary id="other-count">
+      </summary>
+      <ul id="other-list">
+      </ul>
+     </details>
+    </section>
+    <section class="panel">
+     <div class="section-head">
+      <h2>
+       逐回合凭据
+      </h2>
+      <p id="received">
+      </p>
+     </div>
+     <div aria-label="选择回合" class="turn-grid" id="turns" role="group">
+     </div>
+     <div aria-live="polite" class="detail" id="detail">
+     </div>
+    </section>
+   </div>
+   </section>
+   <noscript>
+    <p>
+     请启用浏览器的 JavaScript 来查看离线筛选和逐回合记录。
+    </p>
+   </noscript>
+   <footer>
+    用量保留宿主原始口径。归档链接指向对应运行的公开原件。
+   </footer>
+  </main>
+  <script id="dataset" type="application/json">
+   __DATA__
+  </script>
+  <script>
+   "use strict";
+const data = JSON.parse(document.getElementById('dataset').textContent);
+const $ = id => document.getElementById(id), runs = data.runs, metrics = data.metrics;
+const number = new Intl.NumberFormat('zh-CN', { maximumFractionDigits: 15 }), statuses = { completed: '已完成', interrupted: '已中断', blocked: '受阻', failed: '运行失败', running: '运行中', pending: '尚未开始', unavailable: '不可用', not_run: '未运行', invalid: '无效' };
+const el = (tag, cls, txt) => {
+    const n = document.createElement(tag);
+    if (cls)
+        n.className = cls;
+    if (txt !== undefined)
+        n.textContent = txt;
+    return n;
+};
+const add = (parent, tag, cls, txt) => parent.appendChild(el(tag, cls, txt));
+const clean = n => n.replaceChildren();
+const mode = r => r.mode === 'standard' ? '标准' : 'REPL';
+const commit = r => r.commit ? (r.commit.match(/^[0-9a-f]{12,}$/i) ? r.commit.slice(0, 10) : r.commit) : '提交未记录';
+const nick = r => data.batches[r.batch] + ' · ' + mode(r) + (r.mode === 'repl' ? ' · ' + commit(r) : '');
+const show = x => x === null || x === undefined ? '未知' : number.format(x);
+const status = r => statuses[r.status] || r.status || '状态未知';
+const state = t => !t ? ['absent', '未收件'] : t.passed === null ? ['unknown', '未判分'] : t.passed ? ['pass', '通过'] : ['fail', '未通过'];
+const metric = () => $('metric').value;
+const val = r => r ? r.totals[metric()] : null;
+let current = null, activeTurn = 1;
+runs.forEach((r, i) => r.index = i);
+function opt(select, value, label) {
+    select.add(new Option(label, String(value)));
+}
+function scoped() {
+    return runs.filter(r => r.host === $('host').value && r.campaign === $('campaign').value);
+}
+function same(r) {
+    return runs.filter(x => x.group === r.group);
+}
+function baseline(r) {
+    if (r.reference_review) return null;
+    return same(r).find(x => x.mode === 'standard' && x.official && x.complete && x.batch <= r.batch) || null;
+}
+function previous(r) {
+    if (r.reference_review || r.mode !== 'repl' || !r.commit)
+        return null;
+    return same(r).filter(x => x.mode === 'repl' && x.commit && x.commit !== r.commit && x.batch < r.batch && x.complete).at(-1) || null;
+}
+function delta(current, ref) {
+    const a = val(current), b = val(ref);
+    if (a === null || b === null)
+        return null;
+    const d = a - b;
+    return (d > 0 ? '+' : '') + show(Number(d.toPrecision(15)));
+}
+function note(r) {
+    if (!r)
+        return '';
+    if (!r.complete)
+        return (r.status === 'completed' ? '完成记录不全' : status(r)) + ' · 已收 ' + r.turns.length + '/16 回合';
+    if (val(r) === null && metric().includes('tokens') && r.known.model_steps < 16)
+        return '模型步数有记录 ' + r.known.model_steps + '/16 回合';
+    if (val(r) === null)
+        return '此指标有记录 ' + r.known[metric()] + '/16 回合';
+    return status(r) + ' · 16/16 回合';
+}
+function archive(parent, r, label) {
+    if (!r.href) {
+        add(parent, 'span', 'meta', '归档未提供');
+        return;
+    }
+    const a = add(parent, 'a', 'anchor', label);
+    a.href = r.href;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+}
+function showReferenceReview(panel, host, review) {
+    clean(panel);
+    add(panel, 'strong', '', host.toUpperCase() + ' 历史分，暂缓比较。');
+    panel.append(' ' + review.reason);
+    if (review.source) {
+        panel.append(' ');
+        const link = add(panel, 'a', 'anchor', '查看本批复核说明');
+        link.href = review.source;
+    }
+}
+function selectRun(r) {
+    current = r;
+    activeTurn = r.turns[0]?.turn || 1;
+    $('run').value = String(r.index);
+    render();
+}
+function chooseScope() {
+    const rows = scoped();
+    const picker = $('run');
+    clean(picker);
+    const ordered = [...rows].sort((a, b) => b.batch - a.batch || Number(b.mode === 'repl') - Number(a.mode === 'repl') || b.index - a.index);
+    ordered.forEach(r => opt(picker, r.index, nick(r) + ' · ' + (r.model || '模型未记录')));
+    picker.disabled = !rows.length;
+    if (ordered.length)
+        selectRun(ordered[0]);
+    else {
+        current = null;
+        $('empty').hidden = false;
+        $('report').hidden = true;
+    }
+}
+function card(container, label, r, refType) {
+    const box = add(container, 'div', 'score-card' + (refType === 'current' ? ' current' : ''));
+    add(box, 'div', 'score-label', label);
+    const v = val(r), read = add(box, 'div', 'score-value', r ? show(v) : '—');
+    if (v !== null)
+        add(read, 'span', 'score-unit', metrics[metric()][1]);
+    if (!r) {
+        add(box, 'p', 'score-meta', refType === 'baseline' ? '没有同条件的标准运行' : '没有同条件、已完成的更早 REPL 提交');
+        return;
+    }
+    add(box, 'p', 'score-meta', nick(r));
+    if (refType === 'current' || refType === 'historical') {
+        add(box, 'p', 'difference', note(r));
+        return;
+    }
+    if (r === current) {
+        add(box, 'p', 'difference', '当前查看的就是此参照');
+        return;
+    }
+    const d = delta(current, r);
+    add(box, 'p', 'difference', d === null ? '差值未知 · ' + (val(current) === null ? note(current) : note(r)) : '差值 ' + d + ' ' + metrics[metric()][1]);
+}
+function comparables() {
+    const d = $('cards');
+    clean(d);
+    if (current.reference_review) {
+        for (const r of same(current))
+            card(d, mode(r) + ' · 历史分', r, r === current ? 'current' : 'historical');
+        showReferenceReview($('trend'), current.host, current.reference_review);
+        return;
+    }
+    card(d, '当前运行', current, 'current');
+    card(d, '首次标准', baseline(current), 'baseline');
+    card(d, '前次 REPL', previous(current), 'previous');
+    const cohort = same(current).filter(x => x.batch <= current.batch && x.mode === 'repl' && x.commit && x.complete && val(x) !== null);
+    const n = new Set(cohort.map(r => r.commit)).size;
+    $('trend').textContent = n < 2 ? '趋势未建立。截至所选批次，同条件且该指标完整的 REPL 提交有 ' + n + ' 个，至少需要两个不同提交才能观察变化。' : '截至所选批次，有 ' + n + ' 个不同的 REPL 提交可比较。表中列出实测差值，稳定改善仍需独立复测。';
+}
+function mismatch(r) {
+    const reasons = [];
+    if (r.model !== current.model)
+        reasons.push('模型不同');
+    if (r.pack !== current.pack)
+        reasons.push('题包不同');
+    if (r.seed !== current.seed)
+        reasons.push('种子不同');
+    if (Boolean(r.reference_review) !== Boolean(current.reference_review))
+        reasons.push('历史分单独保留');
+    if (r.conditions !== current.conditions)
+        reasons.push('运行条件不同');
+    if (!r.matchable || !current.matchable)
+        reasons.push('模型或题包指纹不全');
+    return reasons.join('、') || '单独展示';
+}
+function history() {
+    const box = $('history'), rows = same(current);
+    clean(box);
+    const largest = Math.max(0, ...rows.map(val).filter(v => v !== null));
+    for (const r of rows) {
+        const tr = add(box, 'tr', r === current ? 'selected' : '');
+        const label = add(add(tr, 'td'), 'button', 'run-button', data.batches[r.batch]);
+        label.type = 'button';
+        label.setAttribute('aria-label', '查看 ' + nick(r));
+        label.onclick = () => selectRun(r);
+        add(tr, 'td', 'identifier', mode(r) + (r.mode === 'repl' ? ' · ' + commit(r) : ''));
+        add(tr, 'td', '', note(r));
+        const value = val(r), cell = add(tr, 'td', 'num', show(value));
+        if (value !== null && largest > 0) {
+            const track = add(cell, 'div', 'track');
+            track.setAttribute('aria-hidden', 'true');
+            const bar = add(track, 'span');
+            bar.style.width = (100 * value / largest) + '%';
+        }
+        for (const ref of [baseline(r), previous(r)]) {
+            add(tr, 'td', 'num', ref === r ? '参照' : ref ? (delta(r, ref) ?? '未知') : '—');
+        }
+        archive(add(tr, 'td'), r, '打开 ↗');
+    }
+    const others = scoped().filter(r => r.group !== current.group);
+    $('other').hidden = !others.length;
+    $('other-count').textContent = '另有 ' + others.length + ' 条运行条件不同，分开查看';
+    const list = $('other-list');
+    clean(list);
+    for (const r of others) {
+        const li = add(list, 'li');
+        const b = add(li, 'button', 'text-button', nick(r) + ' · ' + (r.model || '模型未记录'));
+        b.type = 'button';
+        b.onclick = () => selectRun(r);
+        li.append('　' + mismatch(r));
+    }
+}
+function turnDetail() {
+    const t = current.turns.find(t => t.turn === activeTurn), panel = $('detail');
+    clean(panel);
+    const head = add(panel, 'div', 'detail-title');
+    add(head, 'h3', '', String(activeTurn).padStart(2, '0') + ' · ' + (data.campaigns[current.campaign].titles[activeTurn] || '回合'));
+    const [key, txt] = state(t);
+    add(head, 'span', 'state state-' + key, txt);
+    if (current.reference_review)
+        add(head, 'a', 'anchor', current.host.toUpperCase() + ' 历史分，暂缓比较').href = '#trend';
+    if (!t) {
+        add(panel, 'p', 'hint', '这个回合尚无收件记录。');
+        return;
+    }
+    if (t.diagnosis && t.passed === false) {
+        const explanation = add(panel, 'div', 'round-diagnosis');
+        add(explanation, 'strong', '', t.diagnosis.label);
+        add(explanation, 'p', '', t.diagnosis.detail);
+        if (t.diagnosis.source) {
+            const a = add(explanation, 'a', 'anchor', '查看复核证据');
+            a.href = t.diagnosis.source; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        }
+    }
+    const facts = add(panel, 'dl', 'facts');
+    for (const [k, [label, unit]] of Object.entries(metrics)) {
+        if (k === 'passed')
+            continue;
+        const group = add(facts, 'div');
+        add(group, 'dt', '', label);
+        add(group, 'dd', '', show(t[k]) + (t[k] !== null && k === 'elapsed_s' ? ' ' + unit : ''));
+    }
+    if (t.reasons.length || t.passed === false) {
+        const reason = add(panel, 'div', 'reason');
+        add(reason, 'strong', '', t.passed === false ? '失败原因' : '记录说明');
+        if (t.reasons.length) {
+            const list = add(reason, 'ul');
+            for (const item of t.reasons)
+                add(list, 'li', '', item);
+        }
+        else
+            add(reason, 'p', '', '判分记录未提供具体原因。');
+    }
+    const tools = t.tools === null ? '未知' : t.tools.length ? t.tools.join('、') : '记录为空';
+    add(panel, 'p', 'detail-line', '工具记录　' + tools);
+    const link = add(panel, 'p', 'detail-line');
+    archive(link, current, '查看本次运行归档 ↗');
+}
+function turns() {
+    const group = $('turns');
+    clean(group);
+    $('received').textContent = '已收 ' + current.turns.length + '/16 回合 · 已判 ' + current.known.passed + ' 回合';
+    for (let n = 1; n <= 16; n++) {
+        const t = current.turns.find(t => t.turn === n), [key, txt] = state(t), b = add(group, 'button', 'turn');
+        b.type = 'button';
+        b.dataset.turn = n;
+        b.setAttribute('aria-pressed', String(n === activeTurn));
+        b.setAttribute('aria-label', '第 ' + n + ' 回合，' + txt);
+        add(b, 'b', '', String(n).padStart(2, '0'));
+        add(b, 'span', 'state-' + key, txt);
+        if (metric() !== 'passed') {
+            const x = t?.[metric()];
+            add(b, 'span', 'turn-metric', x === undefined ? '—' : show(x));
+        }
+        b.onclick = () => {
+            activeTurn = n;
+            for (const other of group.children)
+                other.setAttribute('aria-pressed', String(other === b));
+            turnDetail();
+        };
+    }
+    turnDetail();
+}
+function render() {
+    if (!current)
+        return;
+    $('empty').hidden = true;
+    $('report').hidden = false;
+    const r = current, k = metric();
+    $('comparison-title').textContent = metrics[k][0] + (r.reference_review ? ' · 历史分' : '对照');
+    $('difference-caption').hidden = Boolean(r.reference_review);
+    $('metric-head').textContent = metrics[k][0] + (k === 'elapsed_s' ? '（秒）' : '');
+    $('model').textContent = r.host.toUpperCase() + ' · ' + (r.model || '模型未记录') + ' · ' + r.campaign + ' ' + data.campaigns[r.campaign].name;
+    const proof = $('proof');
+    clean(proof);
+    for (const [title, value] of [['运行', r.id || '未记录'], ['插件提交', r.commit || '未记录'], ['种子', r.seed || '未记录'], ['题包 SHA-256', r.pack || '未记录'], ['其他运行条件', r.conditions ? '记录指纹 ' + r.conditions : '未提供额外字段'], ...(r.policy ? [['本批计量说明', r.policy]] : [])])
+        add(proof, 'p', 'identifier', title + '　' + value);
+    $('unit-note').textContent = k.includes('tokens') ? r.host === 'dsh' ? 'DSH 的输入是供应方报告的总输入，已包含缓存读取。输入、缓存读与缓存写分别展示。缺失的字段保留为未知。' : 'AGY 的输入是新输入，缓存读取单列。每个可见模型步骤只计一次。缺失的字段保留为未知。' : '整流程指标需要 16 个回合全部完成且该指标齐全。未收件与显式零值分别显示。';
+    comparables();
+    history();
+    turns();
+}
+$('counts').textContent = data.batches.length + ' 批次　/　' + runs.length + ' 条运行';
+for (const host of ['dsh', 'agy'])
+    opt($('host'), host, host.toUpperCase());
+for (const [k, c] of Object.entries(data.campaigns))
+    opt($('campaign'), k, k + ' · ' + c.name);
+for (const [k, [label]] of Object.entries(metrics))
+    opt($('metric'), k, label);
+if (runs.length) {
+    $('host').value = runs[0].host;
+    $('campaign').value = runs[0].campaign;
+}
+for (const id of ['host', 'campaign'])
+    $(id).onchange = chooseScope;
+$('metric').onchange = render;
+$('run').onchange = () => selectRun(runs[Number($('run').value)]);
+chooseScope();
+  </script>
+  <script>__OVERVIEW_JS__</script>
+ </body>
+</html>

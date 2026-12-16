@@ -1,0 +1,148 @@
+"""The seam between python-repl-core and the vendored Prime kernel."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+CORE_ROOT = Path(__file__).resolve().parents[1]
+VENDOR = CORE_ROOT / "vendor" / "prime"
+COMPAT = CORE_ROOT / "src" / "python_repl_core" / "compat"
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(COMPAT))
+sys.path.insert(0, str(VENDOR))
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def recorded_hashes() -> dict[str, str]:
+    text = (CORE_ROOT / "vendor" / "PROVENANCE.md").read_text(encoding="utf-8")
+    return {m.group(1): m.group(2) for m in re.finditer(r"`(prime/[^`]+)`\s*\|\s*`([0-9a-f]{64})`", text)}
+
+
+class UpstreamCoordinates(unittest.TestCase):
+    def setUp(self) -> None:
+        self.text = (CORE_ROOT / "vendor" / "PROVENANCE.md").read_text(encoding="utf-8")
+
+    def test_records_a_full_length_commit_sha(self) -> None:
+        self.assertRegex(self.text, r"`efb25e2be62507f8a13a157545d031da213abac9`")
+
+    def test_records_the_repository_url(self) -> None:
+        self.assertIn("https://github.com/PrimeIntellect-ai/prime-agent", self.text)
+
+    def test_every_permalink_is_pinned_to_the_commit(self) -> None:
+        links = re.findall(r"https://[^\s)]*prime-agent[^\s)]*", self.text)
+        self.assertTrue(links, "provenance must carry upstream links")
+        for link in links:
+            if link.rstrip("/").endswith("prime-agent"):
+                continue
+            with self.subTest(link=link):
+                self.assertIn("efb25e2be62507f8a13a157545d031da213abac9", link)
+
+
+class VendorIsUnmodified(unittest.TestCase):
+    def test_provenance_records_hashes(self) -> None:
+        self.assertTrue(recorded_hashes(), "PROVENANCE.md must record file hashes")
+
+    def test_vendored_files_match_their_recorded_hashes(self) -> None:
+        for relative, expected in recorded_hashes().items():
+            path = CORE_ROOT / "vendor" / relative
+            with self.subTest(file=relative):
+                self.assertTrue(path.is_file(), f"{relative} is recorded but missing")
+                self.assertEqual(sha256(path), expected)
+
+    def test_repl_py_still_imports_from_bash_unmodified(self) -> None:
+        source = (VENDOR / "rlm" / "repl.py").read_text(encoding="utf-8")
+        self.assertIn("from .bash import _kill_live_handles", source)
+
+    def test_vendor_contains_upstream_files_only(self) -> None:
+        present = sorted(e.name for e in (VENDOR / "rlm").iterdir() if not e.name.startswith("."))
+        self.assertEqual(present, ["repl.md", "repl.py"])
+
+    def test_vendor_has_no_init_so_rlm_stays_a_namespace_package(self) -> None:
+        self.assertFalse((VENDOR / "rlm" / "__init__.py").exists())
+        self.assertFalse((COMPAT / "rlm" / "__init__.py").exists())
+
+    def test_our_shim_lives_outside_vendor(self) -> None:
+        shim_path = COMPAT / "rlm" / "bash.py"
+        self.assertTrue(shim_path.is_file())
+        shim = shim_path.read_text(encoding="utf-8")
+        self.assertIn("compatibility shim", shim.lower())
+        self.assertNotIn("def bash(", shim)
+        self.assertIn("__all__ = [\"_kill_live_handles\", \"_rehydrate_persistent_shells\"]", shim)
+
+    def test_rlm_really_resolves_across_both_directories(self) -> None:
+        import rlm
+        portions = [Path(p).resolve() for p in rlm.__path__]
+        self.assertIn((VENDOR / "rlm").resolve(), portions)
+        self.assertIn((COMPAT / "rlm").resolve(), portions)
+
+    def test_upstream_wins_when_both_portions_could_provide_a_module(self) -> None:
+        import rlm.repl
+        self.assertEqual(Path(rlm.repl.__file__).resolve(), (VENDOR / "rlm" / "repl.py").resolve())
+
+
+class Protocol3SeamTests(unittest.TestCase):
+    def setUp(self) -> None:
+        env = {
+            **os.environ,
+            "PYTHONDONTWRITEBYTECODE": "1",
+            "PYTHON_REPL_OWNS_GROUP": "1",
+            "PYTHONPATH": f"{VENDOR}{os.pathsep}{COMPAT}",
+        }
+        self.proc = subprocess.Popen(
+            [sys.executable, "-u", "-m", "rlm.repl", "--protocol", "3"],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
+            env=env,
+        )
+        assert self.proc.stdin and self.proc.stdout
+        ready = json.loads(self.proc.stdout.readline())
+        self.assertEqual(ready["event"], "ready")
+
+    def tearDown(self) -> None:
+        if self.proc.stdin:
+            self.proc.stdin.close()
+        if self.proc.stdout:
+            self.proc.stdout.close()
+        if self.proc.stderr:
+            self.proc.stderr.close()
+        if self.proc.poll() is None:
+            self.proc.terminate()
+            try:
+                self.proc.wait(timeout=3)
+            except subprocess.TimeoutExpired:
+                self.proc.kill()
+                self.proc.wait(timeout=2)
+
+    def run_cell(self, cell_id: str, code: str) -> list[dict]:
+        assert self.proc.stdin and self.proc.stdout
+        self.proc.stdin.write(json.dumps({"type": "execute", "id": cell_id, "code": code}) + "\n")
+        self.proc.stdin.flush()
+        events = []
+        while True:
+            line = self.proc.stdout.readline()
+            self.assertTrue(line, "kernel exited prematurely")
+            ev = json.loads(line)
+            events.append(ev)
+            if ev.get("event") == "done":
+                return events
+
+    def test_real_exception_type_and_current_cell(self) -> None:
+        events = self.run_cell("e1", "1/0")
+        errors = [e for e in events if e["event"] == "error"]
+        self.assertEqual(errors[0]["ename"], "ZeroDivisionError")
+        events2 = self.run_cell("cellid", "import rlm.repl as _r; print(_r._current_cell.get())")
+        text = "".join(e.get("text", "") for e in events2 if e["event"] == "stdout")
+        self.assertIn("cellid", text)

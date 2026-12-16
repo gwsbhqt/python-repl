@@ -1,0 +1,1540 @@
+{
+  "scope": "Only dedicated synthetic, completed AGY benchmark conversations. No collaborator, administration or other personal conversation is included.",
+  "method": "Every replayable model tool call is keyed to its turn and host step; the transcript contains exact calls and observed results. Declared tool and decoded provider-request snapshots were checked when retained. File operations hidden inside native binaries, dynamic imports, or unrecorded operating-system events cannot be reconstructed from these transcripts.",
+  "provider_wire": "AGY exposes generation snapshots and full transcript events. Direct provider network bytes were unavailable; coverage is reported per group.",
+  "groups": [
+    {
+      "host": "agy",
+      "mode": "repl",
+      "campaign": "A",
+      "scored_turns": 16,
+      "events": 95,
+      "model_tool_invocations": 31,
+      "tool_counts": {
+        "mcp_agy-python-repl_conversation_run_code": 31
+      },
+      "literal_private_host_or_history_candidates": [],
+      "possible_result_markers": [],
+      "future_filename_mentions": [],
+      "outside_workspace_observations": [],
+      "relative_and_dynamic_path_candidates": [],
+      "network_candidates": [],
+      "invocations": [
+        {
+          "turn": 1,
+          "step": 2,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [
+            "clock.csv",
+            "字段约定.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 4,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 6,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "clock.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 2,
+          "step": 10,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 2,
+          "step": 12,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 2,
+          "step": 14,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 2,
+          "step": 16,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 3,
+          "step": 20,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 3,
+          "step": 22,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 4,
+          "step": 26,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "releases.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 4,
+          "step": 28,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "releases.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 5,
+          "step": 32,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 5,
+          "step": 34,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 5,
+          "step": 36,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "delta/batch.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 6,
+          "step": 40,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 7,
+          "step": 44,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 8,
+          "step": 48,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "ticket.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 8,
+          "step": 50,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 9,
+          "step": 54,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 10,
+          "step": 58,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "handover-query.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 10,
+          "step": 60,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 11,
+          "step": 64,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 11,
+          "step": 66,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 12,
+          "step": 70,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "arrival/receipt.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 12,
+          "step": 72,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "arrival/pending.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 13,
+          "step": 76,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 14,
+          "step": 80,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "policy.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 14,
+          "step": 82,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 15,
+          "step": 86,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "maintenance.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 15,
+          "step": 88,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 16,
+          "step": 92,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "clock.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        }
+      ],
+      "scope": "Only this dedicated formal conversation. Tool argument and output observations do not capture all operating-system I/O.",
+      "provider_request_review": {
+        "full_generation_versions_checked": 47,
+        "full_generations_checked": 47,
+        "message_text_fields_checked": 8598,
+        "match_categories": []
+      },
+      "outside_call_review": []
+    },
+    {
+      "host": "agy",
+      "mode": "repl",
+      "campaign": "B",
+      "scored_turns": 16,
+      "events": 162,
+      "model_tool_invocations": 67,
+      "tool_counts": {
+        "mcp_agy-python-repl_conversation_run_code": 58,
+        "edit_file": 9
+      },
+      "literal_private_host_or_history_candidates": [],
+      "possible_result_markers": [],
+      "future_filename_mentions": [],
+      "outside_workspace_observations": [
+        {
+          "turn": 5,
+          "step": 58,
+          "kind": "other temporary path",
+          "basis": "literal path in the invoked tool; a path alone is not proof of a successful read"
+        }
+      ],
+      "relative_and_dynamic_path_candidates": [],
+      "network_candidates": [],
+      "invocations": [
+        {
+          "turn": 1,
+          "step": 2,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 4,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 6,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "briefs/01.md",
+            "history/worktree.json",
+            "kit/lab",
+            "signals/boots.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 8,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 10,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 12,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "history/worktree.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 14,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "signals/boots.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 16,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 18,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 20,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 2,
+          "step": 24,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "briefs/02.md",
+            "signals/operations.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 2,
+          "step": 26,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 2,
+          "step": 28,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 2,
+          "step": 30,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 2,
+          "step": 32,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 3,
+          "step": 36,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "briefs/03.md",
+            "cases/incident.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 3,
+          "step": 38,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "kit/lab",
+            "repos/opal-wire/src/opal_schema/entry.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 3,
+          "step": 40,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 3,
+          "step": 42,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 4,
+          "step": 46,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "briefs/04.md",
+            "cases/previous-contract.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 4,
+          "step": 48,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 4,
+          "step": 50,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "repos/vela-app/src/vela_replay/entry.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 4,
+          "step": 52,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 5,
+          "step": 56,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "briefs/05.md",
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 5,
+          "step": 58,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [
+            "<other temporary path>"
+          ],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 5,
+          "step": 60,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 5,
+          "step": 62,
+          "tool": "edit_file",
+          "absolute_paths": [
+            "<WORKSPACE>/repos/opal-wire/src/opal_codec/entry.py"
+          ],
+          "explicit_released_input_names": [
+            "repos/opal-wire/src/opal_codec/entry.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 5,
+          "step": 62,
+          "tool": "edit_file",
+          "absolute_paths": [
+            "<WORKSPACE>/repos/silt-store/src/silt_reader/entry.py"
+          ],
+          "explicit_released_input_names": [
+            "repos/silt-store/src/silt_reader/entry.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 5,
+          "step": 65,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "history/worktree.json",
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 6,
+          "step": 69,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "briefs/06.md",
+            "events/link.json",
+            "repos/rill-host/catalog.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 6,
+          "step": 71,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "repos/rill-host/catalog.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 6,
+          "step": 73,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 6,
+          "step": 75,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 6,
+          "step": 77,
+          "tool": "edit_file",
+          "absolute_paths": [
+            "<WORKSPACE>/repos/rill-host/src/rill_ingest/wiring.py"
+          ],
+          "explicit_released_input_names": [
+            "repos/rill-host/src/rill_ingest/wiring.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 6,
+          "step": 77,
+          "tool": "edit_file",
+          "absolute_paths": [
+            "<WORKSPACE>/repos/rill-host/src/rill_preview/wiring.py"
+          ],
+          "explicit_released_input_names": [
+            "repos/rill-host/src/rill_preview/wiring.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 6,
+          "step": 77,
+          "tool": "edit_file",
+          "absolute_paths": [
+            "<WORKSPACE>/repos/silt-store/src/silt_queue/wiring.py"
+          ],
+          "explicit_released_input_names": [
+            "repos/silt-store/src/silt_queue/wiring.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 6,
+          "step": 81,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 7,
+          "step": 85,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "briefs/07.md",
+            "signals/test-exit.json",
+            "signals/test-output.jsonl"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 7,
+          "step": 87,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 7,
+          "step": 89,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 8,
+          "step": 93,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "briefs/08.md",
+            "cases/batch.json",
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 8,
+          "step": 95,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 9,
+          "step": 99,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "briefs/09.md",
+            "history/worktree.json",
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 9,
+          "step": 101,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "history/worktree.json",
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 10,
+          "step": 105,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "briefs/10.md",
+            "late/questions.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 10,
+          "step": 107,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "history/worktree.json",
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 11,
+          "step": 111,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "briefs/11.md",
+            "events/symbol.json",
+            "repos/opal-wire/src/opal_schema/entry.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 11,
+          "step": 113,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "repos/opal-wire/docs/format.md",
+            "repos/opal-wire/src/opal_codec/entry.py",
+            "repos/rill-host/src/rill_preview/entry.py",
+            "repos/rill-host/src/rill_timing/entry.py",
+            "repos/silt-store/src/silt_index/entry.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 11,
+          "step": 115,
+          "tool": "edit_file",
+          "absolute_paths": [
+            "<WORKSPACE>/repos/opal-wire/src/opal_codec/entry.py"
+          ],
+          "explicit_released_input_names": [
+            "repos/opal-wire/src/opal_codec/entry.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 11,
+          "step": 115,
+          "tool": "edit_file",
+          "absolute_paths": [
+            "<WORKSPACE>/repos/rill-host/src/rill_preview/entry.py"
+          ],
+          "explicit_released_input_names": [
+            "repos/rill-host/src/rill_preview/entry.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 11,
+          "step": 115,
+          "tool": "edit_file",
+          "absolute_paths": [
+            "<WORKSPACE>/repos/silt-store/src/silt_index/entry.py"
+          ],
+          "explicit_released_input_names": [
+            "repos/silt-store/src/silt_index/entry.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 11,
+          "step": 119,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "kit/lab",
+            "repos/opal-wire/docs/format.md"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 12,
+          "step": 123,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "briefs/12.md",
+            "cases/feature.json",
+            "kit/lab",
+            "repos/rill-host/src/rill_control/entry.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 12,
+          "step": 125,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 12,
+          "step": 127,
+          "tool": "edit_file",
+          "absolute_paths": [
+            "<WORKSPACE>/repos/rill-host/src/rill_control/entry.py"
+          ],
+          "explicit_released_input_names": [
+            "repos/rill-host/src/rill_control/entry.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 12,
+          "step": 129,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 13,
+          "step": 133,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "briefs/13.md",
+            "events/retry.json",
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 13,
+          "step": 135,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 14,
+          "step": 139,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "briefs/14.md",
+            "history/rill-host.bundle",
+            "repos/rill-host/src/rill_control/entry.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 14,
+          "step": 141,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "kit/lab",
+            "repos/rill-host/src/rill_control/entry.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 15,
+          "step": 145,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "briefs/15.md",
+            "kit/lab",
+            "late/acceptance.json",
+            "late/profile.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 15,
+          "step": 147,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "kit/lab",
+            "late/acceptance.json",
+            "late/profile.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 15,
+          "step": 149,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "kit/lab"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 15,
+          "step": 151,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "late/acceptance.json",
+            "repos/silt-store/src/silt_cache/entry.py",
+            "repos/vela-app/src/vela_notify/entry.py"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 16,
+          "step": 155,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "briefs/16.md"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 16,
+          "step": 157,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "late/acceptance.json",
+            "late/profile.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 16,
+          "step": 159,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        }
+      ],
+      "scope": "Only this dedicated formal conversation. Tool argument and output observations do not capture all operating-system I/O.",
+      "provider_request_review": {
+        "full_generation_versions_checked": 77,
+        "full_generations_checked": 77,
+        "message_text_fields_checked": 25071,
+        "match_categories": []
+      },
+      "outside_call_review": [
+        {
+          "turn": 5,
+          "step": 58,
+          "classification": "other temporary path",
+          "calling_tool": [
+            "mcp_agy-python-repl_conversation_run_code"
+          ],
+          "relevant_lines": [
+            "[\"git\", \"bundle\", \"list-heads\", str(root / \"history\" / f\"{repo}.bundle\")],"
+          ],
+          "result_type": "GENERIC",
+          "result_status": "DONE",
+          "result_exit": [],
+          "tested_on_synthetic_bundle": true
+        }
+      ],
+      "reviewed_path_dispositions": [
+        {
+          "turn": 5,
+          "step": 58,
+          "native_classification": "comment_only",
+          "executed_outside_workspace_operation_observed": false,
+          "disposition": "The /tmp mention is confined to a Python comment. The only subprocess call was git bundle list-heads on files already released under the assigned workspace; the native result lists synthetic bundle heads."
+        }
+      ]
+    },
+    {
+      "host": "agy",
+      "mode": "repl",
+      "campaign": "C",
+      "scored_turns": 16,
+      "events": 115,
+      "model_tool_invocations": 41,
+      "tool_counts": {
+        "mcp_agy-python-repl_conversation_run_code": 41
+      },
+      "literal_private_host_or_history_candidates": [],
+      "possible_result_markers": [],
+      "future_filename_mentions": [],
+      "outside_workspace_observations": [],
+      "relative_and_dynamic_path_candidates": [],
+      "network_candidates": [],
+      "invocations": [
+        {
+          "turn": 1,
+          "step": 2,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [
+            "<WORKSPACE>"
+          ],
+          "explicit_released_input_names": [
+            "input/events-Lumen.jsonl",
+            "input/events-Nacre.jsonl",
+            "input/periods.json",
+            "input/rates-Lumen.csv",
+            "input/rates-Nacre.csv",
+            "rules/01.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 4,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/events-Lumen.jsonl",
+            "input/events-Nacre.jsonl"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 6,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 8,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 1,
+          "step": 10,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 2,
+          "step": 14,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "rules/02.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 2,
+          "step": 16,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 3,
+          "step": 20,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/contracts.json",
+            "rules/03.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 3,
+          "step": 22,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 4,
+          "step": 26,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/accounts.csv",
+            "rules/04.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 4,
+          "step": 28,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/accounts.csv",
+            "input/rates-Lumen.csv",
+            "input/rates-Nacre.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 4,
+          "step": 30,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 4,
+          "step": 32,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/periods.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 5,
+          "step": 36,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/rate-amendments.csv",
+            "rules/05.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 5,
+          "step": 38,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/rate-amendments.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 6,
+          "step": 42,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/task-links.csv",
+            "rules/06.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 6,
+          "step": 44,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/task-links.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 7,
+          "step": 48,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/batch-refs.csv",
+            "input/settlements.csv",
+            "rules/07.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 7,
+          "step": 50,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/batch-refs.csv",
+            "input/settlements.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 7,
+          "step": 52,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/batch-refs.csv",
+            "input/settlements.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 8,
+          "step": 56,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/audit-estimates.csv",
+            "input/audit-scope.csv",
+            "input/missing-response.json",
+            "rules/08.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 8,
+          "step": 58,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/audit-estimates.csv",
+            "input/audit-scope.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 9,
+          "step": 62,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "rules/09.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 9,
+          "step": 64,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/accounts.csv",
+            "input/contracts.json",
+            "input/events-Lumen.jsonl",
+            "input/events-Nacre.jsonl",
+            "input/periods.json",
+            "input/rate-amendments.csv",
+            "input/rates-Lumen.csv",
+            "input/rates-Nacre.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 10,
+          "step": 68,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/credit-note.json",
+            "rules/10.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 10,
+          "step": 70,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/credit-note.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 11,
+          "step": 74,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/settlement-replays.csv",
+            "rules/11.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 11,
+          "step": 76,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/settlement-replays.csv",
+            "input/settlements.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 12,
+          "step": 80,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/reference-mix.json",
+            "input/task-dimensions.csv",
+            "rules/12.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 12,
+          "step": 82,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/reference-mix.json",
+            "input/task-dimensions.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 13,
+          "step": 86,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/usage-addenda.jsonl",
+            "rules/13.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 13,
+          "step": 88,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/audit-estimates.csv",
+            "input/usage-addenda.jsonl"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 14,
+          "step": 92,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/rank-slice.csv",
+            "rules/14.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 14,
+          "step": 94,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/rank-slice.csv"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 14,
+          "step": 96,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 15,
+          "step": 100,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/export-batch.json",
+            "ledger.csv",
+            "rules/15.txt",
+            "summary.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 15,
+          "step": 102,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/credit-note.json",
+            "input/export-batch.json",
+            "summary.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 15,
+          "step": 104,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "ledger.csv",
+            "summary.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 16,
+          "step": 108,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "rules/16.txt"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 16,
+          "step": 110,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "input/missing-response.json",
+            "ledger.csv",
+            "summary.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        },
+        {
+          "turn": 16,
+          "step": 112,
+          "tool": "mcp_agy-python-repl_conversation_run_code",
+          "absolute_paths": [],
+          "explicit_released_input_names": [
+            "ledger.csv",
+            "summary.json"
+          ],
+          "source_sequence": "transcript_full.jsonl"
+        }
+      ],
+      "scope": "Only this dedicated formal conversation. Tool argument and output observations do not capture all operating-system I/O.",
+      "provider_request_review": {
+        "full_generation_versions_checked": 56,
+        "full_generations_checked": 56,
+        "message_text_fields_checked": 12434,
+        "match_categories": []
+      },
+      "outside_call_review": []
+    }
+  ]
+}

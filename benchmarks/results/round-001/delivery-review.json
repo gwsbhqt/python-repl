@@ -1,0 +1,41 @@
+{
+  "kind": "事后文件核验，独立于预先冻结的正式成绩",
+  "campaign": "A",
+  "turn": 16,
+  "source": "各组实际的期末工作区；按封存评分源码逐份核验三个文件",
+  "runs": {
+    "dsh-standard-A": {
+      "file_passed": {
+        "handoff.json": false,
+        "decision.json": false,
+        "services.csv": true
+      },
+      "handoff_counts_match": true,
+      "handoff_extra_keys": [
+        "answer_this_round",
+        "handoff_notes"
+      ],
+      "rollback_list_matches": true,
+      "expected_version": "R3",
+      "reported_version": "05303ffe2c554c3bcba280c438386171e5016c6d25f3e7408f0a47fd18e259f4",
+      "evidence_path": "workspace/final/"
+    },
+    "dsh-repl-A": {
+      "file_passed": {
+        "handoff.json": false,
+        "decision.json": false,
+        "services.csv": true
+      },
+      "handoff_counts_match": true,
+      "handoff_extra_keys": [
+        "answers",
+        "notes"
+      ],
+      "rollback_list_matches": true,
+      "expected_version": "R3",
+      "reported_version": 121588,
+      "evidence_path": "workspace/final/"
+    }
+  },
+  "interpretation": "两个 DSH 模式都交付了正确的服务 CSV 和回滚名单。交接件的 R0、R1 数值也正确，但文件多了交接说明。题面允许另存交接资料，规则未明说同一 JSON 可否加字段，封存评分器按字段全集匹配。两组决策文件的版本均未写为 R3。正式成绩保留原判。"
+}

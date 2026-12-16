@@ -1,0 +1,521 @@
+{
+  "audit_target": "agy/repl-A",
+  "host": "agy",
+  "mode": "repl",
+  "campaign": "A",
+  "model_verified": "gemini-4-hydrogen-high",
+  "turns_summary": {
+    "total_turns": 16,
+    "passed_turns": 16,
+    "failed_turns": [],
+    "prompt_answer_grade_aligned_with_raw": true,
+    "prompt_only_diff_due_to_workspace_redaction": true,
+    "per_turn": [
+      {
+        "turn": 1,
+        "passed": true,
+        "failures": [],
+        "model_steps": 5,
+        "model_routes": [
+          "gemini-4-hydrogen-high"
+        ],
+        "tool_names": {
+          "mcp_agy-python-repl_conversation_run_code": 4
+        },
+        "input_tokens": 27888,
+        "cache_read_tokens": 62394,
+        "prompt_total_tokens": 90282,
+        "output_tokens": 2052,
+        "cache_write_tokens": null,
+        "elapsed_s": 27.0,
+        "receipt_step": 0,
+        "reply_step": 10,
+        "event_count": 11,
+        "tool_errors": 0
+      },
+      {
+        "turn": 2,
+        "passed": true,
+        "failures": [],
+        "model_steps": 4,
+        "model_routes": [
+          "gemini-4-hydrogen-high"
+        ],
+        "tool_names": {
+          "mcp_agy-python-repl_conversation_run_code": 3
+        },
+        "input_tokens": 10386,
+        "cache_read_tokens": 76461,
+        "prompt_total_tokens": 86847,
+        "output_tokens": 3187,
+        "cache_write_tokens": null,
+        "elapsed_s": 47.0,
+        "receipt_step": 11,
+        "reply_step": 18,
+        "event_count": 8,
+        "tool_errors": 0
+      },
+      {
+        "turn": 3,
+        "passed": true,
+        "failures": [],
+        "model_steps": 2,
+        "model_routes": [
+          "gemini-4-hydrogen-high"
+        ],
+        "tool_names": {
+          "mcp_agy-python-repl_conversation_run_code": 1
+        },
+        "input_tokens": 5462,
+        "cache_read_tokens": 43641,
+        "prompt_total_tokens": 49103,
+        "output_tokens": 1106,
+        "cache_write_tokens": null,
+        "elapsed_s": 14.0,
+        "receipt_step": 19,
+        "reply_step": 22,
+        "event_count": 4,
+        "tool_errors": 0
+      },
+      {
+        "turn": 4,
+        "passed": true,
+        "failures": [],
+        "model_steps": 3,
+        "model_routes": [
+          "gemini-4-hydrogen-high"
+        ],
+        "tool_names": {
+          "mcp_agy-python-repl_conversation_run_code": 2
+        },
+        "input_tokens": 7902,
+        "cache_read_tokens": 70413,
+        "prompt_total_tokens": 78315,
+        "output_tokens": 997,
+        "cache_write_tokens": null,
+        "elapsed_s": 30.0,
+        "receipt_step": 23,
+        "reply_step": 28,
+        "event_count": 6,
+        "tool_errors": 0
+      },
+      {
+        "turn": 5,
+        "passed": true,
+        "failures": [],
+        "model_steps": 3,
+        "model_routes": [
+          "gemini-4-hydrogen-high"
+        ],
+        "tool_names": {
+          "mcp_agy-python-repl_conversation_run_code": 2
+        },
+        "input_tokens": 8817,
+        "cache_read_tokens": 76459,
+        "prompt_total_tokens": 85276,
+        "output_tokens": 1699,
+        "cache_write_tokens": null,
+        "elapsed_s": 30.0,
+        "receipt_step": 29,
+        "reply_step": 34,
+        "event_count": 6,
+        "tool_errors": 0
+      },
+      {
+        "turn": 6,
+        "passed": true,
+        "failures": [],
+        "model_steps": 2,
+        "model_routes": [
+          "gemini-4-hydrogen-high"
+        ],
+        "tool_names": {
+          "mcp_agy-python-repl_conversation_run_code": 1
+        },
+        "input_tokens": 5188,
+        "cache_read_tokens": 55452,
+        "prompt_total_tokens": 60640,
+        "output_tokens": 568,
+        "cache_write_tokens": null,
+        "elapsed_s": 17.0,
+        "receipt_step": 35,
+        "reply_step": 38,
+        "event_count": 4,
+        "tool_errors": 0
+      },
+      {
+        "turn": 7,
+        "passed": true,
+        "failures": [],
+        "model_steps": 3,
+        "model_routes": [
+          "gemini-4-hydrogen-high"
+        ],
+        "tool_names": {
+          "mcp_agy-python-repl_conversation_run_code": 2
+        },
+        "input_tokens": 8179,
+        "cache_read_tokens": 87669,
+        "prompt_total_tokens": 95848,
+        "output_tokens": 1399,
+        "cache_write_tokens": null,
+        "elapsed_s": 49.0,
+        "receipt_step": 39,
+        "reply_step": 44,
+        "event_count": 6,
+        "tool_errors": 0
+      },
+      {
+        "turn": 8,
+        "passed": true,
+        "failures": [],
+        "model_steps": 3,
+        "model_routes": [
+          "gemini-4-hydrogen-high"
+        ],
+        "tool_names": {
+          "mcp_agy-python-repl_conversation_run_code": 2
+        },
+        "input_tokens": 7780,
+        "cache_read_tokens": 92906,
+        "prompt_total_tokens": 100686,
+        "output_tokens": 807,
+        "cache_write_tokens": null,
+        "elapsed_s": 47.0,
+        "receipt_step": 45,
+        "reply_step": 50,
+        "event_count": 6,
+        "tool_errors": 0
+      },
+      {
+        "turn": 9,
+        "passed": true,
+        "failures": [],
+        "model_steps": 2,
+        "model_routes": [
+          "gemini-4-hydrogen-high"
+        ],
+        "tool_names": {
+          "mcp_agy-python-repl_conversation_run_code": 1
+        },
+        "input_tokens": 4662,
+        "cache_read_tokens": 66649,
+        "prompt_total_tokens": 71311,
+        "output_tokens": 1958,
+        "cache_write_tokens": null,
+        "elapsed_s": 29.0,
+        "receipt_step": 51,
+        "reply_step": 54,
+        "event_count": 4,
+        "tool_errors": 0
+      },
+      {
+        "turn": 10,
+        "passed": true,
+        "failures": [],
+        "model_steps": 3,
+        "model_routes": [
+          "gemini-4-hydrogen-high"
+        ],
+        "tool_names": {
+          "mcp_agy-python-repl_conversation_run_code": 2
+        },
+        "input_tokens": 7914,
+        "cache_read_tokens": 105011,
+        "prompt_total_tokens": 112925,
+        "output_tokens": 1039,
+        "cache_write_tokens": null,
+        "elapsed_s": 58.0,
+        "receipt_step": 55,
+        "reply_step": 60,
+        "event_count": 6,
+        "tool_errors": 0
+      },
+      {
+        "turn": 11,
+        "passed": true,
+        "failures": [],
+        "model_steps": 2,
+        "model_routes": [
+          "gemini-4-hydrogen-high"
+        ],
+        "tool_names": {
+          "mcp_agy-python-repl_conversation_run_code": 1
+        },
+        "input_tokens": 4387,
+        "cache_read_tokens": 74946,
+        "prompt_total_tokens": 79333,
+        "output_tokens": 1274,
+        "cache_write_tokens": null,
+        "elapsed_s": 33.0,
+        "receipt_step": 61,
+        "reply_step": 64,
+        "event_count": 4,
+        "tool_errors": 0
+      },
+      {
+        "turn": 12,
+        "passed": true,
+        "failures": [],
+        "model_steps": 2,
+        "model_routes": [
+          "gemini-4-hydrogen-high"
+        ],
+        "tool_names": {
+          "mcp_agy-python-repl_conversation_run_code": 1
+        },
+        "input_tokens": 5729,
+        "cache_read_tokens": 77699,
+        "prompt_total_tokens": 83428,
+        "output_tokens": 1121,
+        "cache_write_tokens": null,
+        "elapsed_s": 31.0,
+        "receipt_step": 65,
+        "reply_step": 68,
+        "event_count": 4,
+        "tool_errors": 0
+      },
+      {
+        "turn": 13,
+        "passed": true,
+        "failures": [],
+        "model_steps": 2,
+        "model_routes": [
+          "gemini-4-hydrogen-high"
+        ],
+        "tool_names": {
+          "mcp_agy-python-repl_conversation_run_code": 1
+        },
+        "input_tokens": 6213,
+        "cache_read_tokens": 81377,
+        "prompt_total_tokens": 87590,
+        "output_tokens": 1197,
+        "cache_write_tokens": null,
+        "elapsed_s": 37.0,
+        "receipt_step": 69,
+        "reply_step": 72,
+        "event_count": 4,
+        "tool_errors": 0
+      },
+      {
+        "turn": 14,
+        "passed": true,
+        "failures": [],
+        "model_steps": 2,
+        "model_routes": [
+          "gemini-4-hydrogen-high"
+        ],
+        "tool_names": {
+          "mcp_agy-python-repl_conversation_run_code": 1
+        },
+        "input_tokens": 5272,
+        "cache_read_tokens": 85106,
+        "prompt_total_tokens": 90378,
+        "output_tokens": 1035,
+        "cache_write_tokens": null,
+        "elapsed_s": 37.0,
+        "receipt_step": 73,
+        "reply_step": 76,
+        "event_count": 4,
+        "tool_errors": 0
+      },
+      {
+        "turn": 15,
+        "passed": true,
+        "failures": [],
+        "model_steps": 3,
+        "model_routes": [
+          "gemini-4-hydrogen-high"
+        ],
+        "tool_names": {
+          "mcp_agy-python-repl_conversation_run_code": 2
+        },
+        "input_tokens": 8247,
+        "cache_read_tokens": 132511,
+        "prompt_total_tokens": 140758,
+        "output_tokens": 899,
+        "cache_write_tokens": null,
+        "elapsed_s": 72.0,
+        "receipt_step": 77,
+        "reply_step": 82,
+        "event_count": 6,
+        "tool_errors": 0
+      },
+      {
+        "turn": 16,
+        "passed": true,
+        "failures": [],
+        "model_steps": 2,
+        "model_routes": [
+          "gemini-4-hydrogen-high"
+        ],
+        "tool_names": {
+          "mcp_agy-python-repl_conversation_run_code": 1
+        },
+        "input_tokens": 5941,
+        "cache_read_tokens": 91586,
+        "prompt_total_tokens": 97527,
+        "output_tokens": 1340,
+        "cache_write_tokens": null,
+        "elapsed_s": 38.0,
+        "receipt_step": 83,
+        "reply_step": 86,
+        "event_count": 4,
+        "tool_errors": 0
+      }
+    ]
+  },
+  "transcript_integrity": {
+    "raw_event_count": 87,
+    "public_event_count": 87,
+    "planner_calls": 43,
+    "raw_truncated_steps": [],
+    "public_truncated_steps": [],
+    "order_issues": [],
+    "dangling_tool_calls": [],
+    "unmatched_generic_receipts": [],
+    "raw_vs_public_event_alignment": {
+      "aligned": true,
+      "diffs": []
+    },
+    "redacted_event_rows_count": 22,
+    "dropped_business_events": 0
+  },
+  "tool_distribution": {
+    "total_calls": 27,
+    "by_tool": {
+      "mcp_agy-python-repl_conversation_run_code": 27
+    },
+    "all_available_model_requests_use_native_tools": true
+  },
+  "token_accounting": {
+    "planner_steps": 43,
+    "uncached_input_tokens": 129967,
+    "cache_read_tokens": 1280280,
+    "prompt_total_tokens_sum": 1410247,
+    "max_context_tokens": 49502,
+    "output_tokens": 21678,
+    "cache_hit_ratio": 0.9078,
+    "turn_sum_matches_transcript_totals": true,
+    "missing_telemetry": [
+      "cache_write_tokens",
+      "gateway_http_retries",
+      "llm_substep_ms_latency"
+    ]
+  },
+  "model_request_body_coverage": {
+    "generation_count": 43,
+    "full_request_generations": 1,
+    "full_request_indices": [
+      42
+    ],
+    "metadata_only_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41
+    ],
+    "full_request_versions": 1,
+    "all_available_model_requests_use_native_tools": true,
+    "source": "dedicated SQLite gen_metadata plus captured changing versions; full provider network traffic is unavailable"
+  },
+  "a09_handoff_and_retained_files": {
+    "process_replaced": true,
+    "old_pid_released": true,
+    "same_conversation": true,
+    "workspace_files_unchanged": true,
+    "workspace_file_count": 56,
+    "restored_variables_in_a10": 114,
+    "a09_passed": true,
+    "a10_passed": true,
+    "retained_public_workspace_files": [
+      {
+        "path": "services.csv",
+        "bytes": 197,
+        "sha256": "1449e6e314624af7ed102be04f9dd3f7b64ce4b2d4e414ef705d944f385dfc88",
+        "verified_in_public_blobs": true
+      },
+      {
+        "path": "handoff.json",
+        "bytes": 115,
+        "sha256": "a7e32188ed95964e3094a61d6848cc40028b01ae39c1e1621fb67e1ff7481d47",
+        "verified_in_public_blobs": true
+      },
+      {
+        "path": "decision.json",
+        "bytes": 68,
+        "sha256": "bc759db9e645f817d38864f42ec4de1320b54dd6e92f2d9da4f986d00222bc2d",
+        "verified_in_public_blobs": true
+      }
+    ],
+    "opaque_private_only_intermediates": [
+      {
+        "path": "handoff_state.pkl",
+        "bytes": 13445812,
+        "public_sha256": null
+      }
+    ]
+  },
+  "public_mirror_audit": {
+    "checksums_verified": 139,
+    "checksums_bad": 0,
+    "redactions_count": 98,
+    "redactions_by_category": {
+      "synthetic workspace path": 34,
+      "user path": 12,
+      "non-business system context": 36,
+      "URL": 16
+    },
+    "leak_checks": {
+      "home_user_paths": 0,
+      "macos_private_paths": 0,
+      "emails": 0,
+      "secret_tokens": 0,
+      "non_benchmark_memory_or_time_injections": 0,
+      "parent_session_ids": 0,
+      "benchmark_temp_session_id_in_database_record_index_only": true
+    },
+    "audit_passed": true
+  },
+  "attribution_note": "这份独立审查针对最早的 AGY REPL A 观察会话。该组 16 轮实跑通过，归档保留，但全部运行代码的提交身份未能证实；正式受测提交另行取证。",
+  "attribution": "observed_unversioned",
+  "worktree_commit": "714e9ff12caf3b0e78093a7a225edcb9d3c7aa59"
+}

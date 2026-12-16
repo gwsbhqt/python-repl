@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "py": {
+      "command": "uvx",
+      "args": ["python-repl", "mcp"]
+    }
+  }
+}

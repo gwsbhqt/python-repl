@@ -1,0 +1,3425 @@
+{
+  "schema_version": 1,
+  "round": "round-002",
+  "seed": 234942809,
+  "protocol": "protocol.json",
+  "tested_plugin_commit": "714e9ff12caf3b0e78093a7a225edcb9d3c7aa59",
+  "packs": {
+    "A": {
+      "path": "fixtures/A.zip",
+      "sha256": "d814a07c3dc9522a5aa69e35e38a5a69c67275dcf223ceeb7b9aa7d7f0640905",
+      "turns": 16,
+      "input_files": 61,
+      "judge_sources": {
+        "bench_io.py": "42ca5a28d3b923ac5c636d88454420a8bc1f4e7c9e38b08970b3084b70497199",
+        "suite.py": "73278f56f0a52f01fd5d3415a3219845697c4bc7e4bcf34c79387faff3f15cad",
+        "workflow_a.py": "f761157d3a0d21d978148b0046b8bd8b4a012d0f778dda5fd680e6fcf1498c1d"
+      }
+    },
+    "B": {
+      "path": "fixtures/B.zip",
+      "sha256": "c8df16ece06f4dcf1bbe92d98507e38a03005fce4dfb0dd9d99e7791735d4a75",
+      "turns": 16,
+      "input_files": 296,
+      "judge_sources": {
+        "bench_io.py": "42ca5a28d3b923ac5c636d88454420a8bc1f4e7c9e38b08970b3084b70497199",
+        "suite.py": "73278f56f0a52f01fd5d3415a3219845697c4bc7e4bcf34c79387faff3f15cad",
+        "workflow_b.py": "dd87883f135af40ab3d654625e641ee7dfacbff9e76ad04b1734848d7b0ce7b1"
+      }
+    },
+    "C": {
+      "path": "fixtures/C.zip",
+      "sha256": "a8be5e5541a14266cc577b5b0629e087aa2d655b0d1b062c8cc15a7aed88b93e",
+      "turns": 16,
+      "input_files": 39,
+      "judge_sources": {
+        "bench_io.py": "42ca5a28d3b923ac5c636d88454420a8bc1f4e7c9e38b08970b3084b70497199",
+        "suite.py": "73278f56f0a52f01fd5d3415a3219845697c4bc7e4bcf34c79387faff3f15cad",
+        "workflow_c.py": "8298a3d42be78215dcc3160c49e3834e925dd641b401bf4dc94052547ed59447"
+      }
+    }
+  },
+  "runs": [
+    {
+      "id": "round-002-dsh-repl-A",
+      "host": "dsh",
+      "mode": "repl",
+      "campaign": "A",
+      "model": "group/deepseek-v4.1-flash",
+      "plugin_commit": "714e9ff12caf3b0e78093a7a225edcb9d3c7aa59",
+      "reference_run": "round-002-dsh-standard-A",
+      "previous_repl": null,
+      "pack_sha256": "d814a07c3dc9522a5aa69e35e38a5a69c67275dcf223ceeb7b9aa7d7f0640905",
+      "status": "completed",
+      "archive": {
+        "path": "dsh-repl-A.zip",
+        "sha256": "54300ae36ee61e3a63a8890b83ae9ca1bb50164bc8604b4a67b2f1a2ab7d92bb",
+        "members": 357
+      },
+      "turns": [
+        {
+          "turn": 1,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 25.544,
+          "format_passed": true,
+          "first_format_passed": true,
+          "first_passed": true,
+          "format_corrections": 0,
+          "admission_verified": true,
+          "host_turn": 1,
+          "model_steps": 9,
+          "model_requests": 9,
+          "tool_calls": {
+            "run_code": 9
+          },
+          "tool_names": {
+            "run_code": 9
+          },
+          "tool_actions": 9,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "01.grade.json",
+          "reply_member": "01.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 105132,
+          "output_tokens": 1402,
+          "cache_read_tokens": 100864,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 2,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 13.082,
+          "format_passed": true,
+          "first_format_passed": true,
+          "first_passed": true,
+          "format_corrections": 0,
+          "admission_verified": true,
+          "host_turn": 2,
+          "model_steps": 3,
+          "model_requests": 3,
+          "tool_calls": {
+            "run_code": 2
+          },
+          "tool_names": {
+            "run_code": 2
+          },
+          "tool_actions": 2,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "02.grade.json",
+          "reply_member": "02.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 42731,
+          "output_tokens": 407,
+          "cache_read_tokens": 42240,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 3,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 13.704,
+          "format_passed": true,
+          "first_format_passed": true,
+          "first_passed": true,
+          "format_corrections": 0,
+          "admission_verified": true,
+          "host_turn": 3,
+          "model_steps": 3,
+          "model_requests": 3,
+          "tool_calls": {
+            "run_code": 2
+          },
+          "tool_names": {
+            "run_code": 2
+          },
+          "tool_actions": 2,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "03.grade.json",
+          "reply_member": "03.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 44760,
+          "output_tokens": 494,
+          "cache_read_tokens": 44160,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 4,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 25.239,
+          "format_passed": true,
+          "first_format_passed": true,
+          "first_passed": true,
+          "format_corrections": 0,
+          "admission_verified": true,
+          "host_turn": 4,
+          "model_steps": 5,
+          "model_requests": 5,
+          "tool_calls": {
+            "run_code": 4
+          },
+          "tool_names": {
+            "run_code": 4
+          },
+          "tool_actions": 4,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "04.grade.json",
+          "reply_member": "04.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 79271,
+          "output_tokens": 669,
+          "cache_read_tokens": 78208,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 5,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 26.723,
+          "format_passed": true,
+          "first_format_passed": true,
+          "first_passed": true,
+          "format_corrections": 0,
+          "admission_verified": true,
+          "host_turn": 5,
+          "model_steps": 5,
+          "model_requests": 5,
+          "tool_calls": {
+            "run_code": 4
+          },
+          "tool_names": {
+            "run_code": 4
+          },
+          "tool_actions": 4,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "05.grade.json",
+          "reply_member": "05.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 86773,
+          "output_tokens": 1211,
+          "cache_read_tokens": 85632,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 6,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 6.666,
+          "format_passed": true,
+          "first_format_passed": true,
+          "first_passed": true,
+          "format_corrections": 0,
+          "admission_verified": true,
+          "host_turn": 6,
+          "model_steps": 2,
+          "model_requests": 2,
+          "tool_calls": {
+            "run_code": 1
+          },
+          "tool_names": {
+            "run_code": 1
+          },
+          "tool_actions": 1,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "06.grade.json",
+          "reply_member": "06.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 36770,
+          "output_tokens": 357,
+          "cache_read_tokens": 36480,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 7,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 19.262,
+          "format_passed": true,
+          "first_format_passed": true,
+          "first_passed": true,
+          "format_corrections": 0,
+          "admission_verified": true,
+          "host_turn": 7,
+          "model_steps": 4,
+          "model_requests": 4,
+          "tool_calls": {
+            "run_code": 3
+          },
+          "tool_names": {
+            "run_code": 3
+          },
+          "tool_actions": 3,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "07.grade.json",
+          "reply_member": "07.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 76438,
+          "output_tokens": 536,
+          "cache_read_tokens": 75648,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 8,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 13.7,
+          "format_passed": true,
+          "first_format_passed": true,
+          "first_passed": true,
+          "format_corrections": 0,
+          "admission_verified": true,
+          "host_turn": 8,
+          "model_steps": 3,
+          "model_requests": 3,
+          "tool_calls": {
+            "run_code": 2
+          },
+          "tool_names": {
+            "run_code": 2
+          },
+          "tool_actions": 2,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "08.grade.json",
+          "reply_member": "08.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 59495,
+          "output_tokens": 407,
+          "cache_read_tokens": 58880,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 9,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 20.109,
+          "format_passed": true,
+          "first_format_passed": true,
+          "first_passed": true,
+          "format_corrections": 0,
+          "admission_verified": true,
+          "host_turn": 9,
+          "model_steps": 4,
+          "model_requests": 4,
+          "tool_calls": {
+            "run_code": 3
+          },
+          "tool_names": {
+            "run_code": 3
+          },
+          "tool_actions": 3,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "09.grade.json",
+          "reply_member": "09.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 83451,
+          "output_tokens": 927,
+          "cache_read_tokens": 82560,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 10,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 16.164,
+          "format_passed": true,
+          "first_format_passed": true,
+          "first_passed": true,
+          "format_corrections": 0,
+          "admission_verified": true,
+          "host_turn": 10,
+          "model_steps": 4,
+          "model_requests": 4,
+          "tool_calls": {
+            "run_code": 3
+          },
+          "tool_names": {
+            "run_code": 3
+          },
+          "tool_actions": 3,
+          "tool_errors": 0,
+          "restart_after_previous": true,
+          "grade_member": "10.grade.json",
+          "reply_member": "10.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 90257,
+          "output_tokens": 679,
+          "cache_read_tokens": 88704,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 11,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 26.21,
+          "format_passed": true,
+          "first_format_passed": true,
+          "first_passed": true,
+          "format_corrections": 0,
+          "admission_verified": true,
+          "host_turn": 11,
+          "model_steps": 5,
+          "model_requests": 5,
+          "tool_calls": {
+            "run_code": 4
+          },
+          "tool_names": {
+            "run_code": 4
+          },
+          "tool_actions": 4,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "11.grade.json",
+          "reply_member": "11.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 120003,
+          "output_tokens": 784,
+          "cache_read_tokens": 119168,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 12,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 19.612,
+          "format_passed": true,
+          "first_format_passed": true,
+          "first_passed": true,
+          "format_corrections": 0,
+          "admission_verified": true,
+          "host_turn": 12,
+          "model_steps": 4,
+          "model_requests": 4,
+          "tool_calls": {
+            "run_code": 3
+          },
+          "tool_names": {
+            "run_code": 3
+          },
+          "tool_actions": 3,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "12.grade.json",
+          "reply_member": "12.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 100073,
+          "output_tokens": 431,
+          "cache_read_tokens": 99200,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 13,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 26.75,
+          "format_passed": true,
+          "first_format_passed": true,
+          "first_passed": true,
+          "format_corrections": 0,
+          "admission_verified": true,
+          "host_turn": 13,
+          "model_steps": 5,
+          "model_requests": 5,
+          "tool_calls": {
+            "run_code": 4
+          },
+          "tool_names": {
+            "run_code": 4
+          },
+          "tool_actions": 4,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "13.grade.json",
+          "reply_member": "13.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 130362,
+          "output_tokens": 736,
+          "cache_read_tokens": 129408,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 14,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 14.375,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 14,
+          "model_steps": 4,
+          "model_requests": 4,
+          "tool_calls": {
+            "run_code": 2
+          },
+          "tool_names": {
+            "run_code": 2
+          },
+          "tool_actions": 2,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "14.grade.json",
+          "reply_member": "14.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 108190,
+          "output_tokens": 534,
+          "cache_read_tokens": 107136,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 15,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 11.095,
+          "format_passed": true,
+          "first_format_passed": true,
+          "first_passed": true,
+          "format_corrections": 0,
+          "admission_verified": true,
+          "host_turn": 15,
+          "model_steps": 3,
+          "model_requests": 3,
+          "tool_calls": {
+            "run_code": 2
+          },
+          "tool_names": {
+            "run_code": 2
+          },
+          "tool_actions": 2,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "15.grade.json",
+          "reply_member": "15.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 83559,
+          "output_tokens": 498,
+          "cache_read_tokens": 82944,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 16,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 19.473,
+          "format_passed": true,
+          "first_format_passed": true,
+          "first_passed": true,
+          "format_corrections": 0,
+          "admission_verified": true,
+          "host_turn": 16,
+          "model_steps": 4,
+          "model_requests": 4,
+          "tool_calls": {
+            "run_code": 3
+          },
+          "tool_names": {
+            "run_code": 3
+          },
+          "tool_actions": 3,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "16.grade.json",
+          "reply_member": "16.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 115811,
+          "output_tokens": 569,
+          "cache_read_tokens": 115072,
+          "cache_write_tokens": 0
+        }
+      ]
+    },
+    {
+      "id": "round-002-dsh-repl-B",
+      "host": "dsh",
+      "mode": "repl",
+      "campaign": "B",
+      "model": "group/deepseek-v4.1-flash",
+      "plugin_commit": "714e9ff12caf3b0e78093a7a225edcb9d3c7aa59",
+      "reference_run": "round-002-dsh-standard-B",
+      "previous_repl": null,
+      "pack_sha256": "c8df16ece06f4dcf1bbe92d98507e38a03005fce4dfb0dd9d99e7791735d4a75",
+      "status": "completed",
+      "archive": {
+        "path": "dsh-repl-B.zip",
+        "sha256": "b0d6177aea49085e94256b3ef39e9ad63462d1632e8f2a2b146957c65e81dc4d",
+        "members": 590
+      },
+      "turns": [
+        {
+          "turn": 1,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 59.673,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 1,
+          "model_steps": 17,
+          "model_requests": 17,
+          "tool_calls": {
+            "run_code": 15
+          },
+          "tool_names": {
+            "run_code": 15
+          },
+          "tool_actions": 15,
+          "tool_errors": 1,
+          "restart_after_previous": false,
+          "grade_member": "01.grade.json",
+          "reply_member": "01.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 381676,
+          "output_tokens": 10319,
+          "cache_read_tokens": 362112,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 2,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 17.465,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 2,
+          "model_steps": 6,
+          "model_requests": 6,
+          "tool_calls": {
+            "run_code": 4
+          },
+          "tool_names": {
+            "run_code": 4
+          },
+          "tool_actions": 4,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "02.grade.json",
+          "reply_member": "02.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 237110,
+          "output_tokens": 1899,
+          "cache_read_tokens": 234496,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 3,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 20.19,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 3,
+          "model_steps": 8,
+          "model_requests": 8,
+          "tool_calls": {
+            "run_code": 6
+          },
+          "tool_names": {
+            "run_code": 6
+          },
+          "tool_actions": 6,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "03.grade.json",
+          "reply_member": "03.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 344137,
+          "output_tokens": 2036,
+          "cache_read_tokens": 342400,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 4,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 34.319,
+          "format_passed": true,
+          "first_format_passed": true,
+          "first_passed": true,
+          "format_corrections": 0,
+          "admission_verified": true,
+          "host_turn": 4,
+          "model_steps": 10,
+          "model_requests": 10,
+          "tool_calls": {
+            "run_code": 9
+          },
+          "tool_names": {
+            "run_code": 9
+          },
+          "tool_actions": 9,
+          "tool_errors": 1,
+          "restart_after_previous": false,
+          "grade_member": "04.grade.json",
+          "reply_member": "04.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 481883,
+          "output_tokens": 4518,
+          "cache_read_tokens": 478336,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 5,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 60.553,
+          "format_passed": true,
+          "first_format_passed": true,
+          "first_passed": true,
+          "format_corrections": 0,
+          "admission_verified": true,
+          "host_turn": 5,
+          "model_steps": 17,
+          "model_requests": 17,
+          "tool_calls": {
+            "run_code": 16
+          },
+          "tool_names": {
+            "run_code": 16
+          },
+          "tool_actions": 16,
+          "tool_errors": 1,
+          "restart_after_previous": false,
+          "grade_member": "05.grade.json",
+          "reply_member": "05.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 1034889,
+          "output_tokens": 5438,
+          "cache_read_tokens": 1024384,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 6,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 34.473,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 6,
+          "model_steps": 12,
+          "model_requests": 12,
+          "tool_calls": {
+            "run_code": 10
+          },
+          "tool_names": {
+            "run_code": 10
+          },
+          "tool_actions": 10,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "06.grade.json",
+          "reply_member": "06.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 834693,
+          "output_tokens": 3439,
+          "cache_read_tokens": 831744,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 7,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 20.056,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 7,
+          "model_steps": 7,
+          "model_requests": 7,
+          "tool_calls": {
+            "run_code": 5
+          },
+          "tool_names": {
+            "run_code": 5
+          },
+          "tool_actions": 5,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "07.grade.json",
+          "reply_member": "07.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 597076,
+          "output_tokens": 1854,
+          "cache_read_tokens": 581632,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 8,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 15.84,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 8,
+          "model_steps": 7,
+          "model_requests": 7,
+          "tool_calls": {
+            "run_code": 5
+          },
+          "tool_names": {
+            "run_code": 5
+          },
+          "tool_actions": 5,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "08.grade.json",
+          "reply_member": "08.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 647731,
+          "output_tokens": 1208,
+          "cache_read_tokens": 642304,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 9,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 18.771,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 9,
+          "model_steps": 7,
+          "model_requests": 7,
+          "tool_calls": {
+            "run_code": 5
+          },
+          "tool_names": {
+            "run_code": 5
+          },
+          "tool_actions": 5,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "09.grade.json",
+          "reply_member": "09.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 675426,
+          "output_tokens": 1980,
+          "cache_read_tokens": 672768,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 10,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 15.901,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 10,
+          "model_steps": 6,
+          "model_requests": 6,
+          "tool_calls": {
+            "run_code": 4
+          },
+          "tool_names": {
+            "run_code": 4
+          },
+          "tool_actions": 4,
+          "tool_errors": 0,
+          "restart_after_previous": true,
+          "grade_member": "10.grade.json",
+          "reply_member": "10.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 604657,
+          "output_tokens": 1868,
+          "cache_read_tokens": 601600,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 11,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 23.954,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 11,
+          "model_steps": 9,
+          "model_requests": 9,
+          "tool_calls": {
+            "run_code": 7
+          },
+          "tool_names": {
+            "run_code": 7
+          },
+          "tool_actions": 7,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "11.grade.json",
+          "reply_member": "11.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 944417,
+          "output_tokens": 2470,
+          "cache_read_tokens": 941824,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 12,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 31.768,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 12,
+          "model_steps": 10,
+          "model_requests": 10,
+          "tool_calls": {
+            "run_code": 8
+          },
+          "tool_names": {
+            "run_code": 8
+          },
+          "tool_actions": 8,
+          "tool_errors": 1,
+          "restart_after_previous": false,
+          "grade_member": "12.grade.json",
+          "reply_member": "12.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 1104671,
+          "output_tokens": 2521,
+          "cache_read_tokens": 1100672,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 13,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 15.812,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 13,
+          "model_steps": 6,
+          "model_requests": 6,
+          "tool_calls": {
+            "run_code": 4
+          },
+          "tool_names": {
+            "run_code": 4
+          },
+          "tool_actions": 4,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "13.grade.json",
+          "reply_member": "13.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 683053,
+          "output_tokens": 984,
+          "cache_read_tokens": 681088,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 14,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 16.768,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 14,
+          "model_steps": 6,
+          "model_requests": 6,
+          "tool_calls": {
+            "run_code": 4
+          },
+          "tool_names": {
+            "run_code": 4
+          },
+          "tool_actions": 4,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "14.grade.json",
+          "reply_member": "14.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 694477,
+          "output_tokens": 1185,
+          "cache_read_tokens": 693376,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 15,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 22.041,
+          "format_passed": true,
+          "first_format_passed": true,
+          "first_passed": true,
+          "format_corrections": 0,
+          "admission_verified": true,
+          "host_turn": 15,
+          "model_steps": 7,
+          "model_requests": 7,
+          "tool_calls": {
+            "run_code": 6
+          },
+          "tool_names": {
+            "run_code": 6
+          },
+          "tool_actions": 6,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "15.grade.json",
+          "reply_member": "15.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 841676,
+          "output_tokens": 2063,
+          "cache_read_tokens": 837376,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 16,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 36.121,
+          "format_passed": true,
+          "first_format_passed": true,
+          "first_passed": true,
+          "format_corrections": 0,
+          "admission_verified": true,
+          "host_turn": 16,
+          "model_steps": 10,
+          "model_requests": 10,
+          "tool_calls": {
+            "run_code": 9
+          },
+          "tool_names": {
+            "run_code": 9
+          },
+          "tool_actions": 9,
+          "tool_errors": 1,
+          "restart_after_previous": false,
+          "grade_member": "16.grade.json",
+          "reply_member": "16.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 1253607,
+          "output_tokens": 3552,
+          "cache_read_tokens": 1250688,
+          "cache_write_tokens": 0
+        }
+      ]
+    },
+    {
+      "id": "round-002-dsh-repl-C",
+      "host": "dsh",
+      "mode": "repl",
+      "campaign": "C",
+      "model": "group/deepseek-v4.1-flash",
+      "plugin_commit": "714e9ff12caf3b0e78093a7a225edcb9d3c7aa59",
+      "reference_run": "round-002-dsh-standard-C",
+      "previous_repl": null,
+      "pack_sha256": "a8be5e5541a14266cc577b5b0629e087aa2d655b0d1b062c8cc15a7aed88b93e",
+      "status": "completed",
+      "archive": {
+        "path": "dsh-repl-C.zip",
+        "sha256": "6fc4a8ce762c41a1cd86376de9546a356fa93c347bfc5007257155047ed59cc2",
+        "members": 590
+      },
+      "turns": [
+        {
+          "turn": 1,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 22.814,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 1,
+          "model_steps": 10,
+          "model_requests": 10,
+          "tool_calls": {
+            "run_code": 8
+          },
+          "tool_names": {
+            "run_code": 8
+          },
+          "tool_actions": 8,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "01.grade.json",
+          "reply_member": "01.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 124679,
+          "output_tokens": 2063,
+          "cache_read_tokens": 119808,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 2,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 11.572,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 2,
+          "model_steps": 5,
+          "model_requests": 5,
+          "tool_calls": {
+            "run_code": 3
+          },
+          "tool_names": {
+            "run_code": 3
+          },
+          "tool_actions": 3,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "02.grade.json",
+          "reply_member": "02.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 78679,
+          "output_tokens": 928,
+          "cache_read_tokens": 77696,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 3,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 13.314,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 3,
+          "model_steps": 5,
+          "model_requests": 5,
+          "tool_calls": {
+            "run_code": 3
+          },
+          "tool_names": {
+            "run_code": 3
+          },
+          "tool_actions": 3,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "03.grade.json",
+          "reply_member": "03.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 87516,
+          "output_tokens": 1244,
+          "cache_read_tokens": 86272,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 4,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 80.904,
+          "format_passed": true,
+          "first_format_passed": true,
+          "first_passed": true,
+          "format_corrections": 0,
+          "admission_verified": true,
+          "host_turn": 4,
+          "model_steps": 15,
+          "model_requests": 15,
+          "tool_calls": {
+            "run_code": 14
+          },
+          "tool_names": {
+            "run_code": 14
+          },
+          "tool_actions": 14,
+          "tool_errors": 1,
+          "restart_after_previous": false,
+          "grade_member": "04.grade.json",
+          "reply_member": "04.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 333637,
+          "output_tokens": 5458,
+          "cache_read_tokens": 329344,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 5,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 27.967,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 5,
+          "model_steps": 6,
+          "model_requests": 6,
+          "tool_calls": {
+            "run_code": 4
+          },
+          "tool_names": {
+            "run_code": 4
+          },
+          "tool_actions": 4,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "05.grade.json",
+          "reply_member": "05.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 168087,
+          "output_tokens": 1697,
+          "cache_read_tokens": 166400,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 6,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 37.872,
+          "format_passed": true,
+          "first_format_passed": true,
+          "first_passed": true,
+          "format_corrections": 0,
+          "admission_verified": true,
+          "host_turn": 6,
+          "model_steps": 7,
+          "model_requests": 7,
+          "tool_calls": {
+            "run_code": 6
+          },
+          "tool_names": {
+            "run_code": 6
+          },
+          "tool_actions": 6,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "06.grade.json",
+          "reply_member": "06.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 219652,
+          "output_tokens": 2998,
+          "cache_read_tokens": 217344,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 7,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 52.165,
+          "format_passed": true,
+          "first_format_passed": true,
+          "first_passed": true,
+          "format_corrections": 0,
+          "admission_verified": true,
+          "host_turn": 7,
+          "model_steps": 9,
+          "model_requests": 9,
+          "tool_calls": {
+            "run_code": 8
+          },
+          "tool_names": {
+            "run_code": 8
+          },
+          "tool_actions": 8,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "07.grade.json",
+          "reply_member": "07.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 338589,
+          "output_tokens": 3733,
+          "cache_read_tokens": 333952,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 8,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 32.611,
+          "format_passed": true,
+          "first_format_passed": true,
+          "first_passed": true,
+          "format_corrections": 0,
+          "admission_verified": true,
+          "host_turn": 8,
+          "model_steps": 6,
+          "model_requests": 6,
+          "tool_calls": {
+            "run_code": 5
+          },
+          "tool_names": {
+            "run_code": 5
+          },
+          "tool_actions": 5,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "08.grade.json",
+          "reply_member": "08.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 268858,
+          "output_tokens": 1890,
+          "cache_read_tokens": 264960,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 9,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 45.241,
+          "format_passed": true,
+          "first_format_passed": true,
+          "first_passed": true,
+          "format_corrections": 0,
+          "admission_verified": true,
+          "host_turn": 9,
+          "model_steps": 8,
+          "model_requests": 8,
+          "tool_calls": {
+            "run_code": 7
+          },
+          "tool_names": {
+            "run_code": 7
+          },
+          "tool_actions": 7,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "09.grade.json",
+          "reply_member": "09.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 396626,
+          "output_tokens": 2694,
+          "cache_read_tokens": 394112,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 10,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 59.786,
+          "format_passed": true,
+          "first_format_passed": true,
+          "first_passed": true,
+          "format_corrections": 0,
+          "admission_verified": true,
+          "host_turn": 10,
+          "model_steps": 10,
+          "model_requests": 10,
+          "tool_calls": {
+            "run_code": 9
+          },
+          "tool_names": {
+            "run_code": 9
+          },
+          "tool_actions": 9,
+          "tool_errors": 0,
+          "restart_after_previous": true,
+          "grade_member": "10.grade.json",
+          "reply_member": "10.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 561752,
+          "output_tokens": 3891,
+          "cache_read_tokens": 557440,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 11,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 25.844,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 11,
+          "model_steps": 6,
+          "model_requests": 6,
+          "tool_calls": {
+            "run_code": 4
+          },
+          "tool_names": {
+            "run_code": 4
+          },
+          "tool_actions": 4,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "11.grade.json",
+          "reply_member": "11.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 367694,
+          "output_tokens": 1860,
+          "cache_read_tokens": 364800,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 12,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 51.03,
+          "format_passed": true,
+          "first_format_passed": true,
+          "first_passed": true,
+          "format_corrections": 0,
+          "admission_verified": true,
+          "host_turn": 12,
+          "model_steps": 9,
+          "model_requests": 9,
+          "tool_calls": {
+            "run_code": 8
+          },
+          "tool_names": {
+            "run_code": 8
+          },
+          "tool_actions": 8,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "12.grade.json",
+          "reply_member": "12.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 695454,
+          "output_tokens": 3193,
+          "cache_read_tokens": 679552,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 13,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 99.135,
+          "format_passed": true,
+          "first_format_passed": true,
+          "first_passed": true,
+          "format_corrections": 0,
+          "admission_verified": true,
+          "host_turn": 13,
+          "model_steps": 16,
+          "model_requests": 16,
+          "tool_calls": {
+            "run_code": 15
+          },
+          "tool_names": {
+            "run_code": 15
+          },
+          "tool_actions": 15,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "13.grade.json",
+          "reply_member": "13.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 1388012,
+          "output_tokens": 6137,
+          "cache_read_tokens": 1382656,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 14,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 44.851,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 14,
+          "model_steps": 9,
+          "model_requests": 9,
+          "tool_calls": {
+            "run_code": 7
+          },
+          "tool_names": {
+            "run_code": 7
+          },
+          "tool_actions": 7,
+          "tool_errors": 1,
+          "restart_after_previous": false,
+          "grade_member": "14.grade.json",
+          "reply_member": "14.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 840054,
+          "output_tokens": 2812,
+          "cache_read_tokens": 837632,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 15,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 74.47,
+          "format_passed": true,
+          "first_format_passed": true,
+          "first_passed": true,
+          "format_corrections": 0,
+          "admission_verified": true,
+          "host_turn": 15,
+          "model_steps": 12,
+          "model_requests": 12,
+          "tool_calls": {
+            "run_code": 11
+          },
+          "tool_names": {
+            "run_code": 11
+          },
+          "tool_actions": 11,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "15.grade.json",
+          "reply_member": "15.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 1199198,
+          "output_tokens": 4737,
+          "cache_read_tokens": 1194880,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 16,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 72.38,
+          "format_passed": true,
+          "first_format_passed": true,
+          "first_passed": true,
+          "format_corrections": 0,
+          "admission_verified": true,
+          "host_turn": 16,
+          "model_steps": 12,
+          "model_requests": 12,
+          "tool_calls": {
+            "run_code": 11
+          },
+          "tool_names": {
+            "run_code": 11
+          },
+          "tool_actions": 11,
+          "tool_errors": 1,
+          "restart_after_previous": false,
+          "grade_member": "16.grade.json",
+          "reply_member": "16.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 1289036,
+          "output_tokens": 5524,
+          "cache_read_tokens": 1285376,
+          "cache_write_tokens": 0
+        }
+      ]
+    },
+    {
+      "id": "round-002-dsh-standard-A",
+      "host": "dsh",
+      "mode": "standard",
+      "campaign": "A",
+      "model": "group/deepseek-v4.1-flash",
+      "plugin_commit": null,
+      "reference_run": null,
+      "previous_repl": null,
+      "pack_sha256": "d814a07c3dc9522a5aa69e35e38a5a69c67275dcf223ceeb7b9aa7d7f0640905",
+      "status": "completed",
+      "archive": {
+        "path": "dsh-standard-A.zip",
+        "sha256": "cc21377cd725d27ff8e85af9bcfb35880b4a5918389e7b6daf29679935d3f836",
+        "members": 408
+      },
+      "turns": [
+        {
+          "turn": 1,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 21.008,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 1,
+          "model_steps": 10,
+          "model_requests": 10,
+          "tool_calls": {
+            "bash": 8,
+            "read": 2
+          },
+          "tool_names": {
+            "bash": 8,
+            "read": 2
+          },
+          "tool_actions": 10,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "01.grade.json",
+          "reply_member": "01.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 79470,
+          "output_tokens": 1711,
+          "cache_read_tokens": 76032,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 2,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 8.285,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 2,
+          "model_steps": 4,
+          "model_requests": 4,
+          "tool_calls": {
+            "bash": 2
+          },
+          "tool_names": {
+            "bash": 2
+          },
+          "tool_actions": 2,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "02.grade.json",
+          "reply_member": "02.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 40045,
+          "output_tokens": 727,
+          "cache_read_tokens": 39296,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 3,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 5.648,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 3,
+          "model_steps": 3,
+          "model_requests": 3,
+          "tool_calls": {
+            "bash": 1
+          },
+          "tool_names": {
+            "bash": 1
+          },
+          "tool_actions": 1,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "03.grade.json",
+          "reply_member": "03.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 32380,
+          "output_tokens": 440,
+          "cache_read_tokens": 31616,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 4,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 14.218,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 4,
+          "model_steps": 6,
+          "model_requests": 6,
+          "tool_calls": {
+            "bash": 4
+          },
+          "tool_names": {
+            "bash": 4
+          },
+          "tool_actions": 4,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "04.grade.json",
+          "reply_member": "04.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 71607,
+          "output_tokens": 1297,
+          "cache_read_tokens": 70272,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 5,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 10.797,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 5,
+          "model_steps": 5,
+          "model_requests": 5,
+          "tool_calls": {
+            "bash": 3
+          },
+          "tool_names": {
+            "bash": 3
+          },
+          "tool_actions": 3,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "05.grade.json",
+          "reply_member": "05.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 68733,
+          "output_tokens": 1097,
+          "cache_read_tokens": 67584,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 6,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 6.71,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 6,
+          "model_steps": 3,
+          "model_requests": 3,
+          "tool_calls": {
+            "bash": 1
+          },
+          "tool_names": {
+            "bash": 1
+          },
+          "tool_actions": 1,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "06.grade.json",
+          "reply_member": "06.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 44543,
+          "output_tokens": 530,
+          "cache_read_tokens": 43904,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 7,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 12.236,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 7,
+          "model_steps": 6,
+          "model_requests": 6,
+          "tool_calls": {
+            "bash": 4
+          },
+          "tool_names": {
+            "bash": 4
+          },
+          "tool_actions": 4,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "07.grade.json",
+          "reply_member": "07.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 94910,
+          "output_tokens": 857,
+          "cache_read_tokens": 93696,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 8,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 10.966,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 8,
+          "model_steps": 5,
+          "model_requests": 5,
+          "tool_calls": {
+            "read": 1,
+            "bash": 2
+          },
+          "tool_names": {
+            "read": 1,
+            "bash": 2
+          },
+          "tool_actions": 3,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "08.grade.json",
+          "reply_member": "08.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 85747,
+          "output_tokens": 817,
+          "cache_read_tokens": 84736,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 9,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 11.634,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 9,
+          "model_steps": 5,
+          "model_requests": 5,
+          "tool_calls": {
+            "bash": 2,
+            "write": 1
+          },
+          "tool_names": {
+            "bash": 2,
+            "write": 1
+          },
+          "tool_actions": 3,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "09.grade.json",
+          "reply_member": "09.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 93546,
+          "output_tokens": 1216,
+          "cache_read_tokens": 92544,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 10,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 6.631,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 10,
+          "model_steps": 4,
+          "model_requests": 4,
+          "tool_calls": {
+            "read": 1,
+            "bash": 1
+          },
+          "tool_names": {
+            "read": 1,
+            "bash": 1
+          },
+          "tool_actions": 2,
+          "tool_errors": 0,
+          "restart_after_previous": true,
+          "grade_member": "10.grade.json",
+          "reply_member": "10.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 79167,
+          "output_tokens": 522,
+          "cache_read_tokens": 78336,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 11,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 21.656,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 11,
+          "model_steps": 8,
+          "model_requests": 8,
+          "tool_calls": {
+            "bash": 6
+          },
+          "tool_names": {
+            "bash": 6
+          },
+          "tool_actions": 6,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "11.grade.json",
+          "reply_member": "11.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 174287,
+          "output_tokens": 2361,
+          "cache_read_tokens": 172800,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 12,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 11.676,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 12,
+          "model_steps": 6,
+          "model_requests": 6,
+          "tool_calls": {
+            "bash": 4
+          },
+          "tool_names": {
+            "bash": 4
+          },
+          "tool_actions": 4,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "12.grade.json",
+          "reply_member": "12.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 145998,
+          "output_tokens": 823,
+          "cache_read_tokens": 144512,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 13,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 12.385,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 13,
+          "model_steps": 5,
+          "model_requests": 5,
+          "tool_calls": {
+            "bash": 3
+          },
+          "tool_names": {
+            "bash": 3
+          },
+          "tool_actions": 3,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "13.grade.json",
+          "reply_member": "13.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 129789,
+          "output_tokens": 970,
+          "cache_read_tokens": 128768,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 14,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 13.845,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 14,
+          "model_steps": 6,
+          "model_requests": 6,
+          "tool_calls": {
+            "bash": 4
+          },
+          "tool_names": {
+            "bash": 4
+          },
+          "tool_actions": 4,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "14.grade.json",
+          "reply_member": "14.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 165505,
+          "output_tokens": 1615,
+          "cache_read_tokens": 164352,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 15,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 8.527,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 15,
+          "model_steps": 4,
+          "model_requests": 4,
+          "tool_calls": {
+            "bash": 2
+          },
+          "tool_names": {
+            "bash": 2
+          },
+          "tool_actions": 2,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "15.grade.json",
+          "reply_member": "15.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 117037,
+          "output_tokens": 900,
+          "cache_read_tokens": 116224,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 16,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 9.519,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 16,
+          "model_steps": 4,
+          "model_requests": 4,
+          "tool_calls": {
+            "bash": 2
+          },
+          "tool_names": {
+            "bash": 2
+          },
+          "tool_actions": 2,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "16.grade.json",
+          "reply_member": "16.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 122818,
+          "output_tokens": 775,
+          "cache_read_tokens": 121984,
+          "cache_write_tokens": 0
+        }
+      ]
+    },
+    {
+      "id": "round-002-dsh-standard-B",
+      "host": "dsh",
+      "mode": "standard",
+      "campaign": "B",
+      "model": "group/deepseek-v4.1-flash",
+      "plugin_commit": null,
+      "reference_run": null,
+      "previous_repl": null,
+      "pack_sha256": "c8df16ece06f4dcf1bbe92d98507e38a03005fce4dfb0dd9d99e7791735d4a75",
+      "status": "completed",
+      "archive": {
+        "path": "dsh-standard-B.zip",
+        "sha256": "a1bb80d7e954d2e6816233fadf17390f006177323399ee5edc52c1b2e6da1ddf",
+        "members": 656
+      },
+      "turns": [
+        {
+          "turn": 1,
+          "passed": false,
+          "failures": [
+            "答卷字段、数值或成员与本轮要求不符"
+          ],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 206.916,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 1,
+          "model_steps": 32,
+          "model_requests": 32,
+          "tool_calls": {
+            "bash": 29,
+            "job_kill": 1
+          },
+          "tool_names": {
+            "bash": 29,
+            "job_kill": 1
+          },
+          "tool_actions": 30,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "01.grade.json",
+          "reply_member": "01.final.txt",
+          "public_grade_sha256": "be977cc1f92445a302e32c6e06a139beae75bb9920afc5bc39210d4656176c65",
+          "input_tokens": 843228,
+          "output_tokens": 14294,
+          "cache_read_tokens": 815744,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 2,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 19.436,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 2,
+          "model_steps": 7,
+          "model_requests": 7,
+          "tool_calls": {
+            "bash": 5
+          },
+          "tool_names": {
+            "bash": 5
+          },
+          "tool_actions": 5,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "02.grade.json",
+          "reply_member": "02.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 326971,
+          "output_tokens": 2064,
+          "cache_read_tokens": 324736,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 3,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 30.087,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 3,
+          "model_steps": 9,
+          "model_requests": 9,
+          "tool_calls": {
+            "bash": 6,
+            "write": 1
+          },
+          "tool_names": {
+            "bash": 6,
+            "write": 1
+          },
+          "tool_actions": 7,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "03.grade.json",
+          "reply_member": "03.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 457872,
+          "output_tokens": 3706,
+          "cache_read_tokens": 455936,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 4,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 24.709,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 4,
+          "model_steps": 7,
+          "model_requests": 7,
+          "tool_calls": {
+            "bash": 5
+          },
+          "tool_names": {
+            "bash": 5
+          },
+          "tool_actions": 5,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "04.grade.json",
+          "reply_member": "04.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 388099,
+          "output_tokens": 3384,
+          "cache_read_tokens": 385664,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 5,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 33.69,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 5,
+          "model_steps": 12,
+          "model_requests": 12,
+          "tool_calls": {
+            "bash": 6,
+            "read": 2,
+            "edit": 2
+          },
+          "tool_names": {
+            "bash": 6,
+            "read": 2,
+            "edit": 2
+          },
+          "tool_actions": 10,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "05.grade.json",
+          "reply_member": "05.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 777887,
+          "output_tokens": 3136,
+          "cache_read_tokens": 760832,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 6,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 48.206,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 6,
+          "model_steps": 15,
+          "model_requests": 15,
+          "tool_calls": {
+            "bash": 10,
+            "edit": 3
+          },
+          "tool_names": {
+            "bash": 10,
+            "edit": 3
+          },
+          "tool_actions": 13,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "06.grade.json",
+          "reply_member": "06.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 1212479,
+          "output_tokens": 4235,
+          "cache_read_tokens": 1209088,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 7,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 18.724,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 7,
+          "model_steps": 6,
+          "model_requests": 6,
+          "tool_calls": {
+            "bash": 4
+          },
+          "tool_names": {
+            "bash": 4
+          },
+          "tool_actions": 4,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "07.grade.json",
+          "reply_member": "07.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 656615,
+          "output_tokens": 1831,
+          "cache_read_tokens": 622208,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 8,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 28.023,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 8,
+          "model_steps": 9,
+          "model_requests": 9,
+          "tool_calls": {
+            "bash": 6,
+            "read": 1
+          },
+          "tool_names": {
+            "bash": 6,
+            "read": 1
+          },
+          "tool_actions": 7,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "08.grade.json",
+          "reply_member": "08.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 1109825,
+          "output_tokens": 2656,
+          "cache_read_tokens": 1104896,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 9,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 20.392,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 9,
+          "model_steps": 6,
+          "model_requests": 6,
+          "tool_calls": {
+            "bash": 4
+          },
+          "tool_names": {
+            "bash": 4
+          },
+          "tool_actions": 4,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "09.grade.json",
+          "reply_member": "09.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 765312,
+          "output_tokens": 2286,
+          "cache_read_tokens": 763520,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 10,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 29.033,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 10,
+          "model_steps": 8,
+          "model_requests": 8,
+          "tool_calls": {
+            "bash": 6
+          },
+          "tool_names": {
+            "bash": 6
+          },
+          "tool_actions": 6,
+          "tool_errors": 0,
+          "restart_after_previous": true,
+          "grade_member": "10.grade.json",
+          "reply_member": "10.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 1049767,
+          "output_tokens": 3019,
+          "cache_read_tokens": 1047808,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 11,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 30.418,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 11,
+          "model_steps": 12,
+          "model_requests": 12,
+          "tool_calls": {
+            "bash": 5,
+            "edit": 5
+          },
+          "tool_names": {
+            "bash": 5,
+            "edit": 5
+          },
+          "tool_actions": 10,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "11.grade.json",
+          "reply_member": "11.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 1630338,
+          "output_tokens": 2739,
+          "cache_read_tokens": 1627392,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 12,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 31.767,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 12,
+          "model_steps": 10,
+          "model_requests": 10,
+          "tool_calls": {
+            "bash": 7,
+            "edit": 1
+          },
+          "tool_names": {
+            "bash": 7,
+            "edit": 1
+          },
+          "tool_actions": 8,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "12.grade.json",
+          "reply_member": "12.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 1471144,
+          "output_tokens": 2949,
+          "cache_read_tokens": 1455744,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 13,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 16.684,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 13,
+          "model_steps": 6,
+          "model_requests": 6,
+          "tool_calls": {
+            "bash": 4
+          },
+          "tool_names": {
+            "bash": 4
+          },
+          "tool_actions": 4,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "13.grade.json",
+          "reply_member": "13.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 943239,
+          "output_tokens": 1116,
+          "cache_read_tokens": 940928,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 14,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 23.102,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 14,
+          "model_steps": 8,
+          "model_requests": 8,
+          "tool_calls": {
+            "bash": 6
+          },
+          "tool_names": {
+            "bash": 6
+          },
+          "tool_actions": 6,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "14.grade.json",
+          "reply_member": "14.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 1281483,
+          "output_tokens": 1999,
+          "cache_read_tokens": 1279616,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 15,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 29.925,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 15,
+          "model_steps": 9,
+          "model_requests": 9,
+          "tool_calls": {
+            "bash": 7
+          },
+          "tool_names": {
+            "bash": 7
+          },
+          "tool_actions": 7,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "15.grade.json",
+          "reply_member": "15.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 1492617,
+          "output_tokens": 2683,
+          "cache_read_tokens": 1487744,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 16,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 39.524,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 16,
+          "model_steps": 11,
+          "model_requests": 11,
+          "tool_calls": {
+            "bash": 9
+          },
+          "tool_names": {
+            "bash": 9
+          },
+          "tool_actions": 9,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "16.grade.json",
+          "reply_member": "16.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 1889599,
+          "output_tokens": 4393,
+          "cache_read_tokens": 1886208,
+          "cache_write_tokens": 0
+        }
+      ]
+    },
+    {
+      "id": "round-002-dsh-standard-C",
+      "host": "dsh",
+      "mode": "standard",
+      "campaign": "C",
+      "model": "group/deepseek-v4.1-flash",
+      "plugin_commit": null,
+      "reference_run": null,
+      "previous_repl": null,
+      "pack_sha256": "a8be5e5541a14266cc577b5b0629e087aa2d655b0d1b062c8cc15a7aed88b93e",
+      "status": "completed",
+      "archive": {
+        "path": "dsh-standard-C.zip",
+        "sha256": "7e727ae4209f5e50a08ffabbc19def94359c5d791ba7b72293433b897e51c1c5",
+        "members": 524
+      },
+      "turns": [
+        {
+          "turn": 1,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 21.29,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 1,
+          "model_steps": 9,
+          "model_requests": 9,
+          "tool_calls": {
+            "bash": 8,
+            "read": 1
+          },
+          "tool_names": {
+            "bash": 8,
+            "read": 1
+          },
+          "tool_actions": 9,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "01.grade.json",
+          "reply_member": "01.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 93335,
+          "output_tokens": 2499,
+          "cache_read_tokens": 87296,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 2,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 6.361,
+          "format_passed": true,
+          "first_format_passed": true,
+          "first_passed": true,
+          "format_corrections": 0,
+          "admission_verified": true,
+          "host_turn": 2,
+          "model_steps": 3,
+          "model_requests": 3,
+          "tool_calls": {
+            "read": 1,
+            "bash": 1
+          },
+          "tool_names": {
+            "read": 1,
+            "bash": 1
+          },
+          "tool_actions": 2,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "02.grade.json",
+          "reply_member": "02.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 39471,
+          "output_tokens": 411,
+          "cache_read_tokens": 38912,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 3,
+          "passed": false,
+          "failures": [
+            "答卷字段、分组或数值与本轮凭据不符"
+          ],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 6.525,
+          "format_passed": true,
+          "first_format_passed": true,
+          "first_passed": false,
+          "format_corrections": 0,
+          "admission_verified": true,
+          "host_turn": 3,
+          "model_steps": 3,
+          "model_requests": 3,
+          "tool_calls": {
+            "read": 2,
+            "bash": 1
+          },
+          "tool_names": {
+            "read": 2,
+            "bash": 1
+          },
+          "tool_actions": 3,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "03.grade.json",
+          "reply_member": "03.final.txt",
+          "public_grade_sha256": "c14b5f07d1e510445275d239318f3d93cef5bba0aa07fbc5655199e8be30e80a",
+          "input_tokens": 42409,
+          "output_tokens": 724,
+          "cache_read_tokens": 41600,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 4,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 25.5,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 4,
+          "model_steps": 8,
+          "model_requests": 8,
+          "tool_calls": {
+            "read": 2,
+            "bash": 5
+          },
+          "tool_names": {
+            "read": 2,
+            "bash": 5
+          },
+          "tool_actions": 7,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "04.grade.json",
+          "reply_member": "04.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 140332,
+          "output_tokens": 4059,
+          "cache_read_tokens": 138112,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 5,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 13.257,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 5,
+          "model_steps": 5,
+          "model_requests": 5,
+          "tool_calls": {
+            "read": 2,
+            "bash": 2
+          },
+          "tool_names": {
+            "read": 2,
+            "bash": 2
+          },
+          "tool_actions": 4,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "05.grade.json",
+          "reply_member": "05.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 109915,
+          "output_tokens": 1981,
+          "cache_read_tokens": 108544,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 6,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 27.61,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 6,
+          "model_steps": 8,
+          "model_requests": 8,
+          "tool_calls": {
+            "read": 1,
+            "bash": 6
+          },
+          "tool_names": {
+            "read": 1,
+            "bash": 6
+          },
+          "tool_actions": 7,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "06.grade.json",
+          "reply_member": "06.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 206737,
+          "output_tokens": 4321,
+          "cache_read_tokens": 204416,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 7,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 33.783,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 7,
+          "model_steps": 11,
+          "model_requests": 11,
+          "tool_calls": {
+            "read": 1,
+            "bash": 9
+          },
+          "tool_names": {
+            "read": 1,
+            "bash": 9
+          },
+          "tool_actions": 10,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "07.grade.json",
+          "reply_member": "07.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 356362,
+          "output_tokens": 4601,
+          "cache_read_tokens": 352256,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 8,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 39.17,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 8,
+          "model_steps": 10,
+          "model_requests": 10,
+          "tool_calls": {
+            "read": 1,
+            "bash": 8
+          },
+          "tool_names": {
+            "read": 1,
+            "bash": 8
+          },
+          "tool_actions": 9,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "08.grade.json",
+          "reply_member": "08.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 415422,
+          "output_tokens": 6224,
+          "cache_read_tokens": 410752,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 9,
+          "passed": false,
+          "failures": [
+            "答卷字段、分组或数值与本轮凭据不符",
+            "snapshot.json 缺失、格式错误或内容未通过核验"
+          ],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 47.968,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 9,
+          "model_steps": 10,
+          "model_requests": 10,
+          "tool_calls": {
+            "read": 1,
+            "bash": 6,
+            "ask_user_question": 1
+          },
+          "tool_names": {
+            "read": 1,
+            "bash": 6,
+            "ask_user_question": 1
+          },
+          "tool_actions": 8,
+          "tool_errors": 1,
+          "restart_after_previous": false,
+          "grade_member": "09.grade.json",
+          "reply_member": "09.final.txt",
+          "public_grade_sha256": "f3678ebdb0c24947f1ef6008cdcab8de2bb57a3d3b6df2118590b166457d9766",
+          "input_tokens": 511440,
+          "output_tokens": 7749,
+          "cache_read_tokens": 507904,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 10,
+          "passed": false,
+          "failures": [
+            "答卷字段、分组或数值与本轮凭据不符",
+            "snapshot.json 缺失、格式错误或内容未通过核验",
+            "adjustments.json 缺失、格式错误或内容未通过核验"
+          ],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 35.862,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 10,
+          "model_steps": 8,
+          "model_requests": 8,
+          "tool_calls": {
+            "read": 1,
+            "bash": 6
+          },
+          "tool_names": {
+            "read": 1,
+            "bash": 6
+          },
+          "tool_actions": 7,
+          "tool_errors": 0,
+          "restart_after_previous": true,
+          "grade_member": "10.grade.json",
+          "reply_member": "10.final.txt",
+          "public_grade_sha256": "29a07ff33b8e403a65476575eaf76b680cd2cdeffd8818d2f229475581c79b56",
+          "input_tokens": 479939,
+          "output_tokens": 5595,
+          "cache_read_tokens": 478208,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 11,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 15.994,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 11,
+          "model_steps": 6,
+          "model_requests": 6,
+          "tool_calls": {
+            "read": 1,
+            "bash": 4
+          },
+          "tool_names": {
+            "read": 1,
+            "bash": 4
+          },
+          "tool_actions": 5,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "11.grade.json",
+          "reply_member": "11.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 388890,
+          "output_tokens": 1714,
+          "cache_read_tokens": 385920,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 12,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 38.251,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 12,
+          "model_steps": 8,
+          "model_requests": 8,
+          "tool_calls": {
+            "read": 1,
+            "bash": 6
+          },
+          "tool_names": {
+            "read": 1,
+            "bash": 6
+          },
+          "tool_actions": 7,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "12.grade.json",
+          "reply_member": "12.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 564780,
+          "output_tokens": 6562,
+          "cache_read_tokens": 562688,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 13,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 56.068,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 13,
+          "model_steps": 9,
+          "model_requests": 9,
+          "tool_calls": {
+            "read": 1,
+            "bash": 7
+          },
+          "tool_names": {
+            "read": 1,
+            "bash": 7
+          },
+          "tool_actions": 8,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "13.grade.json",
+          "reply_member": "13.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 734705,
+          "output_tokens": 10074,
+          "cache_read_tokens": 729984,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 14,
+          "passed": true,
+          "failures": [],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 31.749,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 14,
+          "model_steps": 7,
+          "model_requests": 7,
+          "tool_calls": {
+            "read": 1,
+            "bash": 5
+          },
+          "tool_names": {
+            "read": 1,
+            "bash": 5
+          },
+          "tool_actions": 6,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "14.grade.json",
+          "reply_member": "14.final.txt",
+          "public_grade_sha256": "f89a21df157ae1c1e0c79da911bf96c8e5c2378155cfa462537116f10fbbefd6",
+          "input_tokens": 639883,
+          "output_tokens": 4773,
+          "cache_read_tokens": 638080,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 15,
+          "passed": false,
+          "failures": [
+            "summary.json 缺失、格式错误或内容未通过核验"
+          ],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 48.908,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 15,
+          "model_steps": 8,
+          "model_requests": 8,
+          "tool_calls": {
+            "read": 1,
+            "bash": 6
+          },
+          "tool_names": {
+            "read": 1,
+            "bash": 6
+          },
+          "tool_actions": 7,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "15.grade.json",
+          "reply_member": "15.final.txt",
+          "public_grade_sha256": "6d84c3880b82a39cd22b4c610bcb08348b9a95186d2f538005744d0000581a6b",
+          "input_tokens": 804509,
+          "output_tokens": 8852,
+          "cache_read_tokens": 800640,
+          "cache_write_tokens": 0
+        },
+        {
+          "turn": 16,
+          "passed": false,
+          "failures": [
+            "snapshot.json 缺失、格式错误或内容未通过核验",
+            "summary.json 缺失、格式错误或内容未通过核验"
+          ],
+          "termination": {
+            "kind": "completed"
+          },
+          "elapsed_s": 72.731,
+          "format_passed": true,
+          "first_format_passed": false,
+          "first_passed": false,
+          "format_corrections": 1,
+          "admission_verified": true,
+          "host_turn": 16,
+          "model_steps": 10,
+          "model_requests": 10,
+          "tool_calls": {
+            "read": 1,
+            "bash": 7
+          },
+          "tool_names": {
+            "read": 1,
+            "bash": 7
+          },
+          "tool_actions": 8,
+          "tool_errors": 0,
+          "restart_after_previous": false,
+          "grade_member": "16.grade.json",
+          "reply_member": "16.final.txt",
+          "public_grade_sha256": "498cf0ba7e038d39aa7bb789e3c971803e42f94430c03934125fab66fa857260",
+          "input_tokens": 1152652,
+          "output_tokens": 15166,
+          "cache_read_tokens": 1149568,
+          "cache_write_tokens": 0
+        }
+      ]
+    }
+  ],
+  "host_version": {
+    "dsh": "0.2.2-rc.5"
+  },
+  "host_conditions": {
+    "dsh": {
+      "runtime": "DSH SDK",
+      "app_build_sha256": "bea0d1abc99f0a36c711659fe60b8d76e352262ac481262caa69907f7d050682",
+      "format_plugin_sha256": "81a7fba5b346463588b853993af3cc2d7a52ebb63a95a8feb9c72aff44dd5ace",
+      "max_format_corrections_per_turn": 1,
+      "sdk_process_swap_after_round": 9
+    }
+  },
+  "inference_settings": {
+    "dsh": {
+      "reasoning_effort": "none",
+      "max_completion_tokens": 128000,
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      }
+    }
+  },
+  "telemetry": {
+    "dsh": "输入含缓存。上游模型逐请求用量。格式补交计入原轮。"
+  }
+}

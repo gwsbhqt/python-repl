@@ -1,0 +1,216 @@
+{
+  "verification_only": true,
+  "phase": "validated",
+  "model": "group/deepseek-v4.1-flash",
+  "seed": 234942809,
+  "pack_sha256": "d814a07c3dc9522a5aa69e35e38a5a69c67275dcf223ceeb7b9aa7d7f0640905",
+  "runs": {
+    "standard": {
+      "archive": {
+        "file": "dsh-standard-A.zip",
+        "sha256": "1893e95b9224cce4732517880576fc758cb0a3ee70d6aaea4b7ab00eba29b78d",
+        "members": 78
+      },
+      "turns": [
+        {
+          "turn": 1,
+          "prompt_sha256": "158c37318f20c1d0dd91cc5075abf3bea48dd667664ebce009a2382161e9684f",
+          "final_sha256": "8905c94369c3dc7c6204e2cf026991e1a8d9d282d1ad0de09c0cb374a251dbc8",
+          "final_bytes": 49,
+          "format_passed": true,
+          "passed": true,
+          "failures": [],
+          "requests": 10,
+          "all_requests_checked": true,
+          "contract": {
+            "format_instruction": true,
+            "prose_preference_removed": true,
+            "original_prompt": true,
+            "mode_tools": true
+          },
+          "successful_tools": {
+            "bash": 8,
+            "read": 2
+          },
+          "seconds": 23.33,
+          "first_grade_passed": false,
+          "first_grade_failures": [
+            "缺少可解析的 JSON 答卷"
+          ],
+          "first_format_passed": false,
+          "first_step": 9,
+          "final_step": 10,
+          "format_corrections": 1,
+          "correction_seconds": 1.258,
+          "model_steps": 10,
+          "tool_errors": 0,
+          "correction_requests": 1,
+          "first_final_sha256": "1d51a5cf0a14a040b2ed02319c2802a2050e97251c3972ff97ce4bf62f1a6953",
+          "final_attempts": 2,
+          "usage": {
+            "input_tokens": 81723,
+            "output_tokens": 1892,
+            "cache_read_tokens": 78208,
+            "cache_write_tokens": 0
+          },
+          "correction_usage": {
+            "input_tokens": 9632,
+            "output_tokens": 17,
+            "cache_read_tokens": 9472,
+            "cache_write_tokens": 0
+          },
+          "usage_verified_after_stream_closed": true
+        },
+        {
+          "turn": 2,
+          "prompt_sha256": "ddf8eca4ed9108c23d1392ef30a15b926cc68b21d651877e4ba94bff8fcfdce2",
+          "final_sha256": "c6d74cef355d298ce08952181a3602ce300f86a4ec7df938ec5ccb63b04eb6b3",
+          "final_bytes": 55,
+          "format_passed": true,
+          "passed": true,
+          "failures": [],
+          "requests": 3,
+          "all_requests_checked": true,
+          "contract": {
+            "format_instruction": true,
+            "prose_preference_removed": true,
+            "original_prompt": true,
+            "mode_tools": true
+          },
+          "successful_tools": {
+            "bash": 1
+          },
+          "seconds": 6.46,
+          "first_grade_passed": false,
+          "first_grade_failures": [
+            "缺少可解析的 JSON 答卷"
+          ],
+          "first_format_passed": false,
+          "first_step": 2,
+          "final_step": 3,
+          "format_corrections": 1,
+          "correction_seconds": 1.251,
+          "model_steps": 3,
+          "tool_errors": 0,
+          "correction_requests": 1,
+          "first_final_sha256": "e821ac11ff400d140749d00f6a8fef0d8bb9f0ae1273c44f7fc008892d314735",
+          "final_attempts": 2,
+          "usage": {
+            "input_tokens": 30443,
+            "output_tokens": 530,
+            "cache_read_tokens": 29952,
+            "cache_write_tokens": 0
+          },
+          "correction_usage": {
+            "input_tokens": 10383,
+            "output_tokens": 18,
+            "cache_read_tokens": 10240,
+            "cache_write_tokens": 0
+          },
+          "usage_verified_after_stream_closed": true
+        }
+      ]
+    },
+    "repl": {
+      "archive": {
+        "file": "dsh-repl-A.zip",
+        "sha256": "24ee352f193a55e4524a9a9ad4aaf864387d7ff24b1ab28a1956d1e51f8d16e8",
+        "members": 60
+      },
+      "turns": [
+        {
+          "turn": 1,
+          "prompt_sha256": "158c37318f20c1d0dd91cc5075abf3bea48dd667664ebce009a2382161e9684f",
+          "final_sha256": "2235960bfa4132e530828a5bd5c90f17ec82dd5d282097d00bbfd1c47fc6e729",
+          "final_bytes": 54,
+          "format_passed": true,
+          "passed": true,
+          "failures": [],
+          "requests": 5,
+          "all_requests_checked": true,
+          "contract": {
+            "format_instruction": true,
+            "prose_preference_removed": true,
+            "original_prompt": true,
+            "mode_tools": true
+          },
+          "successful_tools": {
+            "run_code": 4
+          },
+          "seconds": 13.42,
+          "first_grade_passed": true,
+          "first_grade_failures": [],
+          "first_format_passed": true,
+          "first_step": 5,
+          "final_step": 5,
+          "format_corrections": 0,
+          "correction_seconds": 0.0,
+          "model_steps": 5,
+          "tool_errors": 0,
+          "correction_requests": 0,
+          "first_final_sha256": "2235960bfa4132e530828a5bd5c90f17ec82dd5d282097d00bbfd1c47fc6e729",
+          "final_attempts": 1,
+          "usage": {
+            "input_tokens": 54711,
+            "output_tokens": 713,
+            "cache_read_tokens": 51840,
+            "cache_write_tokens": 0
+          },
+          "correction_usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_tokens": 0,
+            "cache_write_tokens": 0
+          },
+          "usage_verified_after_stream_closed": true
+        },
+        {
+          "turn": 2,
+          "prompt_sha256": "ddf8eca4ed9108c23d1392ef30a15b926cc68b21d651877e4ba94bff8fcfdce2",
+          "final_sha256": "24e325bf2d08362ef17007705abb17a4f6da70269715d4a8d256762b89524a4c",
+          "final_bytes": 58,
+          "format_passed": true,
+          "passed": true,
+          "failures": [],
+          "requests": 2,
+          "all_requests_checked": true,
+          "contract": {
+            "format_instruction": true,
+            "prose_preference_removed": true,
+            "original_prompt": true,
+            "mode_tools": true
+          },
+          "successful_tools": {
+            "run_code": 1
+          },
+          "seconds": 4.96,
+          "first_grade_passed": true,
+          "first_grade_failures": [],
+          "first_format_passed": true,
+          "first_step": 2,
+          "final_step": 2,
+          "format_corrections": 0,
+          "correction_seconds": 0.0,
+          "model_steps": 2,
+          "tool_errors": 0,
+          "correction_requests": 0,
+          "first_final_sha256": "24e325bf2d08362ef17007705abb17a4f6da70269715d4a8d256762b89524a4c",
+          "final_attempts": 1,
+          "usage": {
+            "input_tokens": 24797,
+            "output_tokens": 284,
+            "cache_read_tokens": 24448,
+            "cache_write_tokens": 0
+          },
+          "correction_usage": {
+            "input_tokens": 0,
+            "output_tokens": 0,
+            "cache_read_tokens": 0,
+            "cache_write_tokens": 0
+          },
+          "usage_verified_after_stream_closed": true
+        }
+      ]
+    }
+  }
+}

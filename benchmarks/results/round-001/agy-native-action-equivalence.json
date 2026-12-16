@@ -1,0 +1,1763 @@
+{
+  "schema": "agy-native-action-equivalence-v1",
+  "rules": {
+    "evidence": "编号从本机留存的 AGY 原始轨迹派生，生成时校验原件指纹和每轮的宿主收件。公开编号可复算重复次数，核验编号的分配需要同一原本。",
+    "ordering": "仅取当轮模型工具调用，按轨迹步骤及同一步内的原始顺序排列。",
+    "identity": "每轮从 1 起，工具名和完整 JSON 参数相同的调用复用第一次出现的编号。对象键序和序列化空白不影响比较，数组顺序、字符串内容和参数类型参与比较。",
+    "missing": "缺少完整参数的调用记为 null，已知调用仍按出现顺序编号。该轮有任何未知项时，重复次数为 null。",
+    "recompute": "完整轮的重复次数等于编号总数减去不同编号数。空轮为 0。"
+  },
+  "runs": [
+    {
+      "id": "round-001-agy-observed-repl-A",
+      "turns": [
+        {
+          "turn": 1,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "tool_actions": 4,
+          "complete_argument_calls": 4,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 2,
+          "ordinals": [
+            1,
+            2,
+            3
+          ],
+          "tool_actions": 3,
+          "complete_argument_calls": 3,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 3,
+          "ordinals": [
+            1
+          ],
+          "tool_actions": 1,
+          "complete_argument_calls": 1,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 4,
+          "ordinals": [
+            1,
+            2
+          ],
+          "tool_actions": 2,
+          "complete_argument_calls": 2,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 5,
+          "ordinals": [
+            1,
+            2
+          ],
+          "tool_actions": 2,
+          "complete_argument_calls": 2,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 6,
+          "ordinals": [
+            1
+          ],
+          "tool_actions": 1,
+          "complete_argument_calls": 1,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 7,
+          "ordinals": [
+            1,
+            2
+          ],
+          "tool_actions": 2,
+          "complete_argument_calls": 2,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 8,
+          "ordinals": [
+            1,
+            2
+          ],
+          "tool_actions": 2,
+          "complete_argument_calls": 2,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 9,
+          "ordinals": [
+            1
+          ],
+          "tool_actions": 1,
+          "complete_argument_calls": 1,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 10,
+          "ordinals": [
+            1,
+            2
+          ],
+          "tool_actions": 2,
+          "complete_argument_calls": 2,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 11,
+          "ordinals": [
+            1
+          ],
+          "tool_actions": 1,
+          "complete_argument_calls": 1,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 12,
+          "ordinals": [
+            1
+          ],
+          "tool_actions": 1,
+          "complete_argument_calls": 1,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 13,
+          "ordinals": [
+            1
+          ],
+          "tool_actions": 1,
+          "complete_argument_calls": 1,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 14,
+          "ordinals": [
+            1
+          ],
+          "tool_actions": 1,
+          "complete_argument_calls": 1,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 15,
+          "ordinals": [
+            1,
+            2
+          ],
+          "tool_actions": 2,
+          "complete_argument_calls": 2,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 16,
+          "ordinals": [
+            1
+          ],
+          "tool_actions": 1,
+          "complete_argument_calls": 1,
+          "exact_repeat_tool_calls": 0
+        }
+      ]
+    },
+    {
+      "id": "round-001-agy-observed-repl-B",
+      "turns": [
+        {
+          "turn": 1,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "tool_actions": 11,
+          "complete_argument_calls": 11,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 2,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "tool_actions": 5,
+          "complete_argument_calls": 5,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 3,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "tool_actions": 7,
+          "complete_argument_calls": 7,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 4,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "tool_actions": 6,
+          "complete_argument_calls": 6,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 5,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "tool_actions": 6,
+          "complete_argument_calls": 6,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 6,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "tool_actions": 7,
+          "complete_argument_calls": 7,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 7,
+          "ordinals": [
+            1,
+            2
+          ],
+          "tool_actions": 2,
+          "complete_argument_calls": 2,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 8,
+          "ordinals": [
+            1,
+            2,
+            3
+          ],
+          "tool_actions": 3,
+          "complete_argument_calls": 3,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 9,
+          "ordinals": [
+            1,
+            2
+          ],
+          "tool_actions": 2,
+          "complete_argument_calls": 2,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 10,
+          "ordinals": [
+            1,
+            2
+          ],
+          "tool_actions": 2,
+          "complete_argument_calls": 2,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 11,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "tool_actions": 6,
+          "complete_argument_calls": 6,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 12,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "tool_actions": 5,
+          "complete_argument_calls": 5,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 13,
+          "ordinals": [
+            1,
+            2
+          ],
+          "tool_actions": 2,
+          "complete_argument_calls": 2,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 14,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "tool_actions": 4,
+          "complete_argument_calls": 4,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 15,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "tool_actions": 4,
+          "complete_argument_calls": 4,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 16,
+          "ordinals": [
+            1,
+            2,
+            3
+          ],
+          "tool_actions": 3,
+          "complete_argument_calls": 3,
+          "exact_repeat_tool_calls": 0
+        }
+      ]
+    },
+    {
+      "id": "round-001-agy-observed-repl-C",
+      "turns": [
+        {
+          "turn": 1,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "tool_actions": 4,
+          "complete_argument_calls": 4,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 2,
+          "ordinals": [
+            1,
+            2
+          ],
+          "tool_actions": 2,
+          "complete_argument_calls": 2,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 3,
+          "ordinals": [
+            1,
+            2
+          ],
+          "tool_actions": 2,
+          "complete_argument_calls": 2,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 4,
+          "ordinals": [
+            1,
+            2,
+            3
+          ],
+          "tool_actions": 3,
+          "complete_argument_calls": 3,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 5,
+          "ordinals": [
+            1,
+            2
+          ],
+          "tool_actions": 2,
+          "complete_argument_calls": 2,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 6,
+          "ordinals": [
+            1,
+            2
+          ],
+          "tool_actions": 2,
+          "complete_argument_calls": 2,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 7,
+          "ordinals": [
+            1,
+            2,
+            3
+          ],
+          "tool_actions": 3,
+          "complete_argument_calls": 3,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 8,
+          "ordinals": [
+            1,
+            2
+          ],
+          "tool_actions": 2,
+          "complete_argument_calls": 2,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 9,
+          "ordinals": [
+            1,
+            2
+          ],
+          "tool_actions": 2,
+          "complete_argument_calls": 2,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 10,
+          "ordinals": [
+            1,
+            2
+          ],
+          "tool_actions": 2,
+          "complete_argument_calls": 2,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 11,
+          "ordinals": [
+            1,
+            2
+          ],
+          "tool_actions": 2,
+          "complete_argument_calls": 2,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 12,
+          "ordinals": [
+            1,
+            2,
+            3
+          ],
+          "tool_actions": 3,
+          "complete_argument_calls": 3,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 13,
+          "ordinals": [
+            1,
+            2
+          ],
+          "tool_actions": 2,
+          "complete_argument_calls": 2,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 14,
+          "ordinals": [
+            1,
+            2,
+            3
+          ],
+          "tool_actions": 3,
+          "complete_argument_calls": 3,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 15,
+          "ordinals": [
+            1,
+            2,
+            3
+          ],
+          "tool_actions": 3,
+          "complete_argument_calls": 3,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 16,
+          "ordinals": [
+            1,
+            2,
+            3
+          ],
+          "tool_actions": 3,
+          "complete_argument_calls": 3,
+          "exact_repeat_tool_calls": 0
+        }
+      ]
+    },
+    {
+      "id": "round-001-agy-repl-A",
+      "turns": [
+        {
+          "turn": 1,
+          "ordinals": [
+            1,
+            2,
+            3
+          ],
+          "tool_actions": 3,
+          "complete_argument_calls": 3,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 2,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "tool_actions": 4,
+          "complete_argument_calls": 4,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 3,
+          "ordinals": [
+            1,
+            2
+          ],
+          "tool_actions": 2,
+          "complete_argument_calls": 2,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 4,
+          "ordinals": [
+            1,
+            2
+          ],
+          "tool_actions": 2,
+          "complete_argument_calls": 2,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 5,
+          "ordinals": [
+            1,
+            2,
+            3
+          ],
+          "tool_actions": 3,
+          "complete_argument_calls": 3,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 6,
+          "ordinals": [
+            1
+          ],
+          "tool_actions": 1,
+          "complete_argument_calls": 1,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 7,
+          "ordinals": [
+            1
+          ],
+          "tool_actions": 1,
+          "complete_argument_calls": 1,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 8,
+          "ordinals": [
+            1,
+            2
+          ],
+          "tool_actions": 2,
+          "complete_argument_calls": 2,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 9,
+          "ordinals": [
+            1
+          ],
+          "tool_actions": 1,
+          "complete_argument_calls": 1,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 10,
+          "ordinals": [
+            1,
+            2
+          ],
+          "tool_actions": 2,
+          "complete_argument_calls": 2,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 11,
+          "ordinals": [
+            1,
+            2
+          ],
+          "tool_actions": 2,
+          "complete_argument_calls": 2,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 12,
+          "ordinals": [
+            1,
+            2
+          ],
+          "tool_actions": 2,
+          "complete_argument_calls": 2,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 13,
+          "ordinals": [
+            1
+          ],
+          "tool_actions": 1,
+          "complete_argument_calls": 1,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 14,
+          "ordinals": [
+            1,
+            2
+          ],
+          "tool_actions": 2,
+          "complete_argument_calls": 2,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 15,
+          "ordinals": [
+            1,
+            2
+          ],
+          "tool_actions": 2,
+          "complete_argument_calls": 2,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 16,
+          "ordinals": [
+            1
+          ],
+          "tool_actions": 1,
+          "complete_argument_calls": 1,
+          "exact_repeat_tool_calls": 0
+        }
+      ]
+    },
+    {
+      "id": "round-001-agy-repl-B",
+      "turns": [
+        {
+          "turn": 1,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "tool_actions": 10,
+          "complete_argument_calls": 10,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 2,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "tool_actions": 5,
+          "complete_argument_calls": 5,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 3,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "tool_actions": 4,
+          "complete_argument_calls": 4,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 4,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "tool_actions": 4,
+          "complete_argument_calls": 4,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 5,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "tool_actions": 6,
+          "complete_argument_calls": 6,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 6,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "tool_actions": 8,
+          "complete_argument_calls": 8,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 7,
+          "ordinals": [
+            1,
+            2,
+            3
+          ],
+          "tool_actions": 3,
+          "complete_argument_calls": 3,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 8,
+          "ordinals": [
+            1,
+            2
+          ],
+          "tool_actions": 2,
+          "complete_argument_calls": 2,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 9,
+          "ordinals": [
+            1,
+            2
+          ],
+          "tool_actions": 2,
+          "complete_argument_calls": 2,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 10,
+          "ordinals": [
+            1,
+            2
+          ],
+          "tool_actions": 2,
+          "complete_argument_calls": 2,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 11,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "tool_actions": 6,
+          "complete_argument_calls": 6,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 12,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "tool_actions": 4,
+          "complete_argument_calls": 4,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 13,
+          "ordinals": [
+            1,
+            2
+          ],
+          "tool_actions": 2,
+          "complete_argument_calls": 2,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 14,
+          "ordinals": [
+            1,
+            2
+          ],
+          "tool_actions": 2,
+          "complete_argument_calls": 2,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 15,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "tool_actions": 4,
+          "complete_argument_calls": 4,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 16,
+          "ordinals": [
+            1,
+            2,
+            3
+          ],
+          "tool_actions": 3,
+          "complete_argument_calls": 3,
+          "exact_repeat_tool_calls": 0
+        }
+      ]
+    },
+    {
+      "id": "round-001-agy-repl-C",
+      "turns": [
+        {
+          "turn": 1,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "tool_actions": 5,
+          "complete_argument_calls": 5,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 2,
+          "ordinals": [
+            1,
+            2
+          ],
+          "tool_actions": 2,
+          "complete_argument_calls": 2,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 3,
+          "ordinals": [
+            1,
+            2
+          ],
+          "tool_actions": 2,
+          "complete_argument_calls": 2,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 4,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "tool_actions": 4,
+          "complete_argument_calls": 4,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 5,
+          "ordinals": [
+            1,
+            2
+          ],
+          "tool_actions": 2,
+          "complete_argument_calls": 2,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 6,
+          "ordinals": [
+            1,
+            2
+          ],
+          "tool_actions": 2,
+          "complete_argument_calls": 2,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 7,
+          "ordinals": [
+            1,
+            2,
+            3
+          ],
+          "tool_actions": 3,
+          "complete_argument_calls": 3,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 8,
+          "ordinals": [
+            1,
+            2
+          ],
+          "tool_actions": 2,
+          "complete_argument_calls": 2,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 9,
+          "ordinals": [
+            1,
+            2
+          ],
+          "tool_actions": 2,
+          "complete_argument_calls": 2,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 10,
+          "ordinals": [
+            1,
+            2
+          ],
+          "tool_actions": 2,
+          "complete_argument_calls": 2,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 11,
+          "ordinals": [
+            1,
+            2
+          ],
+          "tool_actions": 2,
+          "complete_argument_calls": 2,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 12,
+          "ordinals": [
+            1,
+            2
+          ],
+          "tool_actions": 2,
+          "complete_argument_calls": 2,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 13,
+          "ordinals": [
+            1,
+            2
+          ],
+          "tool_actions": 2,
+          "complete_argument_calls": 2,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 14,
+          "ordinals": [
+            1,
+            2,
+            3
+          ],
+          "tool_actions": 3,
+          "complete_argument_calls": 3,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 15,
+          "ordinals": [
+            1,
+            2,
+            3
+          ],
+          "tool_actions": 3,
+          "complete_argument_calls": 3,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 16,
+          "ordinals": [
+            1,
+            2,
+            3
+          ],
+          "tool_actions": 3,
+          "complete_argument_calls": 3,
+          "exact_repeat_tool_calls": 0
+        }
+      ]
+    },
+    {
+      "id": "round-001-agy-standard-A",
+      "turns": [
+        {
+          "turn": 1,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "tool_actions": 7,
+          "complete_argument_calls": 7,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 2,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "tool_actions": 8,
+          "complete_argument_calls": 8,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 3,
+          "ordinals": [
+            1,
+            2,
+            3
+          ],
+          "tool_actions": 3,
+          "complete_argument_calls": 3,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 4,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "tool_actions": 5,
+          "complete_argument_calls": 5,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 5,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "tool_actions": 6,
+          "complete_argument_calls": 6,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 6,
+          "ordinals": [
+            1,
+            2,
+            3
+          ],
+          "tool_actions": 3,
+          "complete_argument_calls": 3,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 7,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "tool_actions": 5,
+          "complete_argument_calls": 5,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 8,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "tool_actions": 4,
+          "complete_argument_calls": 4,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 9,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "tool_actions": 4,
+          "complete_argument_calls": 4,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 10,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "tool_actions": 4,
+          "complete_argument_calls": 4,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 11,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "tool_actions": 6,
+          "complete_argument_calls": 6,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 12,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "tool_actions": 5,
+          "complete_argument_calls": 5,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 13,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "tool_actions": 5,
+          "complete_argument_calls": 5,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 14,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "tool_actions": 4,
+          "complete_argument_calls": 4,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 15,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "tool_actions": 4,
+          "complete_argument_calls": 4,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 16,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "tool_actions": 6,
+          "complete_argument_calls": 6,
+          "exact_repeat_tool_calls": 0
+        }
+      ]
+    },
+    {
+      "id": "round-001-agy-standard-B",
+      "turns": [
+        {
+          "turn": 1,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10
+          ],
+          "tool_actions": 10,
+          "complete_argument_calls": 10,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 2,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "tool_actions": 4,
+          "complete_argument_calls": 4,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 3,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "tool_actions": 6,
+          "complete_argument_calls": 6,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 4,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "tool_actions": 4,
+          "complete_argument_calls": 4,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 5,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "tool_actions": 11,
+          "complete_argument_calls": 11,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 6,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12
+          ],
+          "tool_actions": 12,
+          "complete_argument_calls": 12,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 7,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "tool_actions": 5,
+          "complete_argument_calls": 5,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 8,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "tool_actions": 7,
+          "complete_argument_calls": 7,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 9,
+          "ordinals": [
+            1,
+            2
+          ],
+          "tool_actions": 2,
+          "complete_argument_calls": 2,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 10,
+          "ordinals": [
+            1,
+            2,
+            3
+          ],
+          "tool_actions": 3,
+          "complete_argument_calls": 3,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 11,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11
+          ],
+          "tool_actions": 11,
+          "complete_argument_calls": 11,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 12,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "tool_actions": 7,
+          "complete_argument_calls": 7,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 13,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "tool_actions": 5,
+          "complete_argument_calls": 5,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 14,
+          "ordinals": [
+            1,
+            2,
+            3
+          ],
+          "tool_actions": 3,
+          "complete_argument_calls": 3,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 15,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "tool_actions": 6,
+          "complete_argument_calls": 6,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 16,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "tool_actions": 6,
+          "complete_argument_calls": 6,
+          "exact_repeat_tool_calls": 0
+        }
+      ]
+    },
+    {
+      "id": "round-001-agy-standard-C",
+      "turns": [
+        {
+          "turn": 1,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13
+          ],
+          "tool_actions": 13,
+          "complete_argument_calls": 13,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 2,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "tool_actions": 4,
+          "complete_argument_calls": 4,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 3,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "tool_actions": 5,
+          "complete_argument_calls": 5,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 4,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "tool_actions": 6,
+          "complete_argument_calls": 6,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 5,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "tool_actions": 4,
+          "complete_argument_calls": 4,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 6,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "tool_actions": 5,
+          "complete_argument_calls": 5,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 7,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "tool_actions": 5,
+          "complete_argument_calls": 5,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 8,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "tool_actions": 7,
+          "complete_argument_calls": 7,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 9,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "tool_actions": 4,
+          "complete_argument_calls": 4,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 10,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "tool_actions": 5,
+          "complete_argument_calls": 5,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 11,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "tool_actions": 4,
+          "complete_argument_calls": 4,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 12,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "tool_actions": 7,
+          "complete_argument_calls": 7,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 13,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "tool_actions": 5,
+          "complete_argument_calls": 5,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 14,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "tool_actions": 5,
+          "complete_argument_calls": 5,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 15,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "tool_actions": 8,
+          "complete_argument_calls": 8,
+          "exact_repeat_tool_calls": 0
+        },
+        {
+          "turn": 16,
+          "ordinals": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "tool_actions": 5,
+          "complete_argument_calls": 5,
+          "exact_repeat_tool_calls": 0
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620" role="img" aria-label="Traditional Tool Loop vs Persistent Python Kernel">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 8 5 L 1 8 z" fill="#6E7681"/>
+    </marker>
+    <marker id="arr-em" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 8 5 L 1 8 z" fill="#10B981"/>
+    </marker>
+    <marker id="arr-in" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 8 5 L 1 8 z" fill="#6366F1"/>
+    </marker>
+    <marker id="arr-am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 1 2 L 8 5 L 1 8 z" fill="#F59E0B"/>
+    </marker>
+  </defs>
+<rect x="0" y="0" width="1200" height="620" rx="16" fill="#0D1117"/>
+<text x="40" y="40" fill="#34D399" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="11" font-weight="700" letter-spacing="1.6">DATA LOCALITY &amp; STATE PERSISTENCE · PYTHON KERNEL</text>
+<text x="40" y="74" fill="#F0F6FC" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', 'Noto Sans SC', Helvetica, Arial, sans-serif" font-size="26" font-weight="800">Traditional Tool Loop vs Persistent Python Kernel</text>
+<text x="40" y="100" fill="#B1BAC4" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', 'Noto Sans SC', Helvetica, Arial, sans-serif" font-size="13">Keep raw payloads in the Python namespace, return concise summaries to context, and restore state across restarts</text>
+<rect x="40" y="122" width="546" height="412" rx="12" fill="#161B22" stroke="#30363D" stroke-width="1"/>
+<rect x="40" y="122" width="546" height="4" rx="2" fill="#EF4444"/>
+<rect x="60" y="140" width="124" height="22" rx="11.0" fill="#2B1416" stroke="#991B1B" stroke-width="1"/>
+<text x="122.0" y="152.0" fill="#F87171" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="600" text-anchor="middle" dominant-baseline="central">BASELINE LOOP</text>
+<text x="196" y="155" fill="#F0F6FC" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', 'Noto Sans SC', Helvetica, Arial, sans-serif" font-size="16" font-weight="700">Traditional Stateless Tool Loop</text>
+<rect x="60" y="180" width="506" height="58" rx="9" fill="#12171E" stroke="#30363D" stroke-width="1"/>
+<rect x="74" y="198" width="32" height="22" rx="11.0" fill="#2B1416" stroke="#991B1B" stroke-width="1"/>
+<text x="90.0" y="210.0" fill="#F87171" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" font-weight="600" text-anchor="middle" dominant-baseline="central">01</text>
+<text x="118" y="204" fill="#F0F6FC" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', 'Noto Sans SC', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700">Model emits single tool call</text>
+<text x="118" y="224" fill="#B1BAC4" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', 'Noto Sans SC', Helvetica, Arial, sans-serif" font-size="11.5">Each read / grep / bash runs isolated with no shared namespace</text>
+<line x1="313.0" y1="238" x2="313.0" y2="252" stroke="#6E7681" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="60" y="254" width="506" height="58" rx="9" fill="#12171E" stroke="#30363D" stroke-width="1"/>
+<rect x="74" y="272" width="32" height="22" rx="11.0" fill="#2B1416" stroke="#991B1B" stroke-width="1"/>
+<text x="90.0" y="284.0" fill="#F87171" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" font-weight="600" text-anchor="middle" dominant-baseline="central">02</text>
+<text x="118" y="278" fill="#F0F6FC" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', 'Noto Sans SC', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700">Full raw payload floods context</text>
+<text x="118" y="298" fill="#B1BAC4" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', 'Noto Sans SC', Helvetica, Arial, sans-serif" font-size="11.5">10,000 log rows dump ~494,025 est. tokens directly into history</text>
+<line x1="313.0" y1="312" x2="313.0" y2="326" stroke="#6E7681" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="60" y="328" width="506" height="58" rx="9" fill="#12171E" stroke="#30363D" stroke-width="1"/>
+<rect x="74" y="346" width="32" height="22" rx="11.0" fill="#2B1416" stroke="#991B1B" stroke-width="1"/>
+<text x="90.0" y="358.0" fill="#F87171" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" font-weight="600" text-anchor="middle" dominant-baseline="central">03</text>
+<text x="118" y="352" fill="#F0F6FC" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', 'Noto Sans SC', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700">Follow-ups must re-fetch or re-run</text>
+<text x="118" y="372" fill="#B1BAC4" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', 'Noto Sans SC', Helvetica, Arial, sans-serif" font-size="11.5">Intermediate values vanish; next turn repeats I/O &amp; wastes steps</text>
+<line x1="313.0" y1="386" x2="313.0" y2="400" stroke="#6E7681" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="60" y="402" width="506" height="58" rx="9" fill="#12171E" stroke="#30363D" stroke-width="1"/>
+<rect x="74" y="420" width="32" height="22" rx="11.0" fill="#2B1416" stroke="#991B1B" stroke-width="1"/>
+<text x="90.0" y="432.0" fill="#F87171" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" font-weight="600" text-anchor="middle" dominant-baseline="central">04</text>
+<text x="118" y="426" fill="#F0F6FC" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', 'Noto Sans SC', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700">Process exit clears all state</text>
+<text x="118" y="446" fill="#B1BAC4" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', 'Noto Sans SC', Helvetica, Arial, sans-serif" font-size="11.5">Stateless per-call runtime or host restart drops in-memory work</text>
+<rect x="60" y="478" width="506" height="38" rx="8" fill="#2B1416" stroke="#991B1B" stroke-width="1"/>
+<text x="313.0" y="498" fill="#F87171" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', 'Noto Sans SC', Helvetica, Arial, sans-serif" font-size="12" font-weight="700" text-anchor="middle" dominant-baseline="central">Result: context bloat · repeated I/O · fragile multi-turn state</text>
+<rect x="614" y="122" width="546" height="412" rx="12" fill="#161B22" stroke="#065F46" stroke-width="1"/>
+<rect x="614" y="122" width="546" height="4" rx="2" fill="#10B981"/>
+<rect x="634" y="140" width="152" height="22" rx="11.0" fill="#0D261E" stroke="#065F46" stroke-width="1"/>
+<text x="710.0" y="152.0" fill="#34D399" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10" font-weight="600" text-anchor="middle" dominant-baseline="central">PERSISTENT KERNEL</text>
+<text x="798" y="155" fill="#F0F6FC" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', 'Noto Sans SC', Helvetica, Arial, sans-serif" font-size="16" font-weight="700">Persistent Python Kernel + Recovery</text>
+<rect x="634" y="180" width="506" height="58" rx="9" fill="#12171E" stroke="#30363D" stroke-width="1"/>
+<rect x="648" y="198" width="32" height="22" rx="11.0" fill="#0D261E" stroke="#065F46" stroke-width="1"/>
+<text x="664.0" y="210.0" fill="#34D399" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" font-weight="600" text-anchor="middle" dominant-baseline="central">01</text>
+<text x="692" y="204" fill="#F0F6FC" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', 'Noto Sans SC', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700">Submit Python cell (top-level await)</text>
+<text x="692" y="224" fill="#B1BAC4" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', 'Noto Sans SC', Helvetica, Arial, sans-serif" font-size="11.5">dsh-python-repl (run_code) / agy-python-repl (mcp_repl_py_run)</text>
+<line x1="887.0" y1="238" x2="887.0" y2="252" stroke="#10B981" stroke-width="1.5" marker-end="url(#arr-em)"/>
+<rect x="634" y="254" width="506" height="58" rx="9" fill="#12171E" stroke="#30363D" stroke-width="1"/>
+<rect x="648" y="272" width="32" height="22" rx="11.0" fill="#0D261E" stroke="#065F46" stroke-width="1"/>
+<text x="664.0" y="284.0" fill="#34D399" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" font-weight="600" text-anchor="middle" dominant-baseline="central">02</text>
+<text x="692" y="278" fill="#F0F6FC" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', 'Noto Sans SC', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700">Per-cell lease binds host tools &amp; skills</text>
+<text x="692" y="298" fill="#B1BAC4" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', 'Noto Sans SC', Helvetica, Arial, sans-serif" font-size="11.5">read / bash / glob / grep / skills.* obey host policy; lease revokes</text>
+<line x1="887.0" y1="312" x2="887.0" y2="326" stroke="#10B981" stroke-width="1.5" marker-end="url(#arr-em)"/>
+<rect x="634" y="328" width="506" height="58" rx="9" fill="#12171E" stroke="#30363D" stroke-width="1"/>
+<rect x="648" y="346" width="32" height="22" rx="11.0" fill="#0D261E" stroke="#065F46" stroke-width="1"/>
+<text x="664.0" y="358.0" fill="#34D399" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" font-weight="600" text-anchor="middle" dominant-baseline="central">03</text>
+<text x="692" y="352" fill="#F0F6FC" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', 'Noto Sans SC', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700">Full data stays in kernel; summary returns</text>
+<text x="692" y="372" fill="#B1BAC4" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', 'Noto Sans SC', Helvetica, Arial, sans-serif" font-size="11.5">report / _ keep 10K rows live; only 87 est. tokens + path enter chat</text>
+<line x1="887.0" y1="386" x2="887.0" y2="400" stroke="#10B981" stroke-width="1.5" marker-end="url(#arr-em)"/>
+<rect x="634" y="402" width="506" height="58" rx="9" fill="#12171E" stroke="#30363D" stroke-width="1"/>
+<rect x="648" y="420" width="32" height="22" rx="11.0" fill="#0D261E" stroke="#065F46" stroke-width="1"/>
+<text x="664.0" y="432.0" fill="#34D399" font-family="'SF Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.5" font-weight="600" text-anchor="middle" dominant-baseline="central">04</text>
+<text x="692" y="426" fill="#F0F6FC" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', 'Noto Sans SC', Helvetica, Arial, sans-serif" font-size="13.5" font-weight="700">1.5s debounced snapshot + manifest</text>
+<text x="692" y="446" fill="#B1BAC4" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', 'Noto Sans SC', Helvetica, Arial, sans-serif" font-size="11.5">Restores serializable vars &amp; funcs across restarts; skips reported</text>
+<rect x="634" y="478" width="506" height="38" rx="8" fill="#0D261E" stroke="#065F46" stroke-width="1"/>
+<text x="887.0" y="498" fill="#34D399" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', 'Noto Sans SC', Helvetica, Arial, sans-serif" font-size="12" font-weight="700" text-anchor="middle" dominant-baseline="central">Result: zero-copy follow-ups · lean context · restart survival</text>
+<rect x="40" y="554" width="1120" height="44" rx="10" fill="#161B22" stroke="#30363D" stroke-width="1"/>
+<text x="600" y="577" fill="#B1BAC4" font-family="-apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', 'Noto Sans SC', Helvetica, Arial, sans-serif" font-size="12" font-weight="600" text-anchor="middle" dominant-baseline="central">Verified impact: 10K-row payload 494,025 → 87 est. tokens (-99.98%)  ·  DSH 42/48 → 48/48  ·  AGY tool calls 273 → 139 (-49%)</text>
+</svg>

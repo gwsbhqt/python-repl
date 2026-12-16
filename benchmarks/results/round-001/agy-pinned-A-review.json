@@ -1,0 +1,438 @@
+{
+  "review_target": "agy/public/candidate-714e9ff12caf/repl-A",
+  "host": "agy",
+  "mode": "repl",
+  "campaign": "A",
+  "candidate_commit": "714e9ff12caf3b0e78093a7a225edcb9d3c7aa59",
+  "confirmed": true,
+  "turns_and_deliverables": {
+    "total_turns": 16,
+    "passed_turns": 16,
+    "failed_turns": [],
+    "distinct_prompts": 16,
+    "distinct_releases": 16,
+    "distinct_final_replies": 16,
+    "distinct_answers": 16,
+    "all_wait_statuses_completed": true,
+    "raw_vs_public_results_answers_replies_identical": true,
+    "per_turn": [
+      {
+        "turn": 1,
+        "passed": true,
+        "model_steps": 4,
+        "tool_calls": {
+          "mcp_agy-python-repl_conversation_run_code": 3
+        },
+        "tool_errors": 0,
+        "input_tokens": 24506,
+        "cache_read_tokens": 45630,
+        "prompt_total_tokens": 70136,
+        "output_tokens": 1711,
+        "cache_write_tokens": null,
+        "elapsed_s": 22.0
+      },
+      {
+        "turn": 2,
+        "passed": true,
+        "model_steps": 5,
+        "tool_calls": {
+          "mcp_agy-python-repl_conversation_run_code": 4
+        },
+        "tool_errors": 0,
+        "input_tokens": 15799,
+        "cache_read_tokens": 93502,
+        "prompt_total_tokens": 109301,
+        "output_tokens": 4393,
+        "cache_write_tokens": null,
+        "elapsed_s": 55.0
+      },
+      {
+        "turn": 3,
+        "passed": true,
+        "model_steps": 3,
+        "tool_calls": {
+          "mcp_agy-python-repl_conversation_run_code": 2
+        },
+        "tool_errors": 0,
+        "input_tokens": 8182,
+        "cache_read_tokens": 69127,
+        "prompt_total_tokens": 77309,
+        "output_tokens": 1474,
+        "cache_write_tokens": null,
+        "elapsed_s": 25.0
+      },
+      {
+        "turn": 4,
+        "passed": true,
+        "model_steps": 3,
+        "tool_calls": {
+          "mcp_agy-python-repl_conversation_run_code": 2
+        },
+        "tool_errors": 0,
+        "input_tokens": 7787,
+        "cache_read_tokens": 74401,
+        "prompt_total_tokens": 82188,
+        "output_tokens": 1210,
+        "cache_write_tokens": null,
+        "elapsed_s": 24.0
+      },
+      {
+        "turn": 5,
+        "passed": true,
+        "model_steps": 4,
+        "tool_calls": {
+          "mcp_agy-python-repl_conversation_run_code": 3
+        },
+        "tool_errors": 0,
+        "input_tokens": 12318,
+        "cache_read_tokens": 109498,
+        "prompt_total_tokens": 121816,
+        "output_tokens": 2408,
+        "cache_write_tokens": null,
+        "elapsed_s": 41.0
+      },
+      {
+        "turn": 6,
+        "passed": true,
+        "model_steps": 2,
+        "tool_calls": {
+          "mcp_agy-python-repl_conversation_run_code": 1
+        },
+        "tool_errors": 0,
+        "input_tokens": 4939,
+        "cache_read_tokens": 60876,
+        "prompt_total_tokens": 65815,
+        "output_tokens": 529,
+        "cache_write_tokens": null,
+        "elapsed_s": 19.0
+      },
+      {
+        "turn": 7,
+        "passed": true,
+        "model_steps": 2,
+        "tool_calls": {
+          "mcp_agy-python-repl_conversation_run_code": 1
+        },
+        "tool_errors": 0,
+        "input_tokens": 5449,
+        "cache_read_tokens": 62587,
+        "prompt_total_tokens": 68036,
+        "output_tokens": 1104,
+        "cache_write_tokens": null,
+        "elapsed_s": 20.0
+      },
+      {
+        "turn": 8,
+        "passed": true,
+        "model_steps": 3,
+        "tool_calls": {
+          "mcp_agy-python-repl_conversation_run_code": 2
+        },
+        "tool_errors": 0,
+        "input_tokens": 8622,
+        "cache_read_tokens": 98922,
+        "prompt_total_tokens": 107544,
+        "output_tokens": 848,
+        "cache_write_tokens": null,
+        "elapsed_s": 39.0
+      },
+      {
+        "turn": 9,
+        "passed": true,
+        "model_steps": 2,
+        "tool_calls": {
+          "mcp_agy-python-repl_conversation_run_code": 1
+        },
+        "tool_errors": 0,
+        "input_tokens": 4568,
+        "cache_read_tokens": 72099,
+        "prompt_total_tokens": 76667,
+        "output_tokens": 1908,
+        "cache_write_tokens": null,
+        "elapsed_s": 26.0
+      },
+      {
+        "turn": 10,
+        "passed": true,
+        "model_steps": 3,
+        "tool_calls": {
+          "mcp_agy-python-repl_conversation_run_code": 2
+        },
+        "tool_errors": 0,
+        "input_tokens": 7860,
+        "cache_read_tokens": 112853,
+        "prompt_total_tokens": 120713,
+        "output_tokens": 1085,
+        "cache_write_tokens": null,
+        "elapsed_s": 40.0
+      },
+      {
+        "turn": 11,
+        "passed": true,
+        "model_steps": 3,
+        "tool_calls": {
+          "mcp_agy-python-repl_conversation_run_code": 2
+        },
+        "tool_errors": 0,
+        "input_tokens": 8577,
+        "cache_read_tokens": 118756,
+        "prompt_total_tokens": 127333,
+        "output_tokens": 1623,
+        "cache_write_tokens": null,
+        "elapsed_s": 44.0
+      },
+      {
+        "turn": 12,
+        "passed": true,
+        "model_steps": 3,
+        "tool_calls": {
+          "mcp_agy-python-repl_conversation_run_code": 2
+        },
+        "tool_errors": 0,
+        "input_tokens": 8318,
+        "cache_read_tokens": 126431,
+        "prompt_total_tokens": 134749,
+        "output_tokens": 1107,
+        "cache_write_tokens": null,
+        "elapsed_s": 45.0
+      },
+      {
+        "turn": 13,
+        "passed": true,
+        "model_steps": 2,
+        "tool_calls": {
+          "mcp_agy-python-repl_conversation_run_code": 1
+        },
+        "tool_errors": 0,
+        "input_tokens": 5595,
+        "cache_read_tokens": 87692,
+        "prompt_total_tokens": 93287,
+        "output_tokens": 1104,
+        "cache_write_tokens": null,
+        "elapsed_s": 27.0
+      },
+      {
+        "turn": 14,
+        "passed": true,
+        "model_steps": 3,
+        "tool_calls": {
+          "mcp_agy-python-repl_conversation_run_code": 2
+        },
+        "tool_errors": 0,
+        "input_tokens": 7817,
+        "cache_read_tokens": 136801,
+        "prompt_total_tokens": 144618,
+        "output_tokens": 970,
+        "cache_write_tokens": null,
+        "elapsed_s": 55.0
+      },
+      {
+        "turn": 15,
+        "passed": true,
+        "model_steps": 3,
+        "tool_calls": {
+          "mcp_agy-python-repl_conversation_run_code": 2
+        },
+        "tool_errors": 0,
+        "input_tokens": 7769,
+        "cache_read_tokens": 141894,
+        "prompt_total_tokens": 149663,
+        "output_tokens": 823,
+        "cache_write_tokens": null,
+        "elapsed_s": 52.0
+      },
+      {
+        "turn": 16,
+        "passed": true,
+        "model_steps": 2,
+        "tool_calls": {
+          "mcp_agy-python-repl_conversation_run_code": 1
+        },
+        "tool_errors": 0,
+        "input_tokens": 5169,
+        "cache_read_tokens": 99158,
+        "prompt_total_tokens": 104327,
+        "output_tokens": 2355,
+        "cache_write_tokens": null,
+        "elapsed_s": 38.0
+      }
+    ]
+  },
+  "transcript_and_model_verification": {
+    "raw_event_count": 95,
+    "public_event_count": 95,
+    "raw_vs_public_aligned": true,
+    "planner_calls": 47,
+    "models_seen": {
+      "gemini-4-hydrogen-high": 47
+    },
+    "all_steps_confirmed_hydrogen_high": true,
+    "truncated_steps": [],
+    "order_issues": [],
+    "dangling_tool_calls": [],
+    "unmatched_generic_receipts": []
+  },
+  "tool_distribution_and_errors": {
+    "total_tool_calls": 31,
+    "by_tool": {
+      "mcp_agy-python-repl_conversation_run_code": 31
+    },
+    "total_tool_errors": 0,
+    "all_47_requests_declare_repl_tool_and_rule": true
+  },
+  "token_sums": {
+    "planner_steps": 47,
+    "uncached_input_tokens": 143275,
+    "cache_read_tokens": 1510227,
+    "prompt_total_tokens_sum": 1653502,
+    "max_context_tokens": 53436,
+    "output_tokens": 24652,
+    "cache_hit_ratio": 0.9134,
+    "cache_write_tokens": null,
+    "turn_sum_matches_transcript_totals": true,
+    "missing_telemetry": [
+      "cache_write_tokens",
+      "gateway_http_retries",
+      "llm_substep_ms_latency"
+    ]
+  },
+  "round_09_handoff_and_workspace": {
+    "handoff_status": "verified",
+    "old_process_released": true,
+    "distinct_execution_pids": true,
+    "same_conversation": true,
+    "workspace_files_unchanged_across_handoff": true,
+    "workspace_file_count_at_handoff": 56,
+    "workspace_sha256_at_handoff": "47a846f78b2595845f6157fc764b14c5f9bcc71ce1b3ef325b476b487b3a9ab2",
+    "restored_variables_in_turn_10": 109,
+    "turn_09_passed": true,
+    "turn_10_passed": true,
+    "retained_workspace_blobs": [
+      {
+        "path": "handoff_state.json",
+        "bytes": 23940836,
+        "sha256": "25db3289b1278679e2711a4cdff99a791d637e30ddf8ab4273a4990f6c297879",
+        "sha_verified": true
+      },
+      {
+        "path": "handoff.json",
+        "bytes": 115,
+        "sha256": "a7e32188ed95964e3094a61d6848cc40028b01ae39c1e1621fb67e1ff7481d47",
+        "sha_verified": true
+      },
+      {
+        "path": "services.csv",
+        "bytes": 206,
+        "sha256": "aa74a7d5d26fa2f04e6ebefaef60e4cf09c7260f48495048a90e154fdd7c0c6a",
+        "sha_verified": true
+      },
+      {
+        "path": "decision.json",
+        "bytes": 68,
+        "sha256": "bc759db9e645f817d38864f42ec4de1320b54dd6e92f2d9da4f986d00222bc2d",
+        "sha_verified": true
+      }
+    ]
+  },
+  "model_request_body_coverage": {
+    "generation_count": 47,
+    "full_request_generations": 47,
+    "metadata_only_indices": [],
+    "index_entries_count": 47,
+    "coverage_percent": 100.0
+  },
+  "readonly_commit_provenance": {
+    "candidate_commit": "714e9ff12caf3b0e78093a7a225edcb9d3c7aa59",
+    "attested_modules_checked": 9,
+    "all_module_sha256_match_git_commit": true,
+    "module_checks": [
+      {
+        "module": "agy_python_repl.server",
+        "source_relative": "agy-python-repl/src/agy_python_repl/server.py",
+        "sha256": "632a7171dfc88080c41c3998fe2aa86b5af282c7a59caa2a5ef114c5170b6474",
+        "matches_commit": true
+      },
+      {
+        "module": "agy_python_repl.manager",
+        "source_relative": "agy-python-repl/src/agy_python_repl/manager.py",
+        "sha256": "36dc23f90b95a43c4f5f0c70945486b370fe8a6c2071e7b2332684df593b5b7b",
+        "matches_commit": true
+      },
+      {
+        "module": "agy_python_repl.bootstrap",
+        "source_relative": "agy-python-repl/src/agy_python_repl/bootstrap.py",
+        "sha256": "1774a61932505ef589715b4dbe73adc54890786e0ea3b944e4c8b952ba775fa1",
+        "matches_commit": true
+      },
+      {
+        "module": "agy_python_repl.builtin_tools",
+        "source_relative": "agy-python-repl/src/agy_python_repl/builtin_tools.py",
+        "sha256": "d2cc9ef2e7279f69226267a878aceea4613ac858456cf1c5a94bd73e84993200",
+        "matches_commit": true
+      },
+      {
+        "module": "python_repl_core.introspect",
+        "source_relative": "python-repl-core/src/python_repl_core/introspect.py",
+        "sha256": "246f7a87a77a5986e5c2d54eaa04dd28b282cc953f72f99dca7ae2beed9ca6b1",
+        "matches_commit": true
+      },
+      {
+        "module": "python_repl_core.preview",
+        "source_relative": "python-repl-core/src/python_repl_core/preview.py",
+        "sha256": "e8d4b40437917228d72b5e824e053b8d1c471bb967c0a8e0d072e51c355edea0",
+        "matches_commit": true
+      },
+      {
+        "module": "python_repl_core.recovery_copies",
+        "source_relative": "python-repl-core/src/python_repl_core/recovery_copies.py",
+        "sha256": "3e2a01b0a94958b1c696a8e2b6a45edd1703632719f8a49b728cf1d0f635ea1b",
+        "matches_commit": true
+      },
+      {
+        "module": "python_repl_core.kernel_client",
+        "source_relative": "python-repl-core/src/python_repl_core/kernel_client.py",
+        "sha256": "42f7557fe3ecd262a4035799430e51d5e8fa9b4d40770a9611cfa1a5fc962bfc",
+        "matches_commit": true
+      },
+      {
+        "module": "rlm.repl",
+        "source_relative": "dsh-python-repl/vendor/prime/rlm/repl.py",
+        "sha256": "e61d4801f1b53290eb318fee557419de8b3d19e8b2cc691e3da2be4d8480b700",
+        "matches_commit": true
+      }
+    ],
+    "distinct_server_since_cold_enable": true,
+    "server_interpreter_sha256_matches_kernel": true
+  },
+  "public_mirror_audit_and_discrepancies": {
+    "checksums_verified": 144,
+    "checksums_bad": 0,
+    "redactions_count": 2624,
+    "redactions_by_category": {
+      "synthetic workspace path": 447,
+      "private host identifier": 52,
+      "user path": 50,
+      "non-business system context": 1323,
+      "URL": 752
+    },
+    "leak_checks": {
+      "home_user_paths": 0,
+      "macos_private_paths": 0,
+      "emails": 0,
+      "secret_tokens": 0,
+      "non_benchmark_memory_or_time_injections": 0,
+      "raw_or_parent_session_ids": 0
+    },
+    "contradictions_or_caveats_observed": [
+      {
+        "severity": "minor_naming_inversion_in_private_raw_aux_files",
+        "detail": "In the private raw archive, process-source-before-round10.json was captured earlier (holding the pre-handoff process) while process-source-after-round9.json was captured later (holding the post-handoff replacement process). Neither file is in the public mirror, and handoff.json + transcript step 59 confirm the actual replacement occurred cleanly."
+      },
+      {
+        "severity": "minor_preflight_note_already_disclosed",
+        "detail": "runtime-attestation.json records that during preflight verification the model restated one manager.py digest inaccurately in prose, while the authoritative native tool GENERIC output matched the read-only commit digest (and independent git show SHA-256 verification confirms 9/9 match)."
+      }
+    ]
+  },
+  "verification_method": "Read-only independent audit comparing raw host files, public mirror files, all 16 turn receipts/answers/grades, 95 transcript_full.jsonl events, 47 model-input records, workspace blob-index hashes, checksums.json, and git show SHA-256 digests against the pinned candidate commit."
+}

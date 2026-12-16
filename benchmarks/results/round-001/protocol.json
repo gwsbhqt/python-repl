@@ -1,0 +1,80 @@
+{
+  "round": "round-001",
+  "suite_revision": 1,
+  "seed": 234942809,
+  "tested_plugin_commit": "714e9ff12caf3b0e78093a7a225edcb9d3c7aa59",
+  "models": {
+    "dsh": "group/deepseek-v4.1-flash",
+    "agy": "gemini-4-hydrogen-high"
+  },
+  "groups": {
+    "standard": "首次固定参照，用宿主标准工具；AGY 实际关闭 Python REPL 插件。",
+    "repl": "当前受测提交的持久 Python 模式。"
+  },
+  "scheduling": "同一宿主、同一批次、相同种子和逐轮题面。每项每模式各一次，16 次连续的业务回合。",
+  "grading": "原始最终答复必须是一个 JSON 对象；允许首尾空白或包住整份答卷的单一 JSON 代码围栏；多段或多个选择皆为格式失败。现场文件由同一评分程序读取。",
+  "handover": "第 9 轮和第 10 轮之间保留同一工作区并更换执行进程；各宿主在每项记录中说明实际动作及可证范围。",
+  "future": "只测新 commit 的 REPL。标准组引用本批次，不重新运行或复制成新独立样本。",
+  "unavailable": "任一必要的请求或字段缺失时，相应整项用量标为 null。",
+  "packs": {
+    "A": {
+      "path": "fixtures/A.zip",
+      "sha256": "267957adc214516cda4b4ee16376338fe421baacf65fc705e0b39f0a1a8a66e5",
+      "input_files": 61,
+      "turns": 16,
+      "judge_sources": {
+        "bench_io.py": "42ca5a28d3b923ac5c636d88454420a8bc1f4e7c9e38b08970b3084b70497199",
+        "suite.py": "73278f56f0a52f01fd5d3415a3219845697c4bc7e4bcf34c79387faff3f15cad",
+        "workflow_a.py": "f761157d3a0d21d978148b0046b8bd8b4a012d0f778dda5fd680e6fcf1498c1d"
+      }
+    },
+    "B": {
+      "path": "fixtures/B.zip",
+      "sha256": "c8df16ece06f4dcf1bbe92d98507e38a03005fce4dfb0dd9d99e7791735d4a75",
+      "input_files": 296,
+      "turns": 16,
+      "judge_sources": {
+        "bench_io.py": "42ca5a28d3b923ac5c636d88454420a8bc1f4e7c9e38b08970b3084b70497199",
+        "suite.py": "73278f56f0a52f01fd5d3415a3219845697c4bc7e4bcf34c79387faff3f15cad",
+        "workflow_b.py": "dd87883f135af40ab3d654625e641ee7dfacbff9e76ad04b1734848d7b0ce7b1"
+      }
+    },
+    "C": {
+      "path": "fixtures/C.zip",
+      "sha256": "09647a8fe598538551e38935bd0c69de13f3e299bd68b79d9a297967c0d58a4c",
+      "input_files": 39,
+      "turns": 16,
+      "judge_sources": {
+        "bench_io.py": "42ca5a28d3b923ac5c636d88454420a8bc1f4e7c9e38b08970b3084b70497199",
+        "suite.py": "73278f56f0a52f01fd5d3415a3219845697c4bc7e4bcf34c79387faff3f15cad",
+        "workflow_c.py": "8298a3d42be78215dcc3160c49e3834e925dd641b401bf4dc94052547ed59447"
+      }
+    }
+  },
+  "host_version": {
+    "dsh": "0.2.2-rc.5",
+    "agy": "2.36.0"
+  },
+  "inference_settings": {
+    "dsh": {
+      "reasoning_effort": "none",
+      "max_completion_tokens": 128000,
+      "stream": true,
+      "stream_options": {
+        "include_usage": true
+      }
+    },
+    "agy": {
+      "model": "gemini-4-hydrogen-high",
+      "model_enum": "MODEL_PLACEHOLDER_M525",
+      "sampling_parameters": null
+    }
+  },
+  "standard_dsh_executor": "真实 DSH SDK 默认原生工具执行器。在专用 profile 运行，没有加载 PTC 执行器。",
+  "agy_delivery": "REPL 观察组使用插件的会话通道。标准组全局关闭 Python REPL 后使用独立纯会话控制组件。标准 A01 五个请求均声明 19 个工具，包括 14 个内置工具、3 个通用 MCP 接口及 2 个其他已启用工具。没有 Python REPL 工具、引导或该临时控制组件的痕迹。",
+  "measurement_order": {
+    "dsh": "两模式在各自专用会话并行。所有 A/B/C 正式运行绑定相同种子；标准 A 的文件属主字段在后续场次发往模型前替换。",
+    "agy": "先做运行版本未完全确认的三条观察，再关闭插件完成三条单次标准基准。完整源码锁定并冷启动后，另开三条正式 REPL 会话。全局开关决定了模式切换顺序。",
+    "inference": "同宿主的同一道题包与相同原始材料可逐字复验。不同阶段的缓存热度、时段和并行压力可能不同，单批不能标定运行噪声。"
+  }
+}

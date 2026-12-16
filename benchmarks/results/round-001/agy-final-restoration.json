@@ -1,0 +1,30 @@
+{
+  "checked_before_restore": {
+    "other_active_states": {},
+    "all_pages": true,
+    "source": "official sidecar status counted without exporting unrelated sessions"
+  },
+  "candidate_service_disabled": true,
+  "original_raw_link_target_preserved": true,
+  "original_resolved_path_preserved": true,
+  "official_plugin_configuration_equal_to_initial": true,
+  "official_enable_exit_code": 0,
+  "candidate_source_final_integrity": {
+    "checked_files": 94,
+    "changed_files": [],
+    "all_verified_and_readonly": true
+  },
+  "temporary_control_socket_absent": true,
+  "temporary_control_registration_absent": true,
+  "at": "2026-11-29T21:44:46.291083+08:00",
+  "fresh_official_sidecar_healthy": true,
+  "normal_service_loaded_from_original_daily_source": true,
+  "replaced_ephemeral_fixed_server": true,
+  "real_non_scoring_probe_hydrogen_model_verified": true,
+  "actual_repl_invocations": [
+    "mcp_agy-python-repl_conversation_run_code"
+  ],
+  "synthetic_marker_verified": true,
+  "private_kernel_lock_confirmed": true,
+  "probe_no_original_uuid_in_public": true
+}

@@ -1,0 +1,18 @@
+[project]
+name = "python-repl-core"
+version = "0.1.0"
+description = "Shared Prime REPL kernel client, bounded preview, output budget, snapshot store, and Python skill runtime."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = ["dill>=0.3.8"]
+
+[project.optional-dependencies]
+skills = ["ruamel.yaml>=0.18.6,<0.20", "packaging>=24.2"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]

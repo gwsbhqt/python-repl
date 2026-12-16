@@ -1,0 +1,62 @@
+{
+  "candidate_commit": "714e9ff12caf3b0e78093a7a225edcb9d3c7aa59",
+  "verified_modules": {
+    "agy_python_repl.server": {
+      "source_relative": "agy-python-repl/src/agy_python_repl/server.py",
+      "sha256": "632a7171dfc88080c41c3998fe2aa86b5af282c7a59caa2a5ef114c5170b6474",
+      "module_file_path_exactly_matches_readonly_source": true
+    },
+    "agy_python_repl.manager": {
+      "source_relative": "agy-python-repl/src/agy_python_repl/manager.py",
+      "sha256": "36dc23f90b95a43c4f5f0c70945486b370fe8a6c2071e7b2332684df593b5b7b",
+      "module_file_path_exactly_matches_readonly_source": true
+    },
+    "agy_python_repl.bootstrap": {
+      "source_relative": "agy-python-repl/src/agy_python_repl/bootstrap.py",
+      "sha256": "1774a61932505ef589715b4dbe73adc54890786e0ea3b944e4c8b952ba775fa1",
+      "module_file_path_exactly_matches_readonly_source": true
+    },
+    "agy_python_repl.builtin_tools": {
+      "source_relative": "agy-python-repl/src/agy_python_repl/builtin_tools.py",
+      "sha256": "d2cc9ef2e7279f69226267a878aceea4613ac858456cf1c5a94bd73e84993200",
+      "module_file_path_exactly_matches_readonly_source": true
+    },
+    "python_repl_core.introspect": {
+      "source_relative": "python-repl-core/src/python_repl_core/introspect.py",
+      "sha256": "246f7a87a77a5986e5c2d54eaa04dd28b282cc953f72f99dca7ae2beed9ca6b1",
+      "module_file_path_exactly_matches_readonly_source": true
+    },
+    "python_repl_core.preview": {
+      "source_relative": "python-repl-core/src/python_repl_core/preview.py",
+      "sha256": "e8d4b40437917228d72b5e824e053b8d1c471bb967c0a8e0d072e51c355edea0",
+      "module_file_path_exactly_matches_readonly_source": true
+    },
+    "python_repl_core.recovery_copies": {
+      "source_relative": "python-repl-core/src/python_repl_core/recovery_copies.py",
+      "sha256": "3e2a01b0a94958b1c696a8e2b6a45edd1703632719f8a49b728cf1d0f635ea1b",
+      "module_file_path_exactly_matches_readonly_source": true
+    },
+    "python_repl_core.kernel_client": {
+      "source_relative": "python-repl-core/src/python_repl_core/kernel_client.py",
+      "sha256": "42f7557fe3ecd262a4035799430e51d5e8fa9b4d40770a9611cfa1a5fc962bfc",
+      "module_file_path_exactly_matches_readonly_source": true
+    },
+    "rlm.repl": {
+      "source_relative": "dsh-python-repl/vendor/prime/rlm/repl.py",
+      "sha256": "e61d4801f1b53290eb318fee557419de8b3d19e8b2cc691e3da2be4d8480b700",
+      "module_file_path_exactly_matches_readonly_source": true
+    }
+  },
+  "definition_files_present_readonly": 94,
+  "interpreter_sha256": "69d5d7633be933a8e4df3c1d6ce4a4883233f0b24660ceaeb8720c4e9f368cee",
+  "interpreter_path_hash_matches": true,
+  "python_version": "3.14.8",
+  "distinct_server_since_cold_enable": true,
+  "server_matches_desktop_language_server_parent": true,
+  "rule_source_seen_in_full_model_system_prompt": true,
+  "session_start_hook_event_count": 1,
+  "model_route": "gemini-4-hydrogen-high",
+  "first_business_prompt_not_sent_at_verification": true,
+  "hash_receipt_used": "native tool GENERIC output, before the model repeated the hashes",
+  "preflight_reply_transcription_issue": "model restated one manager.py digest incorrectly; authoritative original tool result matched"
+}

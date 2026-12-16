@@ -1,0 +1,239 @@
+{
+  "runs": {
+    "standard-A": {
+      "graded_turns": 16,
+      "passed": 0,
+      "format_passed": 0,
+      "unique_receipts": 16,
+      "successful_official_sdk_processes": 2,
+      "wire_requests": 61,
+      "wire_responses": 61,
+      "wire_http_statuses": {
+        "200": 61
+      },
+      "request_model_names": {
+        "group/deepseek-v4.1-flash": 61
+      },
+      "provider_response_model_names": {
+        "group/deepseek-v4.1-flash": 61
+      },
+      "options": {
+        "max_completion_tokens": 128000,
+        "reasoning_effort": "none",
+        "temperature": null,
+        "top_p": null
+      },
+      "event_count": 457,
+      "raw_files": 378,
+      "public_files": 373,
+      "owner_in_actual_requests": 60,
+      "live_owner_replacements": 0,
+      "all_finals_match_wire": true,
+      "counts_null": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "source_archive_manifest_sha256": "10d8f2872de1808975333e27ab4f788c297155853f6fc65845df0cc893248e53"
+    },
+    "repl-A": {
+      "graded_turns": 16,
+      "passed": 0,
+      "format_passed": 0,
+      "unique_receipts": 16,
+      "successful_official_sdk_processes": 2,
+      "wire_requests": 63,
+      "wire_responses": 63,
+      "wire_http_statuses": {
+        "200": 63
+      },
+      "request_model_names": {
+        "group/deepseek-v4.1-flash": 63
+      },
+      "provider_response_model_names": {
+        "group/deepseek-v4.1-flash": 63
+      },
+      "options": {
+        "max_completion_tokens": 128000,
+        "reasoning_effort": "none",
+        "temperature": null,
+        "top_p": null
+      },
+      "event_count": 411,
+      "raw_files": 359,
+      "public_files": 355,
+      "owner_in_actual_requests": 0,
+      "live_owner_replacements": 0,
+      "all_finals_match_wire": true,
+      "counts_null": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "source_archive_manifest_sha256": "df201a947697b6c12a4c776f414e95f98c4ec9c1d32c772c80a4dfc09c0605bd"
+    },
+    "standard-B": {
+      "graded_turns": 16,
+      "passed": 0,
+      "format_passed": 0,
+      "unique_receipts": 16,
+      "successful_official_sdk_processes": 2,
+      "wire_requests": 137,
+      "wire_responses": 137,
+      "wire_http_statuses": {
+        "200": 137
+      },
+      "request_model_names": {
+        "group/deepseek-v4.1-flash": 137
+      },
+      "provider_response_model_names": {
+        "group/deepseek-v4.1-flash": 137
+      },
+      "options": {
+        "max_completion_tokens": 128000,
+        "reasoning_effort": "none",
+        "temperature": null,
+        "top_p": null
+      },
+      "event_count": 991,
+      "raw_files": 756,
+      "public_files": 752,
+      "owner_in_actual_requests": 0,
+      "live_owner_replacements": 0,
+      "all_finals_match_wire": true,
+      "counts_null": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "source_archive_manifest_sha256": "9d3ea3847319a2bad7c699d860e97ee8eaa9fcfe4fcf52602d712e70605bcdfb"
+    },
+    "repl-B": {
+      "graded_turns": 16,
+      "passed": 0,
+      "format_passed": 0,
+      "unique_receipts": 16,
+      "successful_official_sdk_processes": 2,
+      "wire_requests": 130,
+      "wire_responses": 130,
+      "wire_http_statuses": {
+        "200": 130
+      },
+      "request_model_names": {
+        "group/deepseek-v4.1-flash": 130
+      },
+      "provider_response_model_names": {
+        "group/deepseek-v4.1-flash": 130
+      },
+      "options": {
+        "max_completion_tokens": 128000,
+        "reasoning_effort": "none",
+        "temperature": null,
+        "top_p": null
+      },
+      "event_count": 1142,
+      "raw_files": 727,
+      "public_files": 723,
+      "owner_in_actual_requests": 0,
+      "live_owner_replacements": 0,
+      "all_finals_match_wire": true,
+      "counts_null": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "source_archive_manifest_sha256": "62e682fdb5a24c0d77ff541b79ce082d6d24ff23ccc522d08cacdd2185c6a8b2"
+    },
+    "standard-C": {
+      "graded_turns": 16,
+      "passed": 2,
+      "format_passed": 2,
+      "unique_receipts": 16,
+      "successful_official_sdk_processes": 2,
+      "wire_requests": 96,
+      "wire_responses": 96,
+      "wire_http_statuses": {
+        "200": 96
+      },
+      "request_model_names": {
+        "group/deepseek-v4.1-flash": 96
+      },
+      "provider_response_model_names": {
+        "group/deepseek-v4.1-flash": 96
+      },
+      "options": {
+        "max_completion_tokens": 128000,
+        "reasoning_effort": "none",
+        "temperature": null,
+        "top_p": null
+      },
+      "event_count": 694,
+      "raw_files": 484,
+      "public_files": 480,
+      "owner_in_actual_requests": 0,
+      "live_owner_replacements": 0,
+      "all_finals_match_wire": true,
+      "counts_null": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "source_archive_manifest_sha256": "1561d2543e9bd8ffae836547f5007aa32ae76975cd898f8d12277d74edb14f90"
+    },
+    "repl-C": {
+      "graded_turns": 16,
+      "passed": 0,
+      "format_passed": 0,
+      "unique_receipts": 16,
+      "successful_official_sdk_processes": 2,
+      "wire_requests": 115,
+      "wire_responses": 115,
+      "wire_http_statuses": {
+        "200": 115
+      },
+      "request_model_names": {
+        "group/deepseek-v4.1-flash": 115
+      },
+      "provider_response_model_names": {
+        "group/deepseek-v4.1-flash": 115
+      },
+      "options": {
+        "max_completion_tokens": 128000,
+        "reasoning_effort": "none",
+        "temperature": null,
+        "top_p": null
+      },
+      "event_count": 751,
+      "raw_files": 523,
+      "public_files": 519,
+      "owner_in_actual_requests": 0,
+      "live_owner_replacements": 0,
+      "all_finals_match_wire": true,
+      "counts_null": {
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cache_read_tokens": 0,
+        "cache_write_tokens": 0
+      },
+      "source_archive_manifest_sha256": "b78a65a08c224d58214a116bc057479317bd1ec435e633d4e38784bde5809422"
+    }
+  },
+  "matched_input_pairs": [
+    "A",
+    "B",
+    "C"
+  ],
+  "validated_steps": [
+    "比较六类原件、持久副本和公开副本的 SHA-256",
+    "每卷两种模式逐轮题面和封存包一致",
+    "每条会话 16 次首次收件并一一匹配源题和判分",
+    "A/B/C 第 9 轮后同工作区同会话更换 SDK 进程",
+    "工具表、每次请求和上游响应模型标识、模型参数按实际收包核实",
+    "完整上游 SSE 的账户额度已在公开记录中清除"
+  ]
+}

@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  python-tests:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python-version: ["3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv python install ${{ matrix.python-version }}
+      - run: uv sync --all-packages --python ${{ matrix.python-version }}
+      - run: uv run --with pytest --python ${{ matrix.python-version }} pytest packages/core/tests packages/runtime/tests
+      - name: Verify no benchmark zip archives exist
+        run: test -z "$(find benchmarks -name '*.zip')"
