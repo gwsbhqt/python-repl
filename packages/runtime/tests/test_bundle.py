@@ -124,3 +124,28 @@ class StandaloneBundleTests(unittest.IsolatedAsyncioTestCase):
             self.assertTrue((separate / "snapshots" / "counts.dill").is_file())
             self.assertFalse(any(bundle.rglob("__pycache__")))
             self.assertFalse(any(bundle.rglob("*.egg-info")))
+
+    @unittest.skipUnless(shutil.which("uv"), "the launcher requires uv")
+    async def test_symlinked_workspace_plugin_root_starts_server(self) -> None:
+        with tempfile.TemporaryDirectory() as dirname:
+            root = Path(dirname).resolve()
+            link = root / "nested" / "repl-link"
+            link.parent.mkdir(parents=True)
+            link.symlink_to(ROOT)
+            uv = _real_uv()
+            local_uv = root / ".local" / "bin" / "uv"
+            local_uv.parent.mkdir(parents=True)
+            local_uv.symlink_to(uv)
+            env = {
+                "AGY_PYTHON_REPL_DATA": str(root / "data"),
+                "HOME": str(root),
+                "PATH": os.defpath,
+                "UV_CACHE_DIR": subprocess.check_output([uv, "cache", "dir"], text=True).strip(),
+                "UV_PYTHON_INSTALL_DIR": subprocess.check_output([uv, "python", "dir"], text=True).strip(),
+            }
+            params = StdioServerParameters(command="sh", args=[str(link / "scripts/start_mcp.sh")], cwd=root, env=env)
+            async with stdio_client(params) as (reader, writer), ClientSession(reader, writer) as session:
+                await session.initialize()
+                res = await session.call_tool("run", {"code": "6 * 7"})
+                self.assertFalse(res.isError, res.content)
+                self.assertEqual(res.structuredContent["result"], "42")

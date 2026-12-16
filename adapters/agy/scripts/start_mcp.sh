@@ -1,7 +1,8 @@
 #!/usr/bin/env sh
 set -eu
 
-ROOT="${PLUGIN_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
+ROOT="${PLUGIN_ROOT:-$(cd "$(dirname "$0")/.." && pwd -P)}"
+ROOT="$(cd "$ROOT" && pwd -P)"
 DATA="${PLUGIN_DATA:-${AGY_PYTHON_REPL_DATA:-${PYTHON_REPL_DATA_DIR:-${HOME:?}/.gemini/antigravity/plugin_data/repl}}}"
 VENV="$DATA/venv"
 
@@ -14,7 +15,7 @@ if [ -d "$ROOT/_bundled" ]; then
   set -- --quiet --inexact --no-install-project --python 3.14 --project "$SYNC_PROJECT" "$@"
   _has_extra=1
 else
-  WORKSPACE_ROOT="$(cd "$ROOT/../.." && pwd)"
+  WORKSPACE_ROOT="$(cd "$ROOT/../.." && pwd -P)"
   SYNC_PROJECT="$WORKSPACE_ROOT"
   RUNTIME_PYTHONPATH="$ROOT/src:$WORKSPACE_ROOT/packages/runtime/src:$WORKSPACE_ROOT/packages/core/src"
   _has_extra=0
