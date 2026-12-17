@@ -38,15 +38,44 @@ from python_repl.guards.skills import (  # noqa: E402
 SERVER_NAME = "repl_py"
 RUN_CODE_TOOL = f"mcp_{SERVER_NAME}_run"
 _REPL_TOOL_NAMES = frozenset({"mcp_repl_py_run", "mcp_agy-python-repl_py_run", "py_run"})
-_REPL_UNKNOWN_TOOL_RE = re.compile(r'unknown tool:\s*"(?:mcp_repl_py_run|mcp_agy-python-repl_py_run|py_run)"', re.IGNORECASE)
+_REPL_SERVER_NAMES = frozenset({"repl_py", "agy-python-repl"})
+_REPL_UNKNOWN_TOOL_RE = re.compile(
+    r'unknown tool:\s*"(?:mcp_repl_py_run|mcp_agy-python-repl_py_run|py_run)"|'
+    r"server name (?:repl_py|agy-python-repl) failed to load",
+    re.IGNORECASE,
+)
 _REPL_UNAVAILABLE_RE = re.compile(
     r'unknown tool:\s*"(?:mcp_repl_py_run|mcp_agy-python-repl_py_run|py_run)"|'
+    r"server name (?:repl_py|agy-python-repl) failed to load|"
+    r"Failed to validate request:\s*\d+\s+validation errors? for ClientRequest|"
     r"MCP tool call to server [^\n]+ (?:timed out|failed)|McpError:|"
     r"MCP worker failed to start|Worker exited during handshake|connection closed|transport closed|"
     r"Kernel failed to start|Reload the Python REPL MCP server|could not access the conversation route|"
     r"Error invalid tool call",
     re.IGNORECASE,
 )
+
+
+def _is_repl_tool_call(tc: Any) -> bool:
+    if not isinstance(tc, dict):
+        return False
+    name = tc.get("name")
+    if name in _REPL_TOOL_NAMES:
+        return True
+    if name != "call_mcp_tool":
+        return False
+    args = tc.get("args") or tc.get("arguments") or {}
+    if isinstance(args, str):
+        try:
+            args = json.loads(args)
+        except ValueError:
+            return False
+    if not isinstance(args, dict):
+        return False
+    server = args.get("ServerName") or args.get("serverName") or ""
+    if isinstance(server, str):
+        server = server.strip().strip('"')
+    return server in _REPL_SERVER_NAMES
 
 _ENV_OPT_OUT = "AGY_PYTHON_REPL_ALLOW_RUN_COMMAND"
 _HOST_SHELL_MARKER_RE = re.compile(r"(?:^|\s)#\s*host-shell\b")
@@ -296,7 +325,7 @@ def _scan_transcript_tail_for_repl(lines: list[str]) -> tuple[bool, bool]:
         stype = obj.get("type")
         if stype == "PLANNER_RESPONSE":
             calls = obj.get("tool_calls") or []
-            repl_indices = {i for i, tc in enumerate(calls) if isinstance(tc, dict) and tc.get("name") in _REPL_TOOL_NAMES}
+            repl_indices = {i for i, tc in enumerate(calls) if _is_repl_tool_call(tc)}
             generic_idx = 0
         elif stype == "GENERIC":
             status = obj.get("status") or ""

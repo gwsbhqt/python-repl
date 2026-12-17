@@ -371,6 +371,40 @@ class ShellRedirectHookTests(unittest.TestCase):
                     p["transcriptPath"] = str(tx)
                     self.assertEqual(REDIRECT.handle(p), {"decision": "allow"}, (status, cmd))
 
+    def test_allows_shell_when_call_mcp_tool_repl_py_fails_to_load_and_reblocks_after_recovery(self) -> None:
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            tx = Path(tmp) / "transcript.jsonl"
+            lines = [
+                {
+                    "step_index": 1,
+                    "type": "PLANNER_RESPONSE",
+                    "status": "DONE",
+                    "tool_calls": [{"name": "call_mcp_tool", "args": {"ServerName": '"repl_py"', "ToolName": '"run"'}}],
+                },
+                {
+                    "step_index": 2,
+                    "type": "GENERIC",
+                    "status": "ERROR",
+                    "error": "server name repl_py failed to load: Failed to validate request: 31 validation errors for ClientRequest",
+                },
+            ]
+            tx.write_text("\n".join(json.dumps(x) for x in lines) + "\n", encoding="utf-8")
+            p = _payload("rg foo src/")
+            p["transcriptPath"] = str(tx)
+            self.assertEqual(REDIRECT.handle(p), {"decision": "allow"})
+            lines.extend([
+                {
+                    "step_index": 3,
+                    "type": "PLANNER_RESPONSE",
+                    "status": "DONE",
+                    "tool_calls": [{"name": "call_mcp_tool", "args": {"ServerName": '"repl_py"', "ToolName": '"run"'}}],
+                },
+                {"step_index": 4, "type": "GENERIC", "status": "DONE", "content": "ok"},
+            ])
+            tx.write_text("\n".join(json.dumps(x) for x in lines) + "\n", encoding="utf-8")
+            self.assertEqual(REDIRECT.handle(p)["decision"], "deny")
+
     def test_allows_mixed_host_shell_build_and_test_pipelines_containing_python(self) -> None:
         for cmd in (
             "rm -f /tmp/build.log && uv run pytest -q && python3 -I scripts/verify.py # host-shell",

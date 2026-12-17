@@ -31,11 +31,11 @@ _BOOTSTRAP_REPORT_MIME = "application/vnd.python-repl.bootstrap+json"
 _IDLE_BLOCKERS_MIME = "application/vnd.python-repl.idle-blockers+json"
 _SNAPSHOT_PROTECTION_MESSAGE = (
     "Saving is paused because the previous snapshot could not be fully restored. "
-    "Retry restore once its dependencies are available, or reset to discard that snapshot. "
+    'Call kernel_state(action="restore") once its dependencies are available, or kernel_state(action="reset") to discard that snapshot. '
     'Pass existing variable names to save_copy, e.g. await repl.save_copy("rows") if rows is in this kernel. The receipt gives the copy ID.'
 )
 _SNAPSHOT_PROTECTION_REMINDER = (
-    "Saving is still paused because the previous snapshot is protected; restore or reset when ready."
+    'Saving is still paused because the previous snapshot is protected; call kernel_state(action="restore") or kernel_state(action="reset") when ready.'
 )
 _HISTORY_CAPACITY = 100
 _OVERVIEW_HISTORY_LIMIT = 20
