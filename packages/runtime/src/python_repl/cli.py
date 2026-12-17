@@ -87,9 +87,6 @@ def _cmd_install(target: str, dest: str | None) -> int:
         else:
             print(f"Link or install AGY plugin from: {adapter_dir}")
         return 0
-    if target == "claude-code":
-        print(f"Claude Code adapter files are at: {adapter_dir}")
-        return 0
     return 1
 
 
@@ -101,7 +98,7 @@ def main(argv: list[str] | None = None) -> int:
     proxy_p.add_argument("worker_args", nargs=argparse.REMAINDER)
     sub.add_parser("doctor", help="Inspect kernel, vendor, guard policy, and server health.")
     inst_p = sub.add_parser("install", help="Install or locate a host adapter.")
-    inst_p.add_argument("target", choices=["agy", "pi", "claude-code"])
+    inst_p.add_argument("target", choices=["agy", "pi"])
     inst_p.add_argument("--dest", default=None, help="Optional destination directory.")
 
     args = parser.parse_args(argv)

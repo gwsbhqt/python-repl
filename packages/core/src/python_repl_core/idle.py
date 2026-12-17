@@ -61,7 +61,7 @@ def _children() -> int:
 
 
 #: The kernel's own long-lived coroutines (vendor rlm.repl), never user work.
-_KERNEL_COROS = {"_serve", "_mcp_status_lane"}
+_KERNEL_COROS = {"_serve", "_mcp_status_lane", "_handle_request"}
 
 
 def _user_tasks() -> list:

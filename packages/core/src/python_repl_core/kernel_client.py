@@ -235,11 +235,11 @@ class KernelClient:
             self._cell_events.pop(req_id, None)
             raise
 
-    async def execute(self, code: str, *, timeout_s: float = 60.0) -> CellResult:
+    async def execute(self, code: str, *, timeout_s: float = 60.0, runtime_bootstrap: bool = False) -> CellResult:
         # AnyIO may cancel a request at every await. Give its lock and interrupt
         # acknowledgement to a task that receives the caller's cancellation once.
         process = self._proc if self.alive else None
-        cell = asyncio.create_task(self._execute(code, timeout_s, process))
+        cell = asyncio.create_task(self._execute(code, timeout_s, process, runtime_bootstrap=runtime_bootstrap))
         try:
             return await asyncio.shield(cell)
         except asyncio.CancelledError:
@@ -247,7 +247,12 @@ class KernelClient:
             raise
 
     async def _execute(
-        self, code: str, timeout_s: float, queued_process: asyncio.subprocess.Process | None,
+        self,
+        code: str,
+        timeout_s: float,
+        queued_process: asyncio.subprocess.Process | None,
+        *,
+        runtime_bootstrap: bool = False,
     ) -> CellResult:
         async with self._exec_lock:
             if queued_process is not None and (queued_process is not self._proc or not self.alive):
@@ -260,7 +265,10 @@ class KernelClient:
             self._cell_events[req_id] = []
             timed_out = False
             try:
-                await self._send({"type": "execute", "id": req_id, "code": code}, done=fut)
+                payload: dict[str, Any] = {"type": "execute", "id": req_id, "code": code}
+                if runtime_bootstrap:
+                    payload["runtime_bootstrap"] = True
+                await self._send(payload, done=fut)
                 try:
                     done_frame = await asyncio.wait_for(asyncio.shield(fut), timeout=timeout_s)
                 except asyncio.TimeoutError:

@@ -34,7 +34,7 @@ class UpstreamCoordinates(unittest.TestCase):
         self.text = (CORE_ROOT / "vendor" / "PROVENANCE.md").read_text(encoding="utf-8")
 
     def test_records_a_full_length_commit_sha(self) -> None:
-        self.assertRegex(self.text, r"`efb25e2be62507f8a13a157545d031da213abac9`")
+        self.assertRegex(self.text, r"`821925f705ce9f20ac8a9d5a0ff1ec834d89d01c`")
 
     def test_records_the_repository_url(self) -> None:
         self.assertIn("https://github.com/PrimeIntellect-ai/prime-agent", self.text)
@@ -46,7 +46,7 @@ class UpstreamCoordinates(unittest.TestCase):
             if link.rstrip("/").endswith("prime-agent"):
                 continue
             with self.subTest(link=link):
-                self.assertIn("efb25e2be62507f8a13a157545d031da213abac9", link)
+                self.assertIn("821925f705ce9f20ac8a9d5a0ff1ec834d89d01c", link)
 
 
 class VendorIsUnmodified(unittest.TestCase):
@@ -79,6 +79,12 @@ class VendorIsUnmodified(unittest.TestCase):
         self.assertIn("compatibility shim", shim.lower())
         self.assertNotIn("def bash(", shim)
         self.assertIn("__all__ = [\"_kill_live_handles\", \"_rehydrate_persistent_shells\"]", shim)
+
+        factory_shim = (COMPAT / "rlm" / "factory.py").read_text(encoding="utf-8")
+        self.assertIn("boot_arm_persisted_runs", factory_shim)
+        file_guard_shim = (COMPAT / "rlm" / "file_guard.py").read_text(encoding="utf-8")
+        for name in ("install", "enter_suppress", "exit_suppress", "suppress"):
+            self.assertIn(name, file_guard_shim)
 
     def test_rlm_really_resolves_across_both_directories(self) -> None:
         import rlm
@@ -143,6 +149,37 @@ class Protocol3SeamTests(unittest.TestCase):
         events = self.run_cell("e1", "1/0")
         errors = [e for e in events if e["event"] == "error"]
         self.assertEqual(errors[0]["ename"], "ZeroDivisionError")
-        events2 = self.run_cell("cellid", "import rlm.repl as _r; print(_r._current_cell.get())")
+        events2 = self.run_cell("cellid", "import rlm.repl as _r; print(_r.current_cell_id(), _r.teardown_started())")
         text = "".join(e.get("text", "") for e in events2 if e["event"] == "stdout")
-        self.assertIn("cellid", text)
+        self.assertIn("cellid False", text)
+
+    def test_runtime_bootstrap_and_missing_restore_compat_seams(self) -> None:
+        assert self.proc.stdin and self.proc.stdout
+        self.proc.stdin.write(json.dumps({
+            "type": "execute",
+            "id": "boot-1",
+            "code": "boot_ok = True",
+            "runtime_bootstrap": True,
+        }) + "\n")
+        self.proc.stdin.flush()
+        done_exec = None
+        while True:
+            ev = json.loads(self.proc.stdout.readline())
+            if ev.get("event") == "done" and ev.get("id") == "boot-1":
+                done_exec = ev
+                break
+        self.assertEqual(done_exec["status"], "ok")
+
+        self.proc.stdin.write(json.dumps({
+            "type": "restore",
+            "id": "restore-1",
+            "path": "/nonexistent/snapshot/path.dill",
+        }) + "\n")
+        self.proc.stdin.flush()
+        done_restore = None
+        while True:
+            ev = json.loads(self.proc.stdout.readline())
+            if ev.get("event") == "done" and ev.get("id") == "restore-1":
+                done_restore = ev
+                break
+        self.assertEqual(done_restore["status"], "ok")

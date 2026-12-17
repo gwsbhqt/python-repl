@@ -48,11 +48,18 @@ def _name_warning(name: str, storage: Path) -> dict[str, str]:
     return {}
 
 
-async def _control_cell(client: KernelClient, code: str, operation: str, *, timeout_s: float | None = None) -> CellResult:
+async def _control_cell(
+    client: KernelClient,
+    code: str,
+    operation: str,
+    *,
+    timeout_s: float | None = None,
+    runtime_bootstrap: bool = True,
+) -> CellResult:
     if timeout_s is None:
         mgr_mod = sys.modules.get("python_repl.manager")
         timeout_s = getattr(mgr_mod, "_CONTROL_TIMEOUT_SECONDS", _CONTROL_TIMEOUT_SECONDS) if mgr_mod is not None else _CONTROL_TIMEOUT_SECONDS
-    result = await client.execute(code, timeout_s=timeout_s)
+    result = await client.execute(code, timeout_s=timeout_s, runtime_bootstrap=runtime_bootstrap)
     if result.timed_out:
         raise KernelProtocolError(f"{operation} timed out")
     if result.status != "ok":

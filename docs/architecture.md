@@ -7,5 +7,4 @@
 3. **`adapters/`**: Thin host integrations:
    - `adapters/agy`: Antigravity plugin (`plugin.json`, `mcp_config.json`, SQLite conversation routing hooks, `aux_pane` UI).
    - `adapters/pi`: Pi Coding Agent TypeScript extension using `@modelcontextprotocol/client` and native Pi session IDs.
-   - `adapters/claude-code`: MCP config, optional Bash hook, and rule snippet.
    - `adapters/dsh` (planned): Direct protocol-3 bridge consuming `python-repl-core` without MCP.

@@ -104,3 +104,33 @@ class IdleChildrenTests(unittest.TestCase):
         self.assertEqual(proc.communicate.call_count, 2)
         self.assertEqual(proc.communicate.call_args_list[0].kwargs, {"timeout": 5})
         self.assertEqual(proc.communicate.call_args_list[1].args, ())
+
+
+class IdleCoroTests(unittest.TestCase):
+    def test_user_tasks_ignores_kernel_coroutines_including_handle_request(self) -> None:
+        self.assertIn("_handle_request", idle._KERNEL_COROS)
+
+        class _FakeCoro:
+            def __init__(self, qualname: str) -> None:
+                self.__qualname__ = qualname
+
+        class _FakeTask:
+            def __init__(self, qualname: str) -> None:
+                self._coro = _FakeCoro(qualname)
+
+            def done(self) -> bool:
+                return False
+
+            def get_coro(self) -> _FakeCoro:
+                return self._coro
+
+        me = _FakeTask("_exec_body")
+        handle_req = _FakeTask("_handle_request")
+        serve = _FakeTask("_serve")
+        user_bg = _FakeTask("user_background_job")
+
+        with (
+            patch("asyncio.current_task", return_value=me),
+            patch("asyncio.all_tasks", return_value=[me, handle_req, serve, user_bg]),
+        ):
+            self.assertEqual(idle._user_tasks(), [user_bg])

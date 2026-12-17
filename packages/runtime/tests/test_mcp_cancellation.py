@@ -116,10 +116,12 @@ class McpCancellationTests(unittest.IsolatedAsyncioTestCase):
                 await manager.run_code("saved = 40", cwd=root)
                 client = manager._kernels["default"].client
                 process = client._proc
+                # Block the event loop thread synchronously so Prime's task-based
+                # _serve loop cannot handle `shutdown` cleanly and SIGKILL reap runs.
                 cell = asyncio.create_task(manager.run_code(
-                    "import asyncio, signal\nsignal.signal(signal.SIGTERM, signal.SIG_IGN)\nPath('started').touch()\n"
-                    "while not Path('release').exists():\n    try:\n        await asyncio.sleep(0.01)\n"
-                    "    except (KeyboardInterrupt, asyncio.CancelledError):\n        continue", cwd=root))
+                    "import signal, time\nsignal.signal(signal.SIGTERM, signal.SIG_IGN)\nPath('started').touch()\n"
+                    "while not Path('release').exists():\n    try:\n        time.sleep(0.01)\n"
+                    "    except KeyboardInterrupt:\n        continue", cwd=root))
                 async with asyncio.timeout(20):
                     while not (root / "started").exists():
                         await asyncio.sleep(0.01)

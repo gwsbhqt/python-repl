@@ -135,14 +135,14 @@ class ManagerRecoveryTests(unittest.IsolatedAsyncioTestCase):
         preparation_limits, import_limits, cell_limits = [], [], []
         execute = manager_module.KernelClient.execute
 
-        async def observe(client, code, *, timeout_s=60.0):
+        async def observe(client, code, *, timeout_s=60.0, **kwargs):
             if code == "await skills._prepare_all()":
                 preparation_limits.append(timeout_s)
             if "skills._bind_all()" in code:
                 import_limits.append(timeout_s)
             if code == user_code:
                 cell_limits.append(timeout_s)
-            return await execute(client, code, timeout_s=timeout_s)
+            return await execute(client, code, timeout_s=timeout_s, **kwargs)
 
         with patch.object(manager_module.KernelClient, "execute", observe), \
              patch.object(manager_module, "PREPARE_TIMEOUT_SECONDS", 2.0):

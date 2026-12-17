@@ -26,7 +26,11 @@ class CliAndAdaptersTests(unittest.IsolatedAsyncioTestCase):
             self.assertFalse(info["guard_policy_exists"])
         self.assertTrue((REPO_ROOT / "adapters/pi/package.json").is_file())
         self.assertTrue((REPO_ROOT / "adapters/pi/index.ts").is_file())
-        self.assertTrue((REPO_ROOT / "adapters/claude-code/.mcp.json").is_file())
+        self.assertTrue((REPO_ROOT / "adapters/agy/plugin.json").is_file())
+        self.assertTrue((REPO_ROOT / "adapters/agy/mcp_config.json").is_file())
+        self.assertTrue((REPO_ROOT / "adapters/agy/hooks.json").is_file())
+        self.assertTrue((REPO_ROOT / "adapters/agy/scripts/start_mcp.sh").is_file())
+        self.assertEqual(sorted(p.name for p in (REPO_ROOT / "adapters").iterdir() if p.is_dir()), ["agy", "pi"])
 
     async def test_standalone_mcp_cli_persists_state_with_explicit_kernel(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

@@ -2,7 +2,7 @@
 
 [English](README.en.md)
 
-面向 AI Coding Agent 的持久化 Python REPL 工作台与 MCP 服务器（支持 Antigravity、Pi Coding Agent、Claude Code 及标准 MCP 客户端）。
+面向 AI Coding Agent 的持久化 Python REPL 工作台与 MCP 服务器（支持 Antigravity、Pi Coding Agent 及标准 MCP 客户端）。
 
 > 本项目由原 `oh-my-harness`（已归档）中的 `python-repl-core` 与 `agy-python-repl` 独立重构而来，剥离个人配置与历史包袱，专注于多宿主通用的持久化 Python 内核与数据本地化工作台。
 
@@ -17,7 +17,6 @@
   - `packages/runtime`（`python-repl`）：标准 `python-repl mcp` / `python-repl proxy` / `python-repl doctor` / `python-repl install`。
   - `adapters/agy`：Antigravity 插件（会话路由钩子 + 热重载代理 + `aux_pane` 面板）。
   - `adapters/pi`：Pi Coding Agent TS 扩展（直接绑定 Pi session ID）。
-  - `adapters/claude-code`：Claude Code MCP 配置与规则模板。
 
 ## 快速开始
 
