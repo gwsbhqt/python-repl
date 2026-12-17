@@ -134,3 +134,63 @@ class IdleCoroTests(unittest.TestCase):
             patch("asyncio.all_tasks", return_value=[me, handle_req, serve, user_bg]),
         ):
             self.assertEqual(idle._user_tasks(), [user_bg])
+
+
+class IdleBlockersTests(unittest.TestCase):
+    def test_idle_after_asyncio_to_thread_has_no_blockers(self) -> None:
+        import asyncio
+
+        async def run() -> list[str]:
+            res = await asyncio.to_thread(lambda: 42)
+            self.assertEqual(res, 42)
+            await asyncio.sleep(0.05)
+            return idle.blockers()
+
+        with patch("python_repl_core.idle._children", return_value=0):
+            self.assertEqual(asyncio.run(run()), [])
+
+    def test_running_asyncio_to_thread_blocks_reclaim(self) -> None:
+        import asyncio
+        import threading
+
+        entered = threading.Event()
+        release = threading.Event()
+
+        def work() -> None:
+            entered.set()
+            release.wait(timeout=5.0)
+
+        async def run() -> list[str]:
+            task = asyncio.create_task(asyncio.to_thread(work))
+            while not entered.is_set():
+                await asyncio.sleep(0.01)
+            try:
+                return idle.blockers()
+            finally:
+                release.set()
+                await task
+
+        with patch("python_repl_core.idle._children", return_value=0):
+            reasons = asyncio.run(run())
+        self.assertTrue(any("thread" in r for r in reasons), reasons)
+
+    def test_user_non_daemon_thread_still_blocks_reclaim(self) -> None:
+        import threading
+
+        entered = threading.Event()
+        release = threading.Event()
+
+        def work() -> None:
+            entered.set()
+            release.wait(timeout=5.0)
+
+        t = threading.Thread(target=work, daemon=False)
+        t.start()
+        try:
+            self.assertTrue(entered.wait(timeout=2.0))
+            with patch("python_repl_core.idle._children", return_value=0):
+                reasons = idle.blockers()
+            self.assertTrue(any("thread" in r for r in reasons), reasons)
+        finally:
+            release.set()
+            t.join(timeout=2.0)

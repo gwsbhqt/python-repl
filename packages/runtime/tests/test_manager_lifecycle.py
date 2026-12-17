@@ -317,5 +317,24 @@ class ManagerLifecycleTests(unittest.IsolatedAsyncioTestCase):
                     probe.close()
 
 
+
+    async def test_max_active_kernels_evicts_oldest_idle_kernels_to_cap(self) -> None:
+        manager = KernelManager(
+            data_dir=self.data,
+            skill_roots=[],
+            project_skill_roots=[],
+            auto_snapshot=False,
+            max_active_kernels=12,
+        )
+        try:
+            for idx in range(20):
+                await manager.run_code(f"k = {idx}", kernel=f"k-{idx:02d}", cwd=self.root)
+            self.assertLessEqual(len(manager._kernels), 12)
+            self.assertIn("k-19", manager._kernels)
+            self.assertNotIn("k-00", manager._kernels)
+        finally:
+            await manager.shutdown_all()
+
+
 if __name__ == "__main__":
     unittest.main()

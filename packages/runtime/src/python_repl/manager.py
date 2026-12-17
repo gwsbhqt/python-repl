@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import fcntl
 import json
+import logging
 import os
 import re
 import sys
@@ -70,6 +71,32 @@ from .manager_output import (
 from .snapshot_paths import NAMED_DIR, flat_names, has_snapshot, kernel_identity, named_storage, snapshot_paths
 
 
+_LOGGER = logging.getLogger(__name__)
+_UNSET = object()
+
+
+def _env_float(name: str, default: float | None) -> float | None:
+    raw = os.environ.get(name)
+    if raw is None or not raw.strip():
+        return default
+    try:
+        value = float(raw)
+    except ValueError:
+        return default
+    return value if value > 0 else None
+
+
+def _env_int(name: str, default: int | None) -> int | None:
+    raw = os.environ.get(name)
+    if raw is None or not raw.strip():
+        return default
+    try:
+        value = int(raw)
+    except ValueError:
+        return default
+    return value if value > 0 else None
+
+
 class KernelManager:
     """Manages named Prime Python kernels, snapshots, and execution history."""
 
@@ -87,7 +114,8 @@ class KernelManager:
         heavy_snapshot_bytes: int = 2 * 1024 * 1024,
         heavy_snapshot_ms: float = 50.0,
         auto_snapshot_debounce_s: float = 15.0,
-        idle_timeout_s: float | None = 1800.0,
+        idle_timeout_s: float | None | object = _UNSET,
+        max_active_kernels: int | None | object = _UNSET,
         snapshot_ttl_days: float | None = DEFAULT_SNAPSHOT_TTL_DAYS,
         max_snapshot_disk_bytes: int | None = DEFAULT_MAX_SNAPSHOT_DISK_BYTES,
         overflow_ttl_days: float | None = DEFAULT_OVERFLOW_TTL_DAYS,
@@ -113,7 +141,8 @@ class KernelManager:
         self.heavy_snapshot_bytes = heavy_snapshot_bytes
         self.heavy_snapshot_ms = heavy_snapshot_ms
         self.auto_snapshot_debounce_s = auto_snapshot_debounce_s
-        self.idle_timeout_s = idle_timeout_s
+        self.idle_timeout_s = _env_float('PYTHON_REPL_IDLE_TIMEOUT_S', 1800.0) if idle_timeout_s is _UNSET else idle_timeout_s
+        self.max_active_kernels = _env_int('PYTHON_REPL_MAX_ACTIVE_KERNELS', 12) if max_active_kernels is _UNSET else max_active_kernels
         self.snapshot_ttl_days = snapshot_ttl_days
         self.max_snapshot_disk_bytes = max_snapshot_disk_bytes
         self.overflow_ttl_days = overflow_ttl_days
@@ -215,6 +244,7 @@ class KernelManager:
             raise
         managed.pending_state_loss = existing is not None and managed.pending_restore_notice is None
         self._kernels[key] = managed
+        await self._evict_excess_kernels(exclude_key=key)
         return managed
 
     def _acquire_ownership(self, key: str, storage: Path) -> BinaryIO:
@@ -817,56 +847,84 @@ class KernelManager:
             overview["history_filter_recorded"] = selected in self._recorded_kernels
         return overview
 
+    async def _try_reclaim_kernel(self, key: str, managed: ManagedKernel, *, reason: str) -> bool:
+        lock = self._locks.setdefault(key, asyncio.Lock())
+        if lock.locked():
+            _LOGGER.debug("Skip %s reclaim for %s: kernel lock busy", reason, key)
+            return False
+        async with lock:
+            current = self._kernels.get(key)
+            if current is not managed or not managed.client.alive:
+                return False
+            self._cancel_debounce(managed)
+            try:
+                probe = await _control_cell(
+                    managed.client,
+                    "__import__('rlm.repl', fromlist=['emit']).emit({"
+                    f"{_IDLE_BLOCKERS_MIME!r}: "
+                    "__import__('python_repl_core.idle', fromlist=['blockers']).blockers()"
+                    "})",
+                    "Checking idle kernel blockers",
+                    timeout_s=5.0,
+                )
+            except Exception as exc:
+                _LOGGER.debug("Skip %s reclaim for %s: blocker probe failed (%s)", reason, key, exc)
+                return False
+            blockers = _display_value(probe, _IDLE_BLOCKERS_MIME)
+            if blockers != []:
+                _LOGGER.info("Skip %s reclaim for %s: blocked by %r", reason, key, blockers)
+                return False
+            snapshot, manifest = snapshot_paths(self.data_dir, managed.storage)
+            if self.auto_snapshot and not managed.snapshot_protected and (
+                managed.snapshot_dirty or not has_snapshot(snapshot, manifest)
+            ):
+                try:
+                    saved = await self._save_snapshot(managed, snapshot, manifest)
+                except Exception as exc:
+                    _LOGGER.warning("Skip %s reclaim for %s: snapshot save raised (%s)", reason, key, exc)
+                    return False
+                if saved.get("status") != "ok":
+                    _LOGGER.warning("Skip %s reclaim for %s: snapshot save failed (%s)", reason, key, saved)
+                    return False
+                managed.snapshot_dirty = False
+            await managed.client.shutdown()
+            if self.auto_snapshot:
+                compact_snapshot(snapshot, manifest)
+            managed.ownership.close()
+            del self._kernels[key]
+            _LOGGER.info("Reclaimed kernel %s (%s)", key, reason)
+            return True
+
+    async def _evict_excess_kernels(self, *, exclude_key: str | None = None) -> list[str]:
+        if self.max_active_kernels is None or self.max_active_kernels <= 0:
+            return []
+        evicted: list[str] = []
+        candidates = sorted(
+            (
+                (managed.last_used_at, key, managed)
+                for key, managed in list(self._kernels.items())
+                if key != exclude_key and managed.client.alive
+            ),
+            key=lambda item: item[0],
+        )
+        for _, key, managed in candidates:
+            if len(self._kernels) <= self.max_active_kernels:
+                break
+            if await self._try_reclaim_kernel(key, managed, reason="lru-cap"):
+                evicted.append(key)
+        return evicted
+
     async def reclaim_idle(self) -> list[str]:
         """Shut down idle kernels that have no live background tasks, threads, or child processes."""
-        if self.idle_timeout_s is None:
-            return []
-        now = time.time()
         reclaimed: list[str] = []
-        for key, managed in list(self._kernels.items()):
-            if now - managed.last_used_at < self.idle_timeout_s:
-                continue
-            lock = self._locks.setdefault(key, asyncio.Lock())
-            if lock.locked():
-                continue
-            async with lock:
-                current = self._kernels.get(key)
-                if current is not managed or not managed.client.alive:
+        if self.idle_timeout_s is not None:
+            now = time.time()
+            for key, managed in list(self._kernels.items()):
+                if now - managed.last_used_at < self.idle_timeout_s:
                     continue
-                if time.time() - managed.last_used_at < self.idle_timeout_s:
-                    continue
-                self._cancel_debounce(managed)
-                try:
-                    probe = await _control_cell(
-                        managed.client,
-                        "__import__('rlm.repl', fromlist=['emit']).emit({"
-                        f"{_IDLE_BLOCKERS_MIME!r}: "
-                        "__import__('python_repl_core.idle', fromlist=['blockers']).blockers()"
-                        "})",
-                        "Checking idle kernel blockers",
-                        timeout_s=5.0,
-                    )
-                except Exception:
-                    continue
-                if _display_value(probe, _IDLE_BLOCKERS_MIME) != []:
-                    continue
-                snapshot, manifest = snapshot_paths(self.data_dir, managed.storage)
-                if self.auto_snapshot and not managed.snapshot_protected and (
-                    managed.snapshot_dirty or not has_snapshot(snapshot, manifest)
-                ):
-                    try:
-                        saved = await self._save_snapshot(managed, snapshot, manifest)
-                    except Exception:
-                        continue
-                    if saved.get("status") != "ok":
-                        continue
-                    managed.snapshot_dirty = False
-                await managed.client.shutdown()
-                if self.auto_snapshot:
-                    compact_snapshot(snapshot, manifest)
-                managed.ownership.close()
-                del self._kernels[key]
-                reclaimed.append(key)
+                if await self._try_reclaim_kernel(key, managed, reason="idle-timeout"):
+                    reclaimed.append(key)
+        reclaimed.extend(await self._evict_excess_kernels())
         return reclaimed
 
     def _try_lock_storage(self, storage: Path) -> BinaryIO | None:
