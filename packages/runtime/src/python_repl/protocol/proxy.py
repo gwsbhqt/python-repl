@@ -41,15 +41,70 @@ def _project_root() -> Path | None:
     return Path(__file__).resolve().parents[2]
 
 
-def _default_env_files(project_root: Path | None) -> list[Path]:
-    if project_root is None:
-        return []
-    return [
-        project_root / "pyproject.toml",
-        project_root / "uv.lock",
-        project_root / "mcp_config.json",
-        project_root / "scripts" / "start_mcp.sh",
-    ]
+def _adapter_root() -> Path | None:
+    env_root = (os.environ.get("PYTHON_REPL_ADAPTER_ROOT", "") or os.environ.get("AGY_REPL_PROJECT_ROOT", "")).strip()
+    return Path(env_root).expanduser() if env_root else None
+
+
+def _unique_roots(project_root: Path | None, adapter_root: Path | None = None) -> list[Path]:
+    roots: list[Path] = []
+    seen: set[str] = set()
+    for root in (project_root, adapter_root):
+        if root is None:
+            continue
+        try:
+            key = str(root.resolve())
+        except OSError:
+            key = str(root)
+        if key not in seen:
+            seen.add(key)
+            roots.append(root)
+    return roots
+
+
+def _build_worker_pythonpath(project_root: Path | None, adapter_root: Path | None, existing: str | None = None) -> str:
+    candidates: list[Path] = []
+    if adapter_root is not None:
+        candidates.extend([adapter_root / "src", adapter_root / "_bundled"])
+    if project_root is not None:
+        candidates.extend([
+            project_root / "packages" / "runtime" / "src",
+            project_root / "packages" / "core" / "src",
+            project_root / "src",
+            project_root / "_bundled",
+        ])
+    for entry in (existing or "").split(os.pathsep):
+        if entry.strip():
+            candidates.append(Path(entry).expanduser())
+    seen: set[Path] = set()
+    resolved: list[Path] = []
+    for cand in candidates:
+        try:
+            real = cand.resolve()
+        except OSError:
+            continue
+        if real.is_dir() and real not in seen:
+            seen.add(real)
+            resolved.append(real)
+    return os.pathsep.join(str(p) for p in resolved)
+
+
+def _default_env_files(project_root: Path | None, adapter_root: Path | None = None) -> list[Path]:
+    files: list[Path] = []
+    seen: set[str] = set()
+    for root in _unique_roots(project_root, adapter_root):
+        for rel in (
+            Path("pyproject.toml"),
+            Path("uv.lock"),
+            Path("mcp_config.json"),
+            Path("scripts") / "start_mcp.sh",
+        ):
+            path = root / rel
+            key = str(path)
+            if key not in seen:
+                seen.add(key)
+                files.append(path)
+    return files
 
 
 def compute_env_fingerprint(env_files: list[Path], venv_python: Path | None) -> str:
@@ -81,17 +136,20 @@ def _proxy_self_file() -> Path:
     return Path(__file__).resolve()
 
 
-def compute_proxy_self_fingerprint(project_root: Path | None) -> str:
+def compute_proxy_self_fingerprint(project_root: Path | None, adapter_root: Path | None = None) -> str:
     """Compute a deterministic fingerprint over proxy.py (or override) and start_mcp.sh."""
     targets = [_proxy_self_file()]
-    if project_root is not None:
-        targets.append(project_root / "scripts" / "start_mcp.sh")
+    for root in _unique_roots(project_root, adapter_root):
+        targets.append(root / "scripts" / "start_mcp.sh")
     return compute_env_fingerprint(targets, None)
 
 
 def is_recoverable_infra_error(msg: dict[str, Any]) -> bool:
     """Return True if a JSON-RPC response represents an infrastructure/startup failure."""
-    if isinstance(msg.get("error"), dict):
+    err = msg.get("error")
+    if isinstance(err, dict):
+        if err.get("code") in (-32700, -32600, -32601, -32602):
+            return False
         return True
     result = msg.get("result")
     if not isinstance(result, dict) or result.get("isError") is not True:
@@ -123,6 +181,9 @@ def _default_watch_dirs() -> list[Path]:
     if proj_root is not None:
         candidates.append(proj_root / "vendor" / "prime")
         candidates.append(proj_root / "packages" / "core" / "vendor" / "prime")
+    adapter_root = _adapter_root()
+    if adapter_root is not None:
+        candidates.append(adapter_root / "src")
 
     seen: set[Path] = set()
     resolved: list[Path] = []
@@ -181,7 +242,8 @@ class StdioMcpProxy:
         self._explicit_watch_dirs = watch_dirs is not None
         self.watch_dirs = list(watch_dirs) if watch_dirs is not None else _default_watch_dirs()
         self._project_root = _project_root()
-        self._env_files = _default_env_files(self._project_root)
+        self._adapter_root = _adapter_root()
+        self._env_files = _default_env_files(self._project_root, self._adapter_root)
         if check_interval_s is None:
             raw_interval = (os.environ.get("PYTHON_REPL_PROXY_CHECK_INTERVAL_S", "") or os.environ.get("AGY_REPL_PROXY_CHECK_INTERVAL_S", "")).strip()
             try:
@@ -199,7 +261,7 @@ class StdioMcpProxy:
         self._worker_stderr_tail = bytearray()
         self._worker_fingerprint: str = ""
         self._env_fingerprint: str = compute_env_fingerprint(self._env_files, self._venv_python_path())
-        self._proxy_self_fingerprint: str = compute_proxy_self_fingerprint(self._project_root)
+        self._proxy_self_fingerprint: str = compute_proxy_self_fingerprint(self._project_root, self._adapter_root)
         self._last_check_ts: float = 0.0
         self._last_self_check_ts: float = 0.0
         self._reload_pending: bool = False
@@ -317,7 +379,7 @@ class StdioMcpProxy:
         if now - self._last_self_check_ts < self.check_interval_s:
             return False
         self._last_self_check_ts = now
-        return compute_proxy_self_fingerprint(self._project_root) != self._proxy_self_fingerprint
+        return compute_proxy_self_fingerprint(self._project_root, self._adapter_root) != self._proxy_self_fingerprint
 
     async def _maybe_self_exec_upgrade(
         self,
@@ -403,21 +465,21 @@ class StdioMcpProxy:
         if not (force or self._env_sync_needed or missing_py):
             return
         root = Path(raw_root).expanduser().resolve()
+        adapter_root = self._adapter_root.resolve() if self._adapter_root is not None else None
         py_ver = (os.environ.get("PYTHON_REPL_PYTHON_VERSION") or os.environ.get("AGY_REPL_PYTHON_VERSION") or "3.14").strip() or "3.14"
         env = os.environ.copy()
         env["UV_PROJECT_ENVIRONMENT"] = str(Path(raw_venv).expanduser())
+        has_lock = (root / "uv.lock").is_file()
+        is_monorepo = (root / "packages").is_dir() and not (root / "_bundled").is_dir()
+        sync_cmd = [uv_bin, "sync", "--quiet"]
+        if has_lock:
+            sync_cmd.append("--frozen")
+        if is_monorepo:
+            sync_cmd.append("--all-packages")
+        sync_cmd.extend(["--inexact", "--no-install-project", "--project", str(root), "--python", py_ver])
         try:
             proc = await asyncio.create_subprocess_exec(
-                uv_bin,
-                "sync",
-                "--quiet",
-                "--frozen",
-                "--inexact",
-                "--no-install-project",
-                "--project",
-                str(root),
-                "--python",
-                py_ver,
+                *sync_cmd,
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.PIPE,
                 env=env,
@@ -430,31 +492,29 @@ class StdioMcpProxy:
         except Exception as exc:
             sys.stderr.write(f"python-repl proxy: uv sync error: {exc}\n")
             sys.stderr.flush()
+        export_cmd = [uv_bin, "export", "--quiet"]
+        if has_lock:
+            export_cmd.append("--frozen")
+        export_cmd.extend(["--offline", "--project", str(root), "--no-emit-project", "--no-hashes", "--no-header", "--no-annotate"])
         try:
             exp = await asyncio.create_subprocess_exec(
-                uv_bin,
-                "export",
-                "--quiet",
-                "--frozen",
-                "--offline",
-                "--project",
-                str(root),
-                "--no-emit-project",
-                "--no-hashes",
-                "--no-header",
-                "--no-annotate",
+                *export_cmd,
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.PIPE,
                 env=env,
             )
             out, _ = await asyncio.wait_for(exp.communicate(), timeout=30.0)
             if exp.returncode == 0:
-                self._worker_env_overrides["PYTHON_REPL_CONSTRAINTS"] = out.decode("utf-8", errors="replace")
+                constraints = out.decode("utf-8", errors="replace")
+                self._worker_env_overrides["PYTHON_REPL_CONSTRAINTS"] = constraints
+                self._worker_env_overrides["AGY_PYTHON_REPL_CONSTRAINTS"] = constraints
         except Exception:
             pass
-        self._worker_env_overrides["PYTHONPATH"] = str(root / "src")
+        worker_pythonpath = _build_worker_pythonpath(root, adapter_root, os.environ.get("PYTHONPATH"))
+        if worker_pythonpath:
+            self._worker_env_overrides["PYTHONPATH"] = worker_pythonpath
         self._project_root = root
-        self._env_files = _default_env_files(root)
+        self._env_files = _default_env_files(root, adapter_root)
         self._env_fingerprint = compute_env_fingerprint(self._env_files, self._venv_python_path())
         self._env_sync_needed = False
 

@@ -13,6 +13,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from typing import Any
 from unittest.mock import patch
 
 from mcp import ClientSession, StdioServerParameters
@@ -23,6 +24,8 @@ import python_repl
 import python_repl_core
 from python_repl.protocol.health import HEALTH_FILENAME
 from python_repl.protocol.proxy import (
+    StdioMcpProxy,
+    _default_env_files,
     _default_watch_dirs,
     compute_env_fingerprint,
     compute_source_fingerprint,
@@ -524,3 +527,157 @@ class StdioProxyTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(written["pid"], os.getpid())
             self.assertEqual(written["status"], "error")
             self.assertIn("ImportError", written["error"])
+
+    def test_protocol_errors_are_not_recoverable_infra_errors(self) -> None:
+        for code in (-32700, -32600, -32601, -32602):
+            self.assertFalse(
+                is_recoverable_infra_error({
+                    "jsonrpc": "2.0",
+                    "id": 1,
+                    "error": {"code": code, "message": "Failed to validate request: server/discover"},
+                })
+            )
+        self.assertTrue(
+            is_recoverable_infra_error({
+                "jsonrpc": "2.0",
+                "id": 2,
+                "error": {"code": -32603, "message": "Internal error"},
+            })
+        )
+
+    async def test_monorepo_sync_env_preserves_pythonpath_and_watches_adapter(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            repo = root / "python-repl"
+            adapter = repo / "adapters" / "agy"
+            adapter_src = adapter / "src"
+            runtime_src = repo / "packages" / "runtime" / "src"
+            core_src = repo / "packages" / "core" / "src"
+            for d in (adapter_src, runtime_src, core_src, adapter / "scripts"):
+                d.mkdir(parents=True)
+            (repo / "pyproject.toml").write_text("[tool.uv.workspace]\nmembers=['packages/core','packages/runtime']\n", encoding="utf-8")
+            (repo / "uv.lock").write_text("version = 1\n", encoding="utf-8")
+            (adapter / "mcp_config.json").write_text("{}\n", encoding="utf-8")
+            (adapter / "scripts" / "start_mcp.sh").write_text("#!/bin/sh\n", encoding="utf-8")
+
+            venv_py = root / "venv" / "bin" / "python"
+            venv_py.parent.mkdir(parents=True)
+            venv_py.write_text("#!/bin/sh\n", encoding="utf-8")
+
+            calls: list[tuple[Any, ...]] = []
+
+            class _FakeProc:
+                returncode = 0
+
+                async def communicate(self) -> tuple[bytes, bytes]:
+                    return b"", b""
+
+            async def _fake_exec(*args: Any, **kwargs: Any) -> _FakeProc:
+                calls.append(args)
+                return _FakeProc()
+
+            env_patch = {
+                "PYTHON_REPL_PROJECT_ROOT": str(repo),
+                "AGY_REPL_PROJECT_ROOT": str(adapter),
+                "PYTHON_REPL_UV": "/fake/uv",
+                "PYTHON_REPL_VENV": str(root / "venv"),
+                "PYTHONPATH": os.pathsep.join([str(adapter_src), str(runtime_src), str(core_src)]),
+            }
+            with (
+                patch.dict(os.environ, env_patch, clear=False),
+                patch("asyncio.create_subprocess_exec", side_effect=_fake_exec),
+            ):
+                os.environ.pop("PYTHON_REPL_PROXY_WATCH_DIRS", None)
+                os.environ.pop("AGY_REPL_PROXY_WATCH_DIRS", None)
+                proxy = StdioMcpProxy()
+                env_files = _default_env_files(repo, adapter)
+                self.assertIn(adapter / "mcp_config.json", env_files)
+                self.assertIn(adapter / "scripts" / "start_mcp.sh", env_files)
+                self.assertIn(adapter_src, _default_watch_dirs())
+
+                await proxy._sync_env_if_needed(force=True)
+
+            self.assertGreaterEqual(len(calls), 2)
+            sync_call = calls[0]
+            self.assertEqual(sync_call[:2], ("/fake/uv", "sync"))
+            self.assertIn("--all-packages", sync_call)
+            self.assertIn("--frozen", sync_call)
+            py_parts = proxy._worker_env_overrides["PYTHONPATH"].split(os.pathsep)
+            self.assertIn(str(adapter_src), py_parts)
+            self.assertIn(str(runtime_src), py_parts)
+            self.assertIn(str(core_src), py_parts)
+            self.assertNotIn(str(repo / "src"), py_parts)
+
+    async def test_server_discover_error_does_not_restart_worker(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            data_dir = root / "data"
+            watch_dir = root / "watch"
+            watch_dir.mkdir()
+            pid_file = root / "worker_pids.txt"
+            worker_mod = root / "fake_worker_discover.py"
+            worker_mod.write_text(
+                "\n".join([
+                    "import json, os, sys",
+                    f"with open({str(pid_file)!r}, 'a', encoding='utf-8') as f: f.write(f'{{os.getpid()}}\\n')",
+                    "for line in sys.stdin:",
+                    "    msg = json.loads(line)",
+                    "    method = msg.get('method')",
+                    "    req_id = msg.get('id')",
+                    "    if method == 'server/discover':",
+                    "        resp = {'jsonrpc': '2.0', 'id': req_id, 'error': {'code': -32602, 'message': 'Invalid request parameters'}}",
+                    "    elif method == 'initialize':",
+                    "        resp = {'jsonrpc': '2.0', 'id': req_id, 'result': {'protocolVersion': '2024-11-05', 'capabilities': {'tools': {}}, 'serverInfo': {'name': 'fake', 'version': '1'}}}",
+                    "    elif method == 'tools/list':",
+                    "        resp = {'jsonrpc': '2.0', 'id': req_id, 'result': {'tools': [{'name': 'run', 'inputSchema': {'type': 'object'}}]}}",
+                    "    elif req_id is not None:",
+                    "        resp = {'jsonrpc': '2.0', 'id': req_id, 'result': {}}",
+                    "    else:",
+                    "        continue",
+                    "    sys.stdout.write(json.dumps(resp) + '\\n')",
+                    "    sys.stdout.flush()",
+                ]) + "\n",
+                encoding="utf-8",
+            )
+
+            params = _proxy_params(
+                root,
+                data_dir,
+                watch_dir,
+                extra_pythonpath=[root],
+                extra_env={"AGY_REPL_WORKER_MODULE": "fake_worker_discover"},
+            )
+            proc = await asyncio.create_subprocess_exec(
+                params.command,
+                *params.args,
+                stdin=asyncio.subprocess.PIPE,
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.PIPE,
+                cwd=params.cwd,
+                env=params.env,
+            )
+            assert proc.stdin is not None and proc.stdout is not None
+            try:
+                for payload in (
+                    {"jsonrpc": "2.0", "id": 1, "method": "server/discover", "params": {}},
+                    {"jsonrpc": "2.0", "id": 2, "method": "initialize", "params": {"protocolVersion": "2024-11-05", "capabilities": {}, "clientInfo": {"name": "t", "version": "1"}}},
+                    {"jsonrpc": "2.0", "method": "notifications/initialized"},
+                    {"jsonrpc": "2.0", "id": 3, "method": "tools/list", "params": {}},
+                ):
+                    proc.stdin.write((json.dumps(payload) + "\n").encode("utf-8"))
+                    await proc.stdin.drain()
+
+                resp1 = json.loads((await asyncio.wait_for(proc.stdout.readline(), timeout=10.0)).decode("utf-8"))
+                resp2 = json.loads((await asyncio.wait_for(proc.stdout.readline(), timeout=10.0)).decode("utf-8"))
+                resp3 = json.loads((await asyncio.wait_for(proc.stdout.readline(), timeout=10.0)).decode("utf-8"))
+                self.assertEqual(resp1["id"], 1)
+                self.assertEqual(resp1["error"]["code"], -32602)
+                self.assertEqual(resp2["id"], 2)
+                self.assertIn("serverInfo", resp2["result"])
+                self.assertEqual(resp3["id"], 3)
+                self.assertEqual([t["name"] for t in resp3["result"]["tools"]], ["run"])
+                pids = [line for line in pid_file.read_text(encoding="utf-8").splitlines() if line.strip()]
+                self.assertEqual(len(pids), 1)
+            finally:
+                proc.stdin.close()
+                await asyncio.wait_for(proc.wait(), timeout=10.0)
