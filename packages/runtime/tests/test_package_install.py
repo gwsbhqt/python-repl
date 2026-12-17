@@ -22,7 +22,6 @@ from zipfile import ZipFile
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
-import sys
 if str((Path(__file__).resolve().parents[3] / 'adapters/agy/src')) not in sys.path:
     sys.path.insert(0, str(Path(__file__).resolve().parents[3] / 'adapters/agy/src'))
 from agy_adapter.session_routing import SERVER_NAME
@@ -189,7 +188,7 @@ class PackageInstallTests(unittest.IsolatedAsyncioTestCase):
                              (True, "1.0\n"))
 
             update = make_wheel(wheels, "sample_order_lib", "2.0")
-            await cell(f"await repl.install({str(update)!r}, upgrade=True)")
+            await cell(f"dict(await repl.install({str(update)!r}, upgrade=True))")
             stale = await cell("await skills.ensure('order_reader')")
             self.assertEqual(stale["status"], "restart_required", stale)
             self.assertEqual(stale["stale"], ["sample_order_lib"])
@@ -292,7 +291,7 @@ class PackageInstallTests(unittest.IsolatedAsyncioTestCase):
             initial = await self.cell(call_tool, "import importlib.util, os\nfrom importlib.metadata import version\n"
                                       "(importlib.util.find_spec('sample_analysis_lib') is None, version('dill'), os.getpid())")
             self.assertTrue(initial[0])
-            installed = await self.cell(call_tool, f"await repl.install({first.name!r})")
+            installed = await self.cell(call_tool, f"dict(await repl.install({first.name!r}))")
             self.assertEqual(set(installed), {"environment", "changed", "importable_now", "stale"})
             self.assertEqual((installed["environment"], installed["importable_now"], installed["stale"]),
                              (str(data / "venv"), ["sample_analysis_lib"], []))
@@ -306,18 +305,21 @@ class PackageInstallTests(unittest.IsolatedAsyncioTestCase):
                     before = await self.cell(call_tool, probe, kernel=kernel)
                     untouched = await self.cell(call_tool, probe, kernel=neighbor)
                     self.assertNotEqual(before[1], untouched[1])
-                    upgrade_args = {"code": f"await repl.install({wheel.name!r}, upgrade=True)"}
+                    upgrade_args = {"code": f"res = await repl.install({wheel.name!r}, upgrade=True)\nres"}
                     upgraded = await call_tool("run", upgrade_args, kernel)
                     self.assertFalse(upgraded.isError, upgraded.content)
                     self.assertEqual(upgraded.structuredContent["status"], "ok", upgraded.structuredContent)
-                    receipt = ast.literal_eval(upgraded.structuredContent["result"])
-                    self.assertEqual(ast.literal_eval(upgraded.content[0].text), receipt)
+                    rendered = upgraded.structuredContent["result"]
+                    self.assertIn("repl.install · ok", rendered)
+                    self.assertIn("kernel_state", rendered)
+                    self.assertNotIn("repl.restart()", rendered)
+                    receipt = await self.cell(call_tool, "dict(res)", kernel=kernel)
                     self.assertEqual(receipt["stale"], ["sample_analysis_lib"])
                     self.assertEqual(await self.cell(call_tool, probe, kernel=kernel), before)
                     step = receipt["next_step"]
                     self.assertEqual(step["tool"], "kernel_state")
                     self.assertIn("restart", step["instruction"].lower())
-                    self.assertEqual(step["arguments"], {"action": "restart"})
+                    self.assertEqual(step["arguments"], {"action": "restart", "kernel": kernel})
                     restart = await call_tool(step["tool"], step["arguments"], kernel)
                     self.assertEqual(restart.structuredContent["status"], "ok", restart.content)
                     self.assertEqual(restart.structuredContent["kernel"], kernel)
@@ -325,7 +327,7 @@ class PackageInstallTests(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual((version, kept), (expected, before[2]))
                     self.assertNotEqual(pid, before[1])
                     self.assertEqual(await self.cell(call_tool, probe, kernel=neighbor), untouched)
-            unchanged = await self.cell(call_tool, f"await repl.install({latest.name!r})")
+            unchanged = await self.cell(call_tool, f"dict(await repl.install({latest.name!r}))")
             self.assertEqual(set(unchanged), set(installed))
             self.assertEqual((unchanged["changed"], unchanged["stale"]), ([], []))
             for wheel in (conflict, indirect):

@@ -21,12 +21,12 @@ Three execution models fit different shapes of work:
 | **Stateless PTC (`per-call`)** | Fixed, single-turn pipelines | Top-level variables vanish on return; follow-ups re-fetch or re-compute |
 | **Persistent Python REPL** | Iterative investigation, multi-repo edits, late data fixes | Requires variable lifecycle, snapshot recovery, and per-cell lease isolation |
 
-DSH's stock Node runtime defaults to `per-call` (a fresh process per invocation); its in-memory persistent options still wipe state when an agent is disposed or the host restarts. Conversely, swapping in the full Prime Agent harness bypasses DSH's tool catalog, approval prompts, and session transcript.
+Stateless `per-call` runners spawn a fresh process on every invocation, while purely in-memory persistent runners lose all state when the host restarts or disposes a session. Conversely, swapping in a separate full agent harness bypasses the host's tool catalog, approval flow, and session transcript.
 
-Both `dsh-python-repl` and `agy-python-repl` share [`python-repl-core`](../../python-repl-core/README.en.md)—wrapping Prime Agent `v0.10.3`'s `repl.py` kernel and snapshot serializer—behind each host's native entry point:
+`python-repl` builds on [`python-repl-core`](../../packages/core/README.md)—wrapping Prime Agent `v0.10.8`'s `repl.py` kernel and snapshot serializer—behind each host's native entry point:
 
-- **DSH (`dsh-python-repl`)**: Registers in DSH's `ptcRuntime` slot behind the stock `run_code` entry point, routing tool calls back through DSH's approval and dispatch pipeline.
-- **Antigravity (`agy-python-repl`)**: Exposes a conversation-scoped kernel via MCP (`mcp_repl_py_run`), paired with a `PreToolUse` hook that redirects non-daemon shell commands into the kernel.
+- **Standard MCP & Workbench ([`packages/runtime`](../../packages/runtime/README.md))**: Provides `python-repl mcp` / `python-repl proxy`, prebound async workbench tools (`read`/`edit`/`write`/`glob`/`grep`/`bash`/`repl.*`), and config-driven guards.
+- **Antigravity ([`adapters/agy`](../adapters/agy.md))**: Exposes a conversation-scoped kernel via MCP (`mcp_repl_py_run`), paired with a `PreToolUse` hook that redirects non-daemon shell commands into the kernel.
 
 ## One Run, Two Cells: A Real Execution Trace
 
@@ -57,42 +57,26 @@ Keeping a Python namespace alive across turns introduces two failure modes: unbo
 
 1. **Cell-aged eviction**: Variables age by unused user cells rather than wall-clock time—archived after 100 idle cells (auto-restored if referenced by name later) and evicted after 200. Expensive intermediates can be pinned with `repl.keep` and inspected via `repl.list` / `repl.describe`.
 2. **1.5-second debounced snapshots**: After each successful cell, the host debounces a snapshot write (and flushes on orderly shutdown). A restarted kernel rebuilds its tools and skills before restoring serializable variables and functions; if restoration is partial, closing the kernel preserves the prior snapshot rather than overwriting it.
-3. **Variables outlive a cell; tool grants do not**: [`LeaseRegistry`](../../archive/dsh-python-repl/src/lease.ts) keys every tool grant by `(runId, epoch)` and revokes it synchronously before the outer `run_code` promise resolves:
-
-```ts
-// dsh-python-repl/src/lease.ts: never fall back to "the current cell"
-resolve(runId: string, epoch: number, tool: string): LeaseLookup {
-  const lease = this.#leases.get(runId)
-  if (lease === undefined) return { ok: false, denial: { reason: 'unknown-run', runId } }
-  if (lease.epoch !== epoch) {
-    return { ok: false, denial: { reason: 'stale-epoch', runId, expected: lease.epoch, got: epoch } }
-  }
-  const call = lease.tools.get(tool)
-  return call === undefined ? { ok: false, denial: { reason: 'unknown-tool', runId, tool } } : { ok: true, call }
-}
-```
-
-A leftover `asyncio` task from Cell 1 or a previous kernel `epoch` is rejected explicitly instead of riding Cell 2's bindings. Long-running work must use `repl.background`, which gets a tracked grant scoped to the originating cell and revoked on job completion.
+3. **Variables outlive a cell; sessions remain isolated**: Each conversation owns a dedicated kernel and atomic snapshot; the Antigravity adapter binds each tool call to its conversation and workspace via SQLite session routing.
 
 ## Empirical Gains & Honest Tradeoffs
 
-Across 48-turn stateful evaluations (including forced process replacement after turn 9):
+Across 48-turn stateful evaluations (including forced process replacement after turn 9, covering historical DSH reference data and live Antigravity runs):
 
 | Host | Pass Rate | Tool Calls / Steps | Token Impact | Cumulative Duration |
 | --- | ---: | ---: | --- | ---: |
-| **DSH (`round-002`)** | 42/48 → **48/48** | 374 → **357** requests | Output **-31.3%** · Input **-14.0%** | 1,337s → 1,493s (**+11.7%**) |
+| **Historical DSH ref (`round-002`)** | 42/48 → **48/48** | 374 → **357** requests | Output **-31.3%** · Input **-14.0%** | 1,337s → 1,493s (**+11.7%**) |
 | **AGY (`round-001`)** | 48/48 → **48/48** | Calls **-49.1%** · Steps **-22.9%** | Cached **-44.3%** · Errors **-87.5%** | 1,175s → 1,651s (**+40.5%**) |
 
 Where this design pays a cost or reaches its boundary:
 
-- **Higher per-turn wall-clock latency**: Kernel startup, IPC, and snapshot serialization add real overhead (+11.7% on DSH, +40.5% on AGY). One-off file edits are faster with direct tool calls.
-- **Exclusive `ptcRuntime` slot on DSH**: Enabling `dsh-python-repl` disables the stock Node PTC runtime and DSH's TypeScript-checked `workflow-ptc` entries; existing TypeScript PTC workflows still require the Node backend.
-- **Persistence does not fix partial reads**: Storing a truncated read, single search page, or skipped-directory listing in a Python variable preserves only what arrived. Callers still need `repl.read_window` and pagination checks before computing totals.
-- **Trusted Python execution**: The interpreter runs trusted code with direct host filesystem and network access; DSH approvals govern calls routed through the tool bridge, not arbitrary Python syscalls.
+- **Higher per-turn wall-clock latency**: Kernel startup, IPC, and snapshot serialization add real overhead (+40.5% on AGY). One-off file edits are faster with direct tool calls.
+- **Persistence does not fix partial reads**: Storing a truncated read, single search page, or skipped-directory listing in a Python variable preserves only what arrived. Callers still need truncation and pagination checks before computing totals.
+- **Trusted Python execution**: The interpreter runs trusted code with direct host filesystem and network access; policy guards (`~/.config/python-repl/guards.json`) and host hooks provide cooperative guardrails.
 
 ## Sources & Verification
 
-- Components: [dsh-python-repl](../../archive/dsh-python-repl/README.en.md) · [agy-python-repl](../../agy-python-repl/README.en.md) · [python-repl-core](../../python-repl-core/README.en.md)
-- Upstream kernel: [Prime Agent `v0.10.3` provenance](../../python-repl-core/vendor/PROVENANCE.md) · [compat layer](../../archive/dsh-python-repl/python/compat/README.md)
-- Implementation: [runtime registration](../../archive/dsh-python-repl/src/index.ts) · [session coordinator](../../archive/dsh-python-repl/src/session.ts) · [per-cell leases](../../archive/dsh-python-repl/src/lease.ts) · [background grants](../../archive/dsh-python-repl/src/background-tools.ts)
-- Tests & benchmarks: [result safety](../../archive/dsh-python-repl/test/result-safety.test.ts) · [output budget](../../archive/dsh-python-repl/test/output-budget.test.ts) · [leases](../../archive/dsh-python-repl/test/lease.test.ts) · [cancellation](../../archive/dsh-python-repl/test/cancel.test.ts) · [snapshots](../../archive/dsh-python-repl/test/kernel-snapshot.test.ts) · [10K-row benchmark](../../benchmarks/README.en.md)
+- Components: [python-repl-core](../../packages/core/README.md) · [python-repl](../../packages/runtime/README.md) · [AGY adapter](../adapters/agy.md) · [Architecture](../architecture.md)
+- Upstream kernel: [Prime Agent `v0.10.8` provenance](../../packages/core/vendor/PROVENANCE.md)
+- Implementation: [kernel manager](../../packages/runtime/src/python_repl/manager.py) · [kernel bootstrap & `repl.*`](../../packages/runtime/src/python_repl/bootstrap.py) · [output budget](../../packages/core/src/python_repl_core/output_budget.py)
+- Tests & benchmarks: [builtin tools](../../packages/runtime/tests/test_builtin_tools.py) · [host output](../../packages/runtime/tests/test_host_output.py) · [cancellation](../../packages/runtime/tests/test_mcp_cancellation.py) · [snapshots](../../packages/core/tests/test_snapshot_store.py) · [benchmarks](../../benchmarks/README.md)

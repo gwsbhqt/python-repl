@@ -19,7 +19,6 @@ from mcp.client.stdio import stdio_client
 from agy_adapter.session_routing import SERVER_NAME
 
 ROOT = Path(__file__).resolve().parents[3] / "adapters" / "agy"
-import sys
 _AGY_SRC = str(ROOT / "src")
 if _AGY_SRC not in sys.path:
     sys.path.insert(0, _AGY_SRC)
@@ -299,4 +298,89 @@ class SessionRoutingTests(unittest.IsolatedAsyncioTestCase):
             overview = await client.call_tool("app_kernel_overview", {})
             self.assertEqual(overview.structuredContent["kernels"], [])
         self.assertFalse((self.data / "snapshots").exists())
+
+    def test_stop_sweep_before_first_call_does_not_poison_schema(self):
+        from agy_adapter.session_routing import (
+            discard_conversation_calls,
+            mark_conversation_service,
+            register_call,
+            resolve_execution_context,
+        )
+
+        mark_conversation_service(self.data)
+        discard_conversation_calls(self.data, CONV_A)
+        args = {"code": "1 + 1"}
+        overwrite = register_call(self.data, "run", args, CONV_A, "call-1", workspace=str(self.ws_a))
+        kernel, work_dir = resolve_execution_context(self.data, "run", {**args, **overwrite}, managed=True)
+        self.assertEqual(kernel, CONV_A)
+        self.assertEqual(work_dir, self.ws_a)
+
+    def test_poisoned_v1_db_without_kernel_column_auto_heals(self):
+        import sqlite3
+        from agy_adapter.session_routing import register_call, resolve_execution_context
+
+        db_path = self.data / "session-routing" / "conversation.sqlite3"
+        db_path.parent.mkdir(parents=True, exist_ok=True)
+        with sqlite3.connect(db_path) as db:
+            db.execute(
+                """CREATE TABLE calls (
+                token TEXT PRIMARY KEY, signature TEXT NOT NULL, conversation TEXT NOT NULL,
+                call_id TEXT NOT NULL, requested_cwd TEXT, work_dir TEXT,
+                plain INTEGER NOT NULL, ambiguous_id INTEGER NOT NULL, claimed INTEGER NOT NULL DEFAULT 0)"""
+            )
+            db.execute("CREATE TABLE retired (signature TEXT PRIMARY KEY)")
+            db.execute("PRAGMA user_version = 1")
+            db.commit()
+
+        args = {"code": "2 + 2"}
+        overwrite = register_call(self.data, "run", args, CONV_A, "call-heal", workspace=str(self.ws_a))
+        kernel, work_dir = resolve_execution_context(self.data, "run", {**args, **overwrite}, managed=True)
+        self.assertEqual(kernel, CONV_A)
+        self.assertEqual(work_dir, self.ws_a)
+
+    def test_dead_worker_route_reclaim_allows_proxy_replay_while_blocking_live_worker(self):
+        import sqlite3
+        from agy_adapter.routing_core import SessionRoutingError
+        from agy_adapter.session_routing import register_call, resolve_execution_context
+
+        for label, extra_args in (("plain", {}), ("tagged", {"kernel": "aux"})):
+            with self.subTest(label=label):
+                args = {"code": f"'{label}'", **extra_args}
+                overwrite = register_call(self.data, "run", args, CONV_A, f"call-{label}", workspace=str(self.ws_a))
+                wire = {**args, **overwrite}
+                first_kernel, _ = resolve_execution_context(self.data, "run", wire, managed=True)
+                # While current process (alive worker_pid) owns the claim, duplicate replay is rejected.
+                with self.assertRaises(SessionRoutingError):
+                    resolve_execution_context(self.data, "run", wire, managed=True)
+                # Spawn and reap a short-lived process to get a guaranteed dead PID.
+                dead_proc = subprocess.Popen([sys.executable, "-c", "pass"])
+                dead_pid = dead_proc.pid
+                dead_proc.wait()
+                db_path = self.data / "session-routing" / "conversation.sqlite3"
+                with sqlite3.connect(db_path) as db:
+                    db.execute("UPDATE calls SET worker_pid = ?", (dead_pid,))
+                    db.commit()
+                reclaimed_kernel, work_dir = resolve_execution_context(self.data, "run", wire, managed=True)
+                self.assertEqual(reclaimed_kernel, first_kernel)
+                self.assertEqual(work_dir, self.ws_a)
+
+    def test_python_repl_data_dir_env_is_honored_by_hooks_and_routing(self):
+        from unittest.mock import patch
+        from agy_adapter.session_routing import data_dir_from_env
+
+        custom = self.root / "custom-data"
+        with patch.dict(os.environ, {"PYTHON_REPL_DATA_DIR": str(custom)}, clear=True):
+            self.assertEqual(data_dir_from_env(), custom)
+        proc = subprocess.run(
+            [sys.executable, str(ROOT / "hooks" / "session_start.py")],
+            cwd=ROOT,
+            input=json.dumps({"conversationId": CONV_A, "workspacePaths": [str(self.ws_a)]}),
+            text=True,
+            capture_output=True,
+            check=True,
+            env={"HOME": str(self.root), "PYTHON_REPL_DATA_DIR": str(custom), "PATH": os.environ.get("PATH", os.defpath)},
+        )
+        self.assertIn("injectSteps", json.loads(proc.stdout))
+        self.assertTrue((custom / "routing-guidance").is_dir())
+
 

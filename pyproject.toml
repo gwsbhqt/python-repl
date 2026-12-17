@@ -4,9 +4,21 @@ members = ["packages/core", "packages/runtime"]
 [tool.uv.sources]
 python-repl-core = { workspace = true }
 
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.9",
+]
+
 [tool.pytest.ini_options]
 testpaths = ["packages/core/tests", "packages/runtime/tests"]
+asyncio_default_fixture_loop_scope = "function"
 
 [tool.ruff]
 line-length = 120
 target-version = "py311"
+exclude = ["packages/core/vendor"]
+
+[tool.ruff.lint]
+select = ["E9", "F821", "F811"]

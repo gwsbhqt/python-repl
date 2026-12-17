@@ -236,6 +236,9 @@ async def _bash_impl(
     if not allow_skill_cli and skills_ns is not None:
         from python_repl.guards.skills import detect_pyskill_cli_invocation
 
+        sync_project_cwd = getattr(skills_ns, "_sync_project_cwd", None)
+        if callable(sync_project_cwd):
+            await sync_project_cwd()
         sync_skill_roots = getattr(skills_ns, "_sync_skill_roots", None)
         if callable(sync_skill_roots):
             await sync_skill_roots()

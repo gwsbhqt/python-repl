@@ -599,14 +599,39 @@ class StdioProxyTests(unittest.IsolatedAsyncioTestCase):
 
             self.assertGreaterEqual(len(calls), 2)
             sync_call = calls[0]
+            export_call = calls[1]
             self.assertEqual(sync_call[:2], ("/fake/uv", "sync"))
             self.assertIn("--all-packages", sync_call)
             self.assertIn("--frozen", sync_call)
+            self.assertIn("--no-dev", sync_call)
+            self.assertEqual(export_call[:2], ("/fake/uv", "export"))
+            self.assertIn("--frozen", export_call)
+            self.assertIn("--no-dev", export_call)
+            self.assertIn("--no-emit-workspace", export_call)
+            self.assertNotIn("--no-emit-project", export_call)
             py_parts = proxy._worker_env_overrides["PYTHONPATH"].split(os.pathsep)
             self.assertIn(str(adapter_src), py_parts)
             self.assertIn(str(runtime_src), py_parts)
             self.assertIn(str(core_src), py_parts)
             self.assertNotIn(str(repo / "src"), py_parts)
+
+    def test_default_watch_dirs_and_project_root_cover_full_runtime_package(self) -> None:
+        from python_repl.protocol.proxy import _project_root
+
+        with patch.dict(os.environ, {}, clear=False):
+            for key in (
+                "PYTHON_REPL_PROXY_WATCH_DIRS",
+                "AGY_REPL_PROXY_WATCH_DIRS",
+                "PYTHON_REPL_PROJECT_ROOT",
+                "AGY_REPL_PROJECT_ROOT",
+            ):
+                os.environ.pop(key, None)
+            dirs = _default_watch_dirs()
+            runtime_pkg = Path(python_repl.__file__).resolve().parent
+            self.assertIn(runtime_pkg, dirs)
+            root = _project_root()
+            self.assertIsNotNone(root)
+            self.assertTrue((root / "packages").is_dir())
 
     async def test_server_discover_error_does_not_restart_worker(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

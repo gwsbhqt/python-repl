@@ -34,7 +34,7 @@ RELOAD_MESSAGE = (
     "then retry with the listed conversation server."
 )
 _LABEL = "The Python REPL"
-_ENV_NAMES = ("PLUGIN_DATA", "AGY_PYTHON_REPL_DATA")
+_ENV_NAMES = ("PLUGIN_DATA", "AGY_PYTHON_REPL_DATA", "PYTHON_REPL_DATA_DIR")
 
 
 def require_conversation_id(value: object) -> str:
@@ -68,28 +68,6 @@ def extract_repl_call(payload: dict[str, Any]) -> tuple[str, dict[str, Any], boo
 
 
 def call_key(tool: str, args: dict[str, Any]) -> str:
-    cwd = args.get("cwd") or None
-    if tool == "run":
-        given = args.get("timeout_seconds")
-        timeout = float(given) if given is not None else None
-        if timeout is not None and not math.isfinite(timeout):
-            raise ValueError("The timeout must be finite.")
-        fields: Any = (tool, args["code"], timeout, cwd)
-    elif tool == "kernel_state":
-        fields = (tool, args["action"], cwd)
-    else:
-        raise ValueError("Unknown Python REPL tool.")
-    return json.dumps(fields, separators=(",", ":"), sort_keys=True, ensure_ascii=False)
-
-
-def _call_signature(tool: str, args: dict[str, Any]) -> str:
-    import hashlib
-
-    return hashlib.sha256(call_key(tool, args).encode("utf-8")).hexdigest()
-
-
-# Preserve exact call_key return value (hex sha256)
-def call_key(tool: str, args: dict[str, Any]) -> str:  # type: ignore[no-redef]
     import hashlib
 
     cwd = args.get("cwd") or None
@@ -103,7 +81,9 @@ def call_key(tool: str, args: dict[str, Any]) -> str:  # type: ignore[no-redef]
         fields = (tool, args["action"], cwd)
     else:
         raise ValueError("Unknown Python REPL tool.")
-    return hashlib.sha256(json.dumps(fields, separators=(",", ":"), sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
+    return hashlib.sha256(
+        json.dumps(fields, separators=(",", ":"), sort_keys=True, ensure_ascii=False).encode("utf-8")
+    ).hexdigest()
 
 
 def lookup_workspace(data_dir: Path, conv_id: str) -> str | None:
@@ -176,7 +156,7 @@ def finish_call(data_dir: Path, tool: str, args: dict[str, Any], conversation: s
 
 
 def discard_conversation_calls(data_dir: Path, conversation: str) -> None:
-    _discard_conversation_calls(data_dir, conversation, label=_LABEL)
+    _discard_conversation_calls(data_dir, conversation, label=_LABEL, include_kernel_col=True)
 
 
 def require_standalone_directory(data_dir: Path) -> None:

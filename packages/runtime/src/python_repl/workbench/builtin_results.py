@@ -485,7 +485,7 @@ class _BashResult(_ToolResult):
                     body.extend([f"[{label}]", excerpt])
                     if len(text) > limit:
                         body.append(f"[… {len(text) - limit} more prefix characters in .{label}.text]")
-                elif any_truncated or total_untruncated_len <= 600:
+                elif len(text) <= 600 and (any_truncated or total_untruncated_len <= 600):
                     body.extend([f"[{label}]", text.removesuffix("\n")])
                 elif self.ok:
                     non_empty = [ln for ln in text.splitlines() if ln.strip()]
@@ -499,7 +499,7 @@ class _BashResult(_ToolResult):
                         tail_chunk,
                         f"[ok · {line_count} lines ({len(text)} chars) in .{label}.text — inspect in Python only if needed]",
                     ])
-        if not any_truncated and total_untruncated_len > 600 and not self.ok:
+        if not self.ok and (any_truncated or total_untruncated_len > 600):
             err = self.errors(max_chars=1500)
             if err:
                 body.extend(["[errors]", err, "[full output in .stdout.text / .stderr.text]"])

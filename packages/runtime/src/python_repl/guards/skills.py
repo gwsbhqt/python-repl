@@ -36,11 +36,14 @@ def _has_python_package(skill_dir: Path, import_name: str) -> bool:
 
 def default_skill_roots(workspace: str | Path | None = None) -> list[Path]:
     """Return default skill search roots matching KernelManager discovery."""
-    env_roots = os.environ.get("AGY_PYTHON_REPL_SKILL_ROOTS", "").strip()
+    env_roots = (
+        os.environ.get("PYTHON_REPL_SKILL_ROOTS")
+        or os.environ.get("AGY_PYTHON_REPL_SKILL_ROOTS")
+        or ""
+    ).strip()
     if env_roots:
         return [Path(p).expanduser() for p in env_roots.split(os.pathsep) if p.strip()]
     roots = [
-        Path(__file__).resolve().parents[2] / "skills",
         Path.home() / ".agents" / "skills",
     ]
     if workspace:

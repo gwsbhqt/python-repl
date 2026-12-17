@@ -471,6 +471,69 @@ class InspectToolsTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(res["status"], "ok", res)
         self.assertEqual(res["result"], "(True, True, True)")
 
+    async def test_read_symbol_many_methods_keys_decorators_and_oneliner(self) -> None:
+        src = self.workspace / "big_sym.py"
+        methods = "\n".join(f"    def m_{i}(self):\n        return {i}" for i in range(40))
+        src.write_text(
+            "from dataclasses import dataclass\n\n"
+            "def one_liner(): return 42\n\n"
+            "# trailing comments that must not be read with one_liner\n"
+            "UNRELATED = 1\n\n"
+            "@dataclass\n"
+            "class Big:\n"
+            "    @property\n"
+            "    def label(self):\n"
+            "        return 'big'\n"
+            f"{methods}\n",
+            encoding="utf-8",
+        )
+        big_json = self.workspace / "big.json"
+        import json as _json
+        big_json.write_text(_json.dumps({f"k_{i}": i for i in range(55)}, indent=2) + "\n", encoding="utf-8")
+
+        manager = self.new_manager()
+        res = await manager.run_code(
+            "s_m35 = await repl.read_symbol('big_sym.py', 'Big.m_35')\n"
+            "s_prop = await repl.read_symbol('big_sym.py', 'Big.label')\n"
+            "s_cls = await repl.read_symbol('big_sym.py', 'Big')\n"
+            "s_one = await repl.read_symbol('big_sym.py', 'one_liner')\n"
+            "s_key = await repl.read_symbol('big.json', 'k_49')\n"
+            "('return 35' in s_m35.text, '@property' in s_prop.text, '@dataclass' in s_cls.text, "
+            "len(s_one.lines) == 1 and 'UNRELATED' not in s_one.text, '\"k_49\": 49' in s_key.text)",
+            cwd=self.workspace,
+        )
+        self.assertEqual(res["status"], "ok", res)
+        self.assertEqual(res["result"], "(True, True, True, True, True)")
+
+    async def test_outline_skips_binary_and_read_many_caps_max_files_and_profile_unhashable(self) -> None:
+        mixed = self.workspace / "mixed"
+        mixed.mkdir()
+        (mixed / "pic.png").write_bytes(b"\x89PNG\r\n\x1a\n\x00\x00")
+        (mixed / "uv.lock").write_text("version = 1\n", encoding="utf-8")
+        for i in range(5):
+            (mixed / f"mod_{i}.py").write_text(f"def fn_{i}():\n    return {i}\n", encoding="utf-8")
+
+        manager = self.new_manager()
+        res = await manager.run_code(
+            "out = await repl.outline('mixed', max_files=5)\n"
+            "rm = await repl.read_many([f'mixed/mod_{i}.py' for i in range(5)], max_files=3)\n"
+            "(out.totalFiles, len(out.errors), rm.totalFiles, rm.get('truncated'))",
+            cwd=self.workspace,
+        )
+        self.assertEqual(res["status"], "ok", res)
+        self.assertEqual(res["result"], "(5, 0, 3, True)")
+
+        # Verify _series_distinct_and_top gracefully handles unhashable cells (like pandas columns of lists/dicts).
+        from python_repl.workbench.inspect_profile import _series_distinct_and_top
+
+        class _UnhashableSeries(list):
+            def nunique(self, dropna=True):
+                raise TypeError("unhashable type: 'list'")
+
+        distinct, top = _series_distinct_and_top(_UnhashableSeries([[1], [1], {"a": 2}]), [[1], [1], {"a": 2}], top_k=2)
+        self.assertEqual(distinct, 2)
+        self.assertEqual(top[0]["count"], 2)
+
 
 if __name__ == "__main__":
     unittest.main()

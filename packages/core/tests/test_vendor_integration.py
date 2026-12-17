@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import json
 import os
@@ -183,3 +184,85 @@ class Protocol3SeamTests(unittest.TestCase):
                 done_restore = ev
                 break
         self.assertEqual(done_restore["status"], "ok")
+
+
+class PrivateSeamContracts(unittest.TestCase):
+    def test_panel_state_dead_module_is_removed(self) -> None:
+        self.assertFalse((CORE_ROOT / "src" / "python_repl_core" / "panel_state.py").exists())
+
+    def test_prime_private_symbols_and_signatures_match_seam(self) -> None:
+        import rlm.repl as repl
+
+        # Inspect pristine AST from vendored repl.py so in-process monkey-patches
+        # (e.g. install_snapshot_names from earlier tests) cannot mask or break checks.
+        tree = ast.parse((VENDOR / "rlm" / "repl.py").read_text(encoding="utf-8"))
+        top_level_funcs: dict[str, tuple[str, ...]] = {}
+        for node in tree.body:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                args = node.args
+                names = [
+                    *(a.arg for a in args.posonlyargs),
+                    *(a.arg for a in args.args),
+                    *(a.arg for a in args.kwonlyargs),
+                ]
+                top_level_funcs[node.name] = tuple(names)
+
+        expected_signatures: dict[str, tuple[str, ...]] = {
+            "_snapshot_state": ("ns", "path", "manifest_path", "max_bytes", "max_variable_bytes", "prune_oversized", "committed"),
+            "_restore_state": ("ns", "path", "committed", "max_bytes", "max_variable_bytes"),
+            "_revive_with_live_globals": ("value", "ns", "backfill", "memo"),
+            "_read_snapshot_records": ("fh", "max_bytes", "max_variable_bytes"),
+            "_snapshot_unpickler": ("dill",),
+            "_error_event": ("cell_id", "exc"),
+            "_compile_cell": ("code", "filename"),
+            "_list_names": ("ns",),
+            "_safe_str": ("exc",),
+        }
+        for name, params in expected_signatures.items():
+            with self.subTest(symbol=name):
+                self.assertIn(name, top_level_funcs)
+                self.assertEqual(top_level_funcs[name], params)
+                self.assertTrue(callable(getattr(repl, name)))
+
+        self.assertIsInstance(repl._SNAPSHOT_MAGIC, bytes)
+        self.assertIsInstance(repl._ALWAYS_SKIP, set)
+        self.assertIsInstance(repl._RESTORE_SKIP, set)
+        self.assertIsInstance(repl._RestoredFileStub, type)
+        self.assertTrue(hasattr(repl, "_last_snapshot_target"))
+
+    def test_prime_seam_module_exports_expected_interface(self) -> None:
+        from python_repl_core import _prime_seam
+
+        for name in (
+            "list_user_names",
+            "get_always_skip",
+            "get_restore_skip",
+            "set_always_skip",
+            "update_restore_skip",
+            "clear_last_snapshot_target",
+            "call_snapshot_state",
+            "wrap_error_event",
+            "wrap_compile_cell",
+        ):
+            with self.subTest(export=name):
+                self.assertTrue(callable(getattr(_prime_seam, name)))
+
+    def test_idle_kernel_coros_covers_all_non_cell_create_task_coroutines(self) -> None:
+        from python_repl_core import idle
+
+        tree = ast.parse((VENDOR / "rlm" / "repl.py").read_text(encoding="utf-8"))
+        spawned: set[str] = set()
+        for node in ast.walk(tree):
+            if (
+                isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Attribute)
+                and node.func.attr == "create_task"
+                and node.args
+                and isinstance(node.args[0], ast.Call)
+                and isinstance(node.args[0].func, ast.Name)
+            ):
+                spawned.add(node.args[0].func.id)
+        # Active execution tasks (`_run_codes` and `_handle_state.<locals>.run`) are current work, not idle kernel coros.
+        long_lived = spawned - {"_run_codes", "run"}
+        self.assertTrue(long_lived, "expected repl.py to spawn kernel tasks")
+        self.assertTrue(long_lived.issubset(idle._KERNEL_COROS), f"Missing from idle._KERNEL_COROS: {long_lived - idle._KERNEL_COROS}")

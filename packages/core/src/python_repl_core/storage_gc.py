@@ -17,6 +17,8 @@ DEFAULT_NAMED_DIR = "named-v2"
 DEFAULT_SNAPSHOT_TTL_DAYS = 7.0
 DEFAULT_OVERFLOW_TTL_DAYS = 3.0
 DEFAULT_LOCK_TTL_DAYS = 7.0
+DEFAULT_MAX_SNAPSHOT_DISK_BYTES = 512 * 1024 * 1024
+DEFAULT_MAX_OVERFLOW_DISK_BYTES = 64 * 1024 * 1024
 
 
 @dataclass(frozen=True)
@@ -24,7 +26,7 @@ class StateDirRule:
     """TTL and optional disk-budget cleanup rule for a state directory."""
 
     path: Path
-    ttl_days: float
+    ttl_days: float | None
     recursive: bool = False
     max_disk_bytes: int | None = None
     prune_empty_dirs: bool = False
@@ -103,7 +105,7 @@ def gc_state_directory(rule: StateDirRule, *, now: float | None = None) -> int:
     if not root.is_dir():
         return 0
     current_time = time.time() if now is None else now
-    ttl_s = max(0.0, rule.ttl_days) * 86400.0
+    ttl_s = None if rule.ttl_days is None else max(0.0, rule.ttl_days) * 86400.0
     deleted = 0
     survivors: list[tuple[float, int, Path]] = []
 
@@ -115,7 +117,7 @@ def gc_state_directory(rule: StateDirRule, *, now: float | None = None) -> int:
             info = p.stat()
         except OSError:
             continue
-        if (current_time - info.st_mtime) > ttl_s:
+        if ttl_s is not None and (current_time - info.st_mtime) > ttl_s:
             with suppress(OSError):
                 p.unlink()
                 deleted += 1
@@ -182,8 +184,8 @@ def gc_snapshots(
     data_dir: Path,
     *,
     active_storages: Iterable[Path] = (),
-    snapshot_ttl_days: float = DEFAULT_SNAPSHOT_TTL_DAYS,
-    max_snapshot_disk_bytes: int = 512 * 1024 * 1024,
+    snapshot_ttl_days: float | None = DEFAULT_SNAPSHOT_TTL_DAYS,
+    max_snapshot_disk_bytes: int | None = DEFAULT_MAX_SNAPSHOT_DISK_BYTES,
     named_dir: str = DEFAULT_NAMED_DIR,
     now: float | None = None,
 ) -> int:
@@ -192,7 +194,7 @@ def gc_snapshots(
     active_set = set(active_storages)
     deleted = 0
     survivors: list[tuple[float, int, Path, Path, Path]] = []
-    ttl_s = max(0.0, snapshot_ttl_days) * 86400.0
+    ttl_s = None if snapshot_ttl_days is None else max(0.0, snapshot_ttl_days) * 86400.0
 
     for storage in _discover_snapshot_storages(data_dir / "snapshots", named_dir):
         if storage in active_set:
@@ -206,34 +208,35 @@ def gc_snapshots(
             size_bytes, mtime = snapshot_disk_usage(snap_path, man_path)
             if size_bytes == 0 and not snap_path.exists() and not man_path.exists():
                 continue
-            if mtime and (current_time - mtime) > ttl_s:
+            if ttl_s is not None and mtime and (current_time - mtime) > ttl_s:
                 delete_snapshot_files(storage, snap_path, man_path)
                 deleted += 1
-            else:
+            elif max_snapshot_disk_bytes is not None:
                 survivors.append((mtime, size_bytes, storage, snap_path, man_path))
         finally:
             lock_handle.close()
 
-    survivors.sort(key=lambda row: row[0])
-    total_snap_bytes = sum(row[1] for row in survivors)
-    for prev_mtime, size_bytes, storage, snap_path, man_path in survivors:
-        if total_snap_bytes <= max_snapshot_disk_bytes:
-            break
-        if storage in active_set:
-            continue
-        lock_handle = try_lock_storage(data_dir, storage)
-        if lock_handle is None:
-            continue
-        try:
-            cur_size, cur_mtime = snapshot_disk_usage(snap_path, man_path)
-            if (cur_size, cur_mtime) != (size_bytes, prev_mtime):
-                total_snap_bytes += cur_size - size_bytes
+    if max_snapshot_disk_bytes is not None and survivors:
+        survivors.sort(key=lambda row: row[0])
+        total_snap_bytes = sum(row[1] for row in survivors)
+        for prev_mtime, size_bytes, storage, snap_path, man_path in survivors:
+            if total_snap_bytes <= max_snapshot_disk_bytes:
+                break
+            if storage in active_set:
                 continue
-            delete_snapshot_files(storage, snap_path, man_path)
-            deleted += 1
-            total_snap_bytes -= size_bytes
-        finally:
-            lock_handle.close()
+            lock_handle = try_lock_storage(data_dir, storage)
+            if lock_handle is None:
+                continue
+            try:
+                cur_size, cur_mtime = snapshot_disk_usage(snap_path, man_path)
+                if (cur_size, cur_mtime) != (size_bytes, prev_mtime):
+                    total_snap_bytes += cur_size - size_bytes
+                    continue
+                delete_snapshot_files(storage, snap_path, man_path)
+                deleted += 1
+                total_snap_bytes -= size_bytes
+            finally:
+                lock_handle.close()
 
     return deleted
 
@@ -242,10 +245,10 @@ def gc_storage(
     data_dir: Path,
     *,
     active_storages: Iterable[Path] = (),
-    snapshot_ttl_days: float = DEFAULT_SNAPSHOT_TTL_DAYS,
-    max_snapshot_disk_bytes: int = 512 * 1024 * 1024,
-    overflow_ttl_days: float = DEFAULT_OVERFLOW_TTL_DAYS,
-    max_overflow_disk_bytes: int = 64 * 1024 * 1024,
+    snapshot_ttl_days: float | None = DEFAULT_SNAPSHOT_TTL_DAYS,
+    max_snapshot_disk_bytes: int | None = DEFAULT_MAX_SNAPSHOT_DISK_BYTES,
+    overflow_ttl_days: float | None = DEFAULT_OVERFLOW_TTL_DAYS,
+    max_overflow_disk_bytes: int | None = DEFAULT_MAX_OVERFLOW_DISK_BYTES,
     lock_ttl_days: float = DEFAULT_LOCK_TTL_DAYS,
     named_dir: str = DEFAULT_NAMED_DIR,
     extra_dirs: Sequence[StateDirRule] = (),

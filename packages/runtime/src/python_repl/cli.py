@@ -38,10 +38,26 @@ def _cmd_proxy(extra: list[str]) -> int:
     return 0
 
 
+def _discover_uv() -> str | None:
+    found = shutil.which("uv")
+    if found:
+        return found
+    for candidate in (
+        Path.home() / ".local" / "bin" / "uv",
+        Path("/opt/homebrew/bin/uv"),
+        Path("/usr/local/bin/uv"),
+    ):
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return str(candidate)
+    return None
+
+
 def _cmd_doctor() -> int:
+    data_dir = _default_data_dir()
     info: dict[str, object] = {
         "python": sys.version.split()[0],
-        "data_dir": str(_default_data_dir()),
+        "uv": _discover_uv(),
+        "data_dir": str(data_dir),
         "guard_policy_path": str(_policy_path(os.environ)),
         "guard_policy_exists": _policy_path(os.environ).is_file(),
     }
@@ -55,7 +71,11 @@ def _cmd_doctor() -> int:
         "cli_to_skill_redirects": len(policy.cli_to_skill_redirects),
         "scoped_commit_repos": len(policy.scoped_commit_repos),
     }
-    info["server_health"] = check_server_health(_default_data_dir())
+    info["server_health"] = check_server_health(data_dir)
+    agy_data_dir = Path.home() / ".gemini" / "antigravity" / "plugin_data" / "repl"
+    if agy_data_dir.is_dir() and agy_data_dir.resolve() != data_dir.resolve():
+        info["agy_data_dir"] = str(agy_data_dir)
+        info["agy_server_health"] = check_server_health(agy_data_dir)
     print(json.dumps(info, indent=2))
     return 0 if "vendor_error" not in info else 1
 
@@ -95,17 +115,24 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("mcp", help="Run standalone stdio MCP server.")
     proxy_p = sub.add_parser("proxy", help="Run hot-reloading stdio MCP proxy.")
-    proxy_p.add_argument("worker_args", nargs=argparse.REMAINDER)
     sub.add_parser("doctor", help="Inspect kernel, vendor, guard policy, and server health.")
     inst_p = sub.add_parser("install", help="Install or locate a host adapter.")
     inst_p.add_argument("target", choices=["agy", "pi"])
     inst_p.add_argument("--dest", default=None, help="Optional destination directory.")
 
-    args = parser.parse_args(argv)
+    raw_argv = list(sys.argv[1:] if argv is None else argv)
+    if raw_argv and raw_argv[0] == "proxy":
+        worker_args = raw_argv[1:]
+        if worker_args and worker_args[0] == "--":
+            worker_args = worker_args[1:]
+        if worker_args in (["-h"], ["--help"]):
+            proxy_p.parse_args(worker_args)
+            return 0
+        return _cmd_proxy(worker_args)
+
+    args = parser.parse_args(raw_argv)
     if args.command == "mcp":
         return _cmd_mcp()
-    if args.command == "proxy":
-        return _cmd_proxy(args.worker_args)
     if args.command == "doctor":
         return _cmd_doctor()
     if args.command == "install":

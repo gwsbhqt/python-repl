@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
+import io
 import os
 from typing import Any
 
@@ -19,6 +21,7 @@ from .builtin_tools import (
     _read_impl,
     _resolve_path,
 )
+from .file_guard import FileStampTracker
 from .inspect_results import _ReadManyFiles, _ReadManyResult, _coerce_paths
 
 
@@ -90,7 +93,12 @@ def _coerce_slice_map(target: Any) -> list[tuple[str, list[tuple[int, int]]]] | 
     return out
 
 
-async def _read_slices_file(raw_path: str, ranges: list[tuple[int, int]]) -> _ReadResult:
+async def _read_slices_file(
+    raw_path: str,
+    ranges: list[tuple[int, int]],
+    *,
+    file_guard: FileStampTracker | None = None,
+) -> _ReadResult:
     target = _resolve_path(raw_path, "read")
     if target.is_dir():
         raise ToolCallError("read", f"Path is a directory, not a file: {target}")
@@ -102,19 +110,22 @@ async def _read_slices_file(raw_path: str, ranges: list[tuple[int, int]]) -> _Re
         num_ranges = len(ranges)
         max_end = ranges[-1][1]
         try:
-            file_size = target.stat().st_size
-            if file_size <= _READ_FAST_PATH_BYTES:
-                with target.open(encoding="utf-8", newline="\n") as source:
-                    for total, line in enumerate(source, 1):
-                        if "\x00" in line:
-                            raise ToolCallError("read", f"Cannot read binary file: {target}")
+            with target.open("rb") as source:
+                st = os.fstat(source.fileno())
+                if st.st_size <= _READ_FAST_PATH_BYTES:
+                    raw = source.read()
+                    if b"\x00" in raw:
+                        raise ToolCallError("read", f"Cannot read binary file: {target}")
+                    decoded_all = raw.decode("utf-8")
+                    for total, line in enumerate(io.StringIO(decoded_all, newline="\n"), 1):
                         while range_idx < num_ranges and total > ranges[range_idx][1]:
                             range_idx += 1
                         if range_idx < num_ranges and ranges[range_idx][0] <= total <= ranges[range_idx][1]:
                             text = line.removesuffix("\n").removesuffix("\r") if line.endswith("\n") else line
                             lines.append({"number": total, "text": text})
-            else:
-                with target.open("rb") as source:
+                    if file_guard is not None:
+                        file_guard.record_stat(target, st, sha256=hashlib.sha256(raw).hexdigest())
+                else:
                     if b"\x00" in source.read(8192):
                         raise ToolCallError("read", f"Cannot read binary file: {target}")
                     source.seek(0)
@@ -143,6 +154,8 @@ async def _read_slices_file(raw_path: str, ranges: list[tuple[int, int]]) -> _Re
                             trailing_nonempty = True
                         if trailing_nonempty and not last_chunk_nl:
                             total += 1
+                    if file_guard is not None:
+                        file_guard.record_stat(target, st)
         except (OSError, UnicodeError) as exc:
             raise ToolCallError("read", f"Failed to read {target} as UTF-8: {exc}") from None
         first_start = ranges[0][0]
@@ -165,22 +178,30 @@ async def read_many(
     offset: int = 1,
     limit: int = 200,
     concurrency: int = 16,
+    max_files: int = 200,
+    file_guard: FileStampTracker | None = None,
 ) -> _ReadManyResult:
     """Read multiple files concurrently (paths, glob/grep result, or {path: (start, end) | [(start, end), ...]})."""
     if type(concurrency) is not int or concurrency < 1:
         raise ToolCallError("read_many", "concurrency must be a positive integer")
+    if type(max_files) is not int or max_files < 1:
+        raise ToolCallError("read_many", "max_files must be a positive integer")
     slice_map = _coerce_slice_map(paths)
     sem = asyncio.Semaphore(concurrency)
     files: dict[str, Any] = {}
     errors: dict[str, str] = {}
+    truncated = False
 
     if slice_map is not None:
+        if len(slice_map) > max_files:
+            slice_map = slice_map[:max_files]
+            truncated = True
         unique_paths = [p for p, _ in slice_map]
 
         async def _one_slice(raw_path: str, ranges: list[tuple[int, int]]) -> None:
             async with sem:
                 try:
-                    files[raw_path] = await _read_slices_file(raw_path, ranges)
+                    files[raw_path] = await _read_slices_file(raw_path, ranges, file_guard=file_guard)
                 except ToolCallError as exc:
                     errors[raw_path] = str(exc)
 
@@ -188,11 +209,17 @@ async def read_many(
     else:
         path_list, _ = _coerce_paths(paths, "read_many")
         unique_paths = list(dict.fromkeys(path_list))
+        if len(unique_paths) > max_files:
+            unique_paths = unique_paths[:max_files]
+            truncated = True
 
         async def _one(raw_path: str) -> None:
             async with sem:
                 try:
-                    files[raw_path] = await _read_impl({"file_path": raw_path, "offset": offset, "limit": limit})
+                    files[raw_path] = await _read_impl(
+                        {"file_path": raw_path, "offset": offset, "limit": limit},
+                        file_guard=file_guard,
+                    )
                 except ToolCallError as exc:
                     errors[raw_path] = str(exc)
 
@@ -202,10 +229,12 @@ async def read_many(
     ordered_errors = _NestedResult((p, errors[p]) for p in unique_paths if p in errors)
     total_lines = sum(len(page["lines"]) for page in ordered_files.values())
     total_bytes = sum(len(page.text.encode("utf-8", errors="replace")) for page in ordered_files.values())
+    extra = {"truncated": True} if truncated else {}
     return _ReadManyResult(
         files=ordered_files,
         errors=ordered_errors,
         totalFiles=len(ordered_files),
         totalLines=total_lines,
         totalBytes=total_bytes,
+        **extra,
     )

@@ -66,10 +66,22 @@ class SkillGuardUnitTests(unittest.TestCase):
         (self.proj_skill / "src" / "proj_tool.py").write_text("VALUE = 1\n", encoding="utf-8")
 
     def test_discover_pyskill_commands_only_picks_python_backed_skills(self) -> None:
-        with patch.dict(os.environ, {"AGY_PYTHON_REPL_SKILL_ROOTS": ""}, clear=False):
+        with patch.dict(os.environ, {"PYTHON_REPL_SKILL_ROOTS": "", "AGY_PYTHON_REPL_SKILL_ROOTS": ""}, clear=False):
             found = discover_pyskill_commands(roots=[self.skills_root, self.ws / ".agents" / "skills"])
         self.assertEqual(found, {"demo-tool": "demo_tool", "legacy-tool": "legacy_tool", "proj-tool": "proj_tool"})
         self.assertNotIn("cli-only", found)
+
+        # PYTHON_REPL_SKILL_ROOTS takes precedence over AGY_PYTHON_REPL_SKILL_ROOTS.
+        with patch.dict(
+            os.environ,
+            {
+                "PYTHON_REPL_SKILL_ROOTS": str(self.ws / ".agents" / "skills"),
+                "AGY_PYTHON_REPL_SKILL_ROOTS": str(self.skills_root),
+            },
+            clear=False,
+        ):
+            found_env = discover_pyskill_commands()
+        self.assertEqual(found_env, {"proj-tool": "proj_tool"})
 
     def test_hooks_json_omits_removed_read_redirect(self) -> None:
         config = json.loads((ROOT / "hooks.json").read_text(encoding="utf-8"))
@@ -276,6 +288,11 @@ class ReplSkillGuardsTests(unittest.IsolatedAsyncioTestCase):
                 after = await manager.run_code("skills.late_proj.pong()", cwd=repo)
                 self.assertEqual(after["status"], "ok", after)
                 self.assertEqual(after["result"], "'from-late-repo'")
+
+                # bash() also syncs project cwd skills before checking CLI redirects.
+                blocked = await manager.run_code("await bash('late-proj status')", cwd=repo)
+                self.assertEqual(blocked["status"], "error")
+                self.assertIn("skills.late_proj", blocked["error"]["evalue"])
             finally:
                 await manager.shutdown_all()
 

@@ -242,15 +242,32 @@ def _is_raw_remote_ssh_segment(cmd: str, args: list[str]) -> bool:
 
 
 
+def _rule_bypass_envs(rule: CliRedirectRule) -> tuple[str, ...]:
+    if rule.bypass_envs:
+        return rule.bypass_envs
+    return (rule.bypass_env,) if rule.bypass_env else ()
+
+
+def _format_guard_message(template: str, **values: str) -> str:
+    try:
+        return template.format(**values)
+    except (KeyError, IndexError, ValueError):
+        out = template
+        for key, value in values.items():
+            out = out.replace("{" + key + "}", value)
+        return out
+
+
 def _bypass_matched(rule: CliRedirectRule, command_line: str, env: Mapping[str, str], raw_seg: list[str] | None = None) -> bool:
-    if rule.bypass_env:
-        if env.get(rule.bypass_env) == "1":
-            return True
-        if raw_seg is not None and _inline_env_overrides(raw_seg).get(rule.bypass_env) == "1":
-            return True
+    bypass_envs = _rule_bypass_envs(rule)
+    if bypass_envs:
+        inline = _inline_env_overrides(raw_seg) if raw_seg is not None else {}
+        for var in bypass_envs:
+            if env.get(var) == "1" or inline.get(var) == "1":
+                return True
+            if re.search(rf"(?:^|[;&|\s]){re.escape(var)}=1(?:\s|$)", command_line):
+                return True
     if rule.bypass_comment and re.search(rf"(?:^|\s)#\s*{re.escape(rule.bypass_comment)}\b", command_line):
-        return True
-    if rule.bypass_env and re.search(rf"(?:^|[;&|\s]){re.escape(rule.bypass_env)}=1(?:\s|$)", command_line):
         return True
     return False
 
@@ -299,9 +316,10 @@ def check_cli_redirects(
                 if not _is_raw_remote_ssh_segment(cmd, args):
                     continue
                 if rule.message:
-                    return rule.message
+                    return _format_guard_message(rule.message, cmd=cmd, replacement=rule.default_replacement, skill_name=rule.skill_name)
                 repl = rule.default_replacement or f"skills.{rule.skill_name.replace('-', '_')}"
-                hint = f" Add # {rule.bypass_comment} or set {rule.bypass_env}=1 to bypass." if rule.bypass_comment or rule.bypass_env else ""
+                envs = _rule_bypass_envs(rule)
+                hint = f" Add # {rule.bypass_comment} or set {envs[0]}=1 to bypass." if rule.bypass_comment or envs else ""
                 return f"Blocked by python-repl guard: raw {cmd} is blocked. Read {rule.skill_name} and use {repl} instead.{hint}"
             if rule.mode == "subcommand_map":
                 hit = _extract_subcommand_pair(args, rule.global_value_opts, sub_map)
@@ -310,11 +328,12 @@ def check_cli_redirects(
                 group, action = hit
                 replacement = sub_map[hit]
                 if rule.message:
-                    return rule.message.format(cmd=cmd, group=group, action=action, replacement=replacement, skill_name=rule.skill_name)
-                hint = f" Add # {rule.bypass_comment} or set {rule.bypass_env}=1 to bypass." if rule.bypass_comment or rule.bypass_env else ""
+                    return _format_guard_message(rule.message, cmd=cmd, group=group, action=action, replacement=replacement, skill_name=rule.skill_name)
+                envs = _rule_bypass_envs(rule)
+                hint = f" Add # {rule.bypass_comment} or set {envs[0]}=1 to bypass." if rule.bypass_comment or envs else ""
                 return f"Blocked by python-repl guard: raw '{cmd} {group} {action}' is blocked. Read {rule.skill_name} and use {replacement} instead.{hint}"
             if rule.message:
-                return rule.message.format(cmd=cmd, replacement=rule.default_replacement, skill_name=rule.skill_name)
+                return _format_guard_message(rule.message, cmd=cmd, replacement=rule.default_replacement, skill_name=rule.skill_name)
             repl = rule.default_replacement or f"skills.{rule.skill_name.replace('-', '_')}"
             return f"Blocked by python-repl guard: raw '{cmd}' is blocked. Read {rule.skill_name} and use {repl} instead."
     return None
@@ -440,6 +459,7 @@ def _check_package_teardown(cmd: str, args: list[str], cwd: Path, home: Path, po
 def _check_path_destruction(cmd: str, args: list[str], cwd: Path, home: Path, policy: GuardPolicy) -> str | None:
     if not policy.protected_paths and not policy.protected_file_names and not policy.protected_file_targets:
         return None
+    mv_dest: str | None = None
     if cmd == "rm":
         flags, pos = _extract_non_flag_args(args)
         recursive = _has_short_or_long_flag(flags, "rR", ("--recursive",))
@@ -451,6 +471,18 @@ def _check_path_destruction(cmd: str, args: list[str], cwd: Path, home: Path, po
         flags, pos = _extract_non_flag_args(args, frozenset({"-t", "--target-directory"}))
         has_t = any(f == "-t" or f.startswith("--target-directory") for f in flags)
         candidates = pos if has_t else pos[:-1]
+        if has_t:
+            for idx, tok in enumerate(args):
+                if tok == "--":
+                    break
+                if tok in ("-t", "--target-directory") and idx + 1 < len(args):
+                    mv_dest = args[idx + 1]
+                    break
+                if tok.startswith("--target-directory="):
+                    mv_dest = tok.split("=", 1)[1]
+                    break
+        elif len(pos) >= 2:
+            mv_dest = pos[-1]
         recursive = True
     elif cmd == "find":
         has_delete = "-delete" in args or (("-exec" in args or "-execdir" in args) and any(a in ("rm", "rmdir", "unlink") or Path(a).name in ("rm", "rmdir", "unlink") for a in args))
@@ -491,6 +523,24 @@ def _check_path_destruction(cmd: str, args: list[str], cwd: Path, home: Path, po
                     f"Blocked by python-repl guard: recursive '{cmd}' on '{raw}' would wipe protected directory '{prot.lexical}'. "
                     "Add # allow-destructive only with explicit user approval."
                 )
+    if mv_dest:
+        dest_target = _to_path_target(mv_dest, cwd, home)
+        if dest_target is not None:
+            if _matches_protected_file(dest_target, policy):
+                return (
+                    f"Blocked by python-repl guard: 'mv' destination '{mv_dest}' overwrites protected file. "
+                    "Add # allow-destructive (or PYTHON_REPL_ALLOW_DESTRUCTIVE=1) only with explicit user approval."
+                )
+            if mv_dest.endswith("/") or dest_target.resolved.is_dir():
+                for src in candidates:
+                    src_name = Path(src.rstrip("/")).name
+                    if src_name:
+                        placed = _to_path_target(str(dest_target.lexical / src_name), cwd, home)
+                        if placed is not None and _matches_protected_file(placed, policy):
+                            return (
+                                f"Blocked by python-repl guard: 'mv' into '{mv_dest}' overwrites protected file '{src_name}'. "
+                                "Add # allow-destructive (or PYTHON_REPL_ALLOW_DESTRUCTIVE=1) only with explicit user approval."
+                            )
     return None
 
 
@@ -551,13 +601,15 @@ def _parse_git_invocation(args: list[str], cur_dir: Path, home: Path) -> tuple[P
     return repo_dir, "", []
 
 
-def _parse_git_commit_args(commit_args: list[str]) -> tuple[bool, bool, bool]:
-    """Return (has_all_flag, has_pathspecs, is_state_continue)."""
+def _parse_git_commit_args(commit_args: list[str]) -> tuple[bool, bool, bool, list[str]]:
+    """Return (has_all_flag, has_pathspecs, is_state_continue, pathspecs)."""
     has_all = False
     has_pathspecs = False
     is_state_continue = False
-    val_opts = frozenset({"-m", "-F", "-C", "-c", "-t", "-u", "-S", "--message", "--file", "--reuse-message", "--reedit-message", "--template", "--author", "--date", "--cleanup", "--fixup", "--squash", "--pathspec-from-file", "--trailer"})
-    value_cluster_chars = set("mFCctuS")
+    pathspecs: list[str] = []
+    # Note: -S (--gpg-sign) and -u (--untracked-files) only accept attached optional args, never the next argv token.
+    val_opts = frozenset({"-m", "-F", "-C", "-c", "-t", "--message", "--file", "--reuse-message", "--reedit-message", "--template", "--author", "--date", "--cleanup", "--fixup", "--squash", "--pathspec-from-file", "--trailer"})
+    value_cluster_chars = set("mFCct")
     i = 0
     n = len(commit_args)
     while i < n:
@@ -565,6 +617,7 @@ def _parse_git_commit_args(commit_args: list[str]) -> tuple[bool, bool, bool]:
         if tok == "--":
             if i + 1 < n:
                 has_pathspecs = True
+                pathspecs.extend(commit_args[i + 1 :])
             break
         if tok in ("--continue", "--abort", "--skip", "--quit"):
             is_state_continue = True
@@ -600,8 +653,9 @@ def _parse_git_commit_args(commit_args: list[str]) -> tuple[bool, bool, bool]:
             i += 2 if (needs_next and i + 1 < n) else 1
             continue
         has_pathspecs = True
+        pathspecs.append(tok)
         i += 1
-    return has_all, has_pathspecs, is_state_continue
+    return has_all, has_pathspecs, is_state_continue, pathspecs
 
 
 def check_unsafe_git_commit(
@@ -630,7 +684,7 @@ def check_unsafe_git_commit(
         repo_target = PathTarget(repo_dir, repo_dir.resolve(strict=False))
         in_scoped = (env.get("PYTHON_REPL_SCOPED_COMMIT_ONLY") == "1" or env.get("AGY_SCOPED_COMMIT_ONLY") == "1") or _is_inside_or_equal(repo_target, policy.scoped_commit_repos)
         if subcmd == "commit":
-            has_all, has_pathspecs, is_state_continue = _parse_git_commit_args(subargs)
+            has_all, has_pathspecs, is_state_continue, pathspecs = _parse_git_commit_args(subargs)
             if has_all:
                 return (
                     "Blocked by python-repl guard: 'git commit -a/--all' sweeps unrelated workspace changes. "
@@ -643,6 +697,19 @@ def check_unsafe_git_commit(
                     "Check 'git diff --cached --name-only' and commit explicitly with "
                     "'git commit --only -m \"...\" -- <your-files...>' (or # unsafe-commit after verifying the index)."
                 )
+            if in_scoped and not is_state_continue and pathspecs:
+                for p in pathspecs:
+                    if p in (".", "./", "/", ":", ":/"):
+                        return (
+                            f"Blocked by python-repl guard: 'git commit ... {p}' in a shared repo sweeps concurrent changes. "
+                            "Pass explicit file paths instead (or add # unsafe-commit if intentional)."
+                        )
+                    t = _to_path_target(p, repo_dir, home)
+                    if t is not None and _matches_any_path(t, policy.scoped_commit_repos):
+                        return (
+                            f"Blocked by python-repl guard: 'git commit ... {p}' targets the whole shared repo root. "
+                            "Pass explicit file paths instead."
+                        )
         elif subcmd == "add" and in_scoped:
             flags, pos = _extract_non_flag_args(subargs)
             if _has_short_or_long_flag(flags, "Au", ("--all", "--update")):
@@ -665,7 +732,13 @@ def check_unsafe_git_commit(
     return None
 
 
-def _is_external_write_segment(cmd: str, args: list[str]) -> bool:
+def _is_external_write_segment(
+    cmd: str,
+    args: list[str],
+    external_write_commands: frozenset[str] = frozenset({"gh", "curl"}),
+) -> bool:
+    if cmd not in external_write_commands:
+        return False
     if cmd == "gh":
         pos: list[str] = []
         i = 0
@@ -689,7 +762,7 @@ def _is_external_write_segment(cmd: str, args: list[str]) -> bool:
         return len(pos) >= 2 and pos[1] in _GH_WRITE_ACTIONS.get(pos[0], ())
     if cmd == "curl":
         return any(tok in _CURL_BODY_FLAGS or any(tok.startswith(f + "=") for f in _CURL_BODY_FLAGS) for tok in args)
-    return False
+    return True
 
 
 def _parse_heredoc_marker(text: str, pos: int) -> tuple[str, bool, bool, int] | None:
@@ -749,6 +822,12 @@ def _scan_shell_chunks(command_line: str) -> list[tuple[str, bool]]:
         if ch == "\\" and i + 1 < n:
             i += 2
             continue
+        if ch == "#" and (i == 0 or command_line[i - 1] in " \t\r\n;|&({"):
+            line_end = command_line.find("\n", i)
+            if line_end == -1:
+                break
+            i = line_end
+            continue
         if ch == "'":
             in_sq = True
             i += 1
@@ -807,20 +886,25 @@ def check_external_cli_substitution(
     command_line: str,
     parsed_segments: list[tuple[str, list[str], list[str]]],
     env: Mapping[str, str],
+    *,
+    policy: GuardPolicy | None = None,
 ) -> str | None:
-    """Block unquoted/double-quoted command substitution in gh/curl write commands."""
-    if not any(cmd in ("gh", "curl") for cmd, _args, _raw in parsed_segments):
+    """Block unquoted/double-quoted command substitution in configured external write commands."""
+    write_cmds = policy.external_write_commands if policy is not None else frozenset({"gh", "curl"})
+    if not write_cmds:
+        return None
+    if not any(cmd in write_cmds for cmd, _args, _raw in parsed_segments):
         return None
     if (env.get("PYTHON_REPL_ALLOW_UNSAFE_SUBSTITUTION") == "1" or env.get("AGY_ALLOW_UNSAFE_SUBSTITUTION") == "1") or _UNSAFE_SUBST_OPT_OUT_RE.search(command_line):
         return None
-    if not any(_is_external_write_segment(cmd, args) for cmd, args, _raw in parsed_segments):
+    if not any(_is_external_write_segment(cmd, args, write_cmds) for cmd, args, _raw in parsed_segments):
         return None
     for chunk, has_subst in _scan_shell_chunks(command_line):
         if not has_subst:
             continue
         for seg in split_shell_segments(chunk):
             cmd, args = unwrap_segment(seg)
-            if cmd and _is_external_write_segment(cmd, args):
+            if cmd and _is_external_write_segment(cmd, args, write_cmds):
                 return (
                     "Blocked by python-repl guard: double-quoted or unquoted command substitution (`...` or $(...)) in external "
                     "write command can evaluate and leak local environment secrets. Use '--body-file -' / '--input -' "
@@ -857,7 +941,7 @@ def check_all_command_guards(
     err = check_cli_redirects(command_line, parsed_segments, policy=policy, env=active_env)
     if err:
         return err
-    err = check_external_cli_substitution(command_line, parsed_segments, active_env)
+    err = check_external_cli_substitution(command_line, parsed_segments, active_env, policy=policy)
     if err:
         return err
     err = check_destructive_command(command_line, parsed_segments, cwd=work_dir, policy=policy, env=active_env)

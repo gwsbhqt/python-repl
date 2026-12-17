@@ -29,7 +29,6 @@ _LEGACY_NAME_WARNING = (
 _CONTROL_TIMEOUT_SECONDS = 30.0
 _BOOTSTRAP_REPORT_MIME = "application/vnd.python-repl.bootstrap+json"
 _IDLE_BLOCKERS_MIME = "application/vnd.python-repl.idle-blockers+json"
-_BUILTIN_SKILLS_DIR = Path(__file__).resolve().parents[2] / "skills"
 _SNAPSHOT_PROTECTION_MESSAGE = (
     "Saving is paused because the previous snapshot could not be fully restored. "
     "Retry restore once its dependencies are available, or reset to discard that snapshot. "

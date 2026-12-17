@@ -69,6 +69,9 @@ class KernelClient:
         self._write_lock = asyncio.Lock()
         self._exec_lock = asyncio.Lock()
         self._shutdown_lock = asyncio.Lock()
+        self._started = False
+        self._active_user_exec_id: str | None = None
+        self._background_tasks: set[asyncio.Task[None]] = set()
         self.python_version: str = ""
         self.alive = False
         self.on_display: Callable[[dict[str, Any]], None] | None = None
@@ -76,6 +79,7 @@ class KernelClient:
     async def start(self) -> None:
         if self.alive:
             return
+        self._started = True
         pp_parts = [str(self.vendor_dir), str(self.compat_dir), *(str(p) for p in self.extra_pythonpath)]
         existing_pp = os.environ.get("PYTHONPATH")
         if existing_pp:
@@ -167,6 +171,19 @@ class KernelClient:
 
         req_id = frame.get("id")
         if not isinstance(req_id, str):
+            if req_id is None:
+                if event == "display" and self.on_display is not None and isinstance(data := frame.get("data"), dict):
+                    try:
+                        self.on_display(data)
+                    except (Exception, asyncio.CancelledError) as exc:
+                        asyncio.get_running_loop().call_exception_handler(
+                            {"message": "Kernel display observer failed", "exception": exc}
+                        )
+                active_id = self._active_user_exec_id
+                if active_id is not None and event in {"stdout", "stderr", "display"}:
+                    bucket = self._cell_events.get(active_id)
+                    if bucket is not None:
+                        bucket.append(frame)
             return
 
         if event == "display" and self.on_display is not None and isinstance(data := frame.get("data"), dict):
@@ -178,15 +195,9 @@ class KernelClient:
 
         if event == "host_request":
             # This host does not bridge host tool calls; reply with a clear error.
-            asyncio.create_task(
-                self._send(
-                    {
-                        "type": "host_reply",
-                        "id": req_id,
-                        "data": {"status": "error", "error": "host_request is not supported in this host"},
-                    }
-                )
-            )
+            task = asyncio.create_task(self._send_host_reply_error(req_id))
+            self._background_tasks.add(task)
+            task.add_done_callback(self._background_tasks.discard)
             return
 
         if event in {"stdout", "stderr", "result", "display", "error"}:
@@ -218,22 +229,35 @@ class KernelClient:
                 self._pending[payload["id"]] = done
             await self._proc.stdin.drain()
 
-    async def _request(self, req_type: str, timeout_s: float = 30.0, **fields: Any) -> tuple[dict[str, Any], list[dict[str, Any]]]:
-        if not self.alive:
-            await self.start()
-        req_id = uuid.uuid4().hex
-        loop = asyncio.get_running_loop()
-        fut: asyncio.Future[dict[str, Any]] = loop.create_future()
-        self._cell_events[req_id] = []
+    async def _send_host_reply_error(self, req_id: str) -> None:
         try:
-            await self._send({"type": req_type, "id": req_id, **fields}, done=fut)
-            done_frame = await asyncio.wait_for(fut, timeout=timeout_s)
-            events = self._cell_events.pop(req_id, [])
-            return done_frame, events
-        except BaseException:
-            self._pending.pop(req_id, None)
-            self._cell_events.pop(req_id, None)
-            raise
+            await self._send(
+                {
+                    "type": "host_reply",
+                    "id": req_id,
+                    "data": {"status": "error", "error": "host_request is not supported in this host"},
+                }
+            )
+        except (OSError, KernelProtocolError):
+            pass
+
+    async def _request(self, req_type: str, timeout_s: float = 30.0, **fields: Any) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+        async with self._exec_lock:
+            if not self.alive:
+                raise KernelProtocolError("Kernel is not running")
+            req_id = uuid.uuid4().hex
+            loop = asyncio.get_running_loop()
+            fut: asyncio.Future[dict[str, Any]] = loop.create_future()
+            self._cell_events[req_id] = []
+            try:
+                await self._send({"type": req_type, "id": req_id, **fields}, done=fut)
+                done_frame = await asyncio.wait_for(fut, timeout=timeout_s)
+                events = self._cell_events.pop(req_id, [])
+                return done_frame, events
+            except BaseException:
+                self._pending.pop(req_id, None)
+                self._cell_events.pop(req_id, None)
+                raise
 
     async def execute(self, code: str, *, timeout_s: float = 60.0, runtime_bootstrap: bool = False) -> CellResult:
         # AnyIO may cancel a request at every await. Give its lock and interrupt
@@ -243,6 +267,7 @@ class KernelClient:
         try:
             return await asyncio.shield(cell)
         except asyncio.CancelledError:
+            cell.add_done_callback(lambda task: None if task.cancelled() else task.exception())
             cell.cancel()
             raise
 
@@ -258,6 +283,8 @@ class KernelClient:
             if queued_process is not None and (queued_process is not self._proc or not self.alive):
                 raise KernelProtocolError("Kernel stopped before the queued cell could run")
             if not self.alive:
+                if self._started:
+                    raise KernelProtocolError("Kernel is not running")
                 await self.start()
             req_id = uuid.uuid4().hex
             loop = asyncio.get_running_loop()
@@ -265,6 +292,8 @@ class KernelClient:
             self._cell_events[req_id] = []
             timed_out = False
             try:
+                if not runtime_bootstrap:
+                    self._active_user_exec_id = req_id
                 payload: dict[str, Any] = {"type": "execute", "id": req_id, "code": code}
                 if runtime_bootstrap:
                     payload["runtime_bootstrap"] = True
@@ -286,11 +315,13 @@ class KernelClient:
                         async with asyncio.timeout(5.0):
                             await self._send({"type": "interrupt", "id": req_id})
                             await fut
-                    except (OSError, KernelProtocolError):
+                    except (OSError, KernelProtocolError, TimeoutError):
                         fut.cancel()
                         await self.shutdown()
                 raise
             finally:
+                if self._active_user_exec_id == req_id:
+                    self._active_user_exec_id = None
                 self._pending.pop(req_id, None)
                 events = self._cell_events.pop(req_id, [])
 
@@ -412,8 +443,9 @@ class KernelClient:
         if proc and proc.returncode is None:
             try:
                 if proc.stdin:
-                    proc.stdin.write((json.dumps({"type": "shutdown", "id": uuid.uuid4().hex}) + "\n").encode("utf-8"))
-                    await proc.stdin.drain()
+                    async with asyncio.timeout(1.0), self._write_lock:
+                        proc.stdin.write((json.dumps({"type": "shutdown", "id": uuid.uuid4().hex}) + "\n").encode("utf-8"))
+                        await proc.stdin.drain()
                 await asyncio.wait_for(proc.wait(), timeout=3.0)
             except Exception:
                 try:

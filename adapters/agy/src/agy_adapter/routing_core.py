@@ -19,19 +19,18 @@ class SessionRoutingError(RuntimeError):
     """A scoped tool could not establish its conversation before execution."""
 
 
-def ensure_shared_path(plugin_root: Path) -> None:
-    """Ensure `_bundled` (packaged) or `skills/_shared` (repo) is on `sys.path`."""
-    import sys
-
-    for candidate in (
-        plugin_root / "_bundled",
-        plugin_root.parent / "skills" / "_shared",
-    ):
-        if (candidate / "agy_plugin").is_dir():
-            text = str(candidate)
-            if text not in sys.path:
-                sys.path.insert(0, text)
-            break
+def _is_pid_alive(pid: int) -> bool:
+    if pid <= 0:
+        return False
+    try:
+        os.kill(pid, 0)
+        return True
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    except OSError:
+        return False
 
 
 def require_conversation_id(value: object, *, label: str) -> str:
@@ -158,28 +157,43 @@ def open_routes_db(
         with closing(sqlite3.connect(root / "conversation.sqlite3", timeout=4)) as db, db:
             db.row_factory = sqlite3.Row
             db.execute("PRAGMA busy_timeout = 4000")
-            if db.execute("PRAGMA user_version").fetchone()[0] < 1:
-                try:
-                    db.execute("PRAGMA journal_mode=WAL")
-                except sqlite3.OperationalError:
-                    pass
+            version = db.execute("PRAGMA user_version").fetchone()[0]
+            if version < 2:
+                if version < 1:
+                    try:
+                        db.execute("PRAGMA journal_mode=WAL")
+                    except sqlite3.OperationalError:
+                        pass
                 db.execute("PRAGMA synchronous=NORMAL")
                 db.execute("BEGIN IMMEDIATE")
-                if db.execute("PRAGMA user_version").fetchone()[0] < 1:
+                version = db.execute("PRAGMA user_version").fetchone()[0]
+                if version < 1:
                     db.execute(
                         f"""CREATE TABLE IF NOT EXISTS calls (
                         token TEXT PRIMARY KEY, signature TEXT NOT NULL, conversation TEXT NOT NULL,
                         call_id TEXT NOT NULL, {kernel_col}requested_cwd TEXT, work_dir TEXT,
-                        plain INTEGER NOT NULL, ambiguous_id INTEGER NOT NULL, claimed INTEGER NOT NULL DEFAULT 0)"""
+                        plain INTEGER NOT NULL, ambiguous_id INTEGER NOT NULL,
+                        claimed INTEGER NOT NULL DEFAULT 0, worker_pid INTEGER)"""
                     )
                     db.execute("CREATE INDEX IF NOT EXISTS call_signature ON calls(signature)")
                     db.execute("CREATE UNIQUE INDEX IF NOT EXISTS plain_call ON calls(signature) WHERE plain = 1")
                     db.execute("CREATE INDEX IF NOT EXISTS conversation_calls ON calls(conversation, call_id)")
                     db.execute("CREATE TABLE IF NOT EXISTS retired (signature TEXT PRIMARY KEY)")
-                    db.execute("PRAGMA user_version = 1")
+                    db.execute("PRAGMA user_version = 2")
+                elif version < 2:
+                    cols = {row[1] for row in db.execute("PRAGMA table_info(calls)").fetchall()}
+                    if include_kernel_col and "kernel" not in cols:
+                        db.execute("ALTER TABLE calls ADD COLUMN kernel TEXT NOT NULL DEFAULT ''")
+                    if "worker_pid" not in cols:
+                        db.execute("ALTER TABLE calls ADD COLUMN worker_pid INTEGER")
+                    db.execute("PRAGMA user_version = 2")
             else:
                 db.execute("PRAGMA synchronous=NORMAL")
                 db.execute("BEGIN IMMEDIATE")
+                if include_kernel_col:
+                    cols = {row[1] for row in db.execute("PRAGMA table_info(calls)").fetchall()}
+                    if "kernel" not in cols:
+                        db.execute("ALTER TABLE calls ADD COLUMN kernel TEXT NOT NULL DEFAULT ''")
             yield db
     except sqlite3.Error as exc:
         raise SessionRoutingError(f"{label} could not access its conversation routes. Retry this call.") from exc
@@ -287,10 +301,16 @@ def finish_call_route(
             db.execute("DELETE FROM calls WHERE token = ?", (row["token"],))
 
 
-def discard_conversation_calls(data_dir: Path, conversation: str, *, label: str) -> None:
+def discard_conversation_calls(
+    data_dir: Path,
+    conversation: str,
+    *,
+    label: str,
+    include_kernel_col: bool = False,
+) -> None:
     if not (routing_root(data_dir) / "conversation.sqlite3").is_file():
         return
-    with open_routes_db(data_dir, label=label) as db:
+    with open_routes_db(data_dir, label=label, include_kernel_col=include_kernel_col) as db:
         db.execute(
             """INSERT OR IGNORE INTO retired SELECT signature FROM calls
                WHERE conversation = ? AND plain = 1""",
@@ -354,18 +374,36 @@ def claim_call_route(
 ) -> sqlite3.Row:
     with open_routes_db(data_dir, label=label, include_kernel_col=include_kernel_col) as db:
         if token is None:
+            sig = signature_fn()
             row = db.execute(
                 "SELECT * FROM calls WHERE signature = ? AND plain = 1 AND claimed = 0",
-                (signature_fn(),),
+                (sig,),
             ).fetchone()
+            if row is None:
+                candidate = db.execute(
+                    "SELECT * FROM calls WHERE signature = ? AND plain = 1 AND claimed = 1 AND worker_pid IS NOT NULL",
+                    (sig,),
+                ).fetchone()
+                if candidate is not None and not _is_pid_alive(int(candidate["worker_pid"])):
+                    row = candidate
         else:
             row = db.execute(
                 "SELECT * FROM calls WHERE token = ? AND plain = 0 AND claimed = 0",
                 (token,),
             ).fetchone()
+            if row is None:
+                candidate = db.execute(
+                    "SELECT * FROM calls WHERE token = ? AND plain = 0 AND claimed = 1 AND worker_pid IS NOT NULL",
+                    (token,),
+                ).fetchone()
+                if candidate is not None and not _is_pid_alive(int(candidate["worker_pid"])):
+                    row = candidate
         if not matches_fn(row):
             raise SessionRoutingError(
                 f"No matching {label} conversation route. Retry from this conversation. {reload_message}"
             )
-        db.execute("UPDATE calls SET claimed = 1 WHERE token = ?", (row["token"],))
+        db.execute(
+            "UPDATE calls SET claimed = 1, worker_pid = ? WHERE token = ?",
+            (os.getpid(), row["token"]),
+        )
         return row

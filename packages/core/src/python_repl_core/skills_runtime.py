@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from .skill_dependencies import prepare_skill_dependencies
-from .skill_discovery import discover_python_skills, find_repo_root
+from .skill_discovery import _discover_entry, discover_python_skills, find_repo_root
 from .skill_listing import SkillDoc, SkillList
 
 
@@ -45,24 +45,52 @@ class _SkillsNamespace:
         self._set_project_roots(project_roots)
         self._set_skill_roots(skill_roots)
 
+    @staticmethod
+    def _stat_mtime_ns(path: Path) -> int | None:
+        try:
+            return os.stat(path).st_mtime_ns
+        except OSError:
+            return None
+
+    @classmethod
+    def _roots_fingerprint(cls, roots: list[Path]) -> tuple[Any, ...]:
+        parts: list[Any] = []
+        for root in roots:
+            try:
+                mtime_ns = os.stat(root).st_mtime_ns
+                children_list: list[tuple[Any, ...]] = []
+                for entry in os.scandir(root):
+                    if entry.name.startswith("."):
+                        continue
+                    real = os.path.realpath(entry.path)
+                    real_path = Path(real)
+                    children_list.append((
+                        entry.name,
+                        real,
+                        cls._stat_mtime_ns(real_path / "SKILL.md"),
+                        cls._stat_mtime_ns(real_path / "PYSKILL.md"),
+                        cls._stat_mtime_ns(real_path / "src"),
+                    ))
+                parts.append((str(root), mtime_ns, tuple(sorted(children_list))))
+            except OSError:
+                parts.append((str(root), None, ()))
+        return tuple(parts)
+
     def _set_project_roots(self, project_roots: list[Path | str] | None) -> None:
         self._project_roots = [Path(root) for root in project_roots] if project_roots else []
-        self._scanned_repo_roots: set[Path] = {find_repo_root(Path.cwd())} if self._project_roots else set()
+        self._project_root_fps: dict[Path, tuple[Any, ...]] = {}
+        if self._project_roots:
+            repo_root = find_repo_root(Path.cwd())
+            self._project_root_fps[repo_root] = self._roots_fingerprint(
+                [repo_root / rel for rel in self._project_roots]
+            )
 
     def _set_skill_roots(self, skill_roots: list[Path | str] | None) -> None:
         self._skill_roots = [Path(root) for root in skill_roots] if skill_roots else []
         self._last_skill_roots_fp = self._skill_roots_fingerprint() if self._skill_roots else None
 
     def _skill_roots_fingerprint(self) -> tuple[Any, ...]:
-        parts: list[Any] = []
-        for root in self._skill_roots:
-            try:
-                mtime_ns = os.stat(root).st_mtime_ns
-                children = tuple(sorted((entry.name, os.path.realpath(entry.path)) for entry in os.scandir(root)))
-                parts.append((str(root), mtime_ns, children))
-            except OSError:
-                parts.append((str(root), None, ()))
-        return tuple(parts)
+        return self._roots_fingerprint(self._skill_roots)
 
     @staticmethod
     def _unlink_bytecode(mod: Any) -> None:
@@ -192,14 +220,16 @@ class _SkillsNamespace:
             await self._prepare_entry(self._entries[name], bind=True, notify_retry=False)
         return {"loaded": sorted(self._loaded), "failed": self._failed.copy()}
 
-    async def _sync_project_cwd(self) -> None:
+    async def _sync_project_cwd(self, *, force: bool = False) -> None:
         if not self._project_roots:
             return
         cwd = Path.cwd()
         repo_root = find_repo_root(cwd)
-        if repo_root in self._scanned_repo_roots:
+        roots = [repo_root / rel for rel in self._project_roots]
+        fp = self._roots_fingerprint(roots)
+        if not force and self._project_root_fps.get(repo_root) == fp:
             return
-        self._scanned_repo_roots.add(repo_root)
+        self._project_root_fps[repo_root] = fp
         discovered = discover_python_skills(skill_roots=[], project_roots=self._project_roots, cwd=cwd)
         missing = [
             {**asdict(entry), "source_root": os.path.realpath(entry.source_root)}
@@ -226,8 +256,9 @@ class _SkillsNamespace:
             await self._register_and_bind_missing(missing)
 
     async def _sync_for_lookup(self, import_name: str) -> None:
-        await self._sync_project_cwd()
         key = import_name.split(".", 1)[0].replace("-", "_")
+        force = key not in self._entries
+        await self._sync_project_cwd(force=force)
         if key not in self._entries:
             await self._sync_skill_roots(force=True)
 
@@ -345,16 +376,37 @@ class _SkillsNamespace:
         await self._prepare_entry(entry, bind=True, raise_on_error=True)
         return {"import_name": key, "status": "loaded"}
 
+    def _refresh_entry_metadata(self, entry: dict[str, Any]) -> dict[str, Any]:
+        directory = Path(entry["directory"])
+        if not directory.is_dir():
+            return entry
+        refreshed = _discover_entry(directory, directory.name, bool(entry.get("is_project")))
+        if refreshed is None or refreshed.import_name != entry["import_name"]:
+            return entry
+        if refreshed.document_error is not None and not entry.get("document_error"):
+            return entry
+        updated = {**asdict(refreshed), "source_root": os.path.realpath(refreshed.source_root)}
+        self._entries[entry["import_name"]] = updated
+        if updated.get("document_error"):
+            self._failed[entry["import_name"]] = (
+                f"{updated['document_error']}. Fix the instructions and call `await skills.reload({updated['name']!r})`."
+            )
+        return updated
+
     async def reload(self, import_name: str) -> dict[str, Any]:
-        """Evict cached modules for one skill and re-import its latest source files."""
+        """Evict cached modules for one skill, re-parse metadata/deps, and re-import its latest source files."""
         await self._sync_for_lookup(import_name)
         try:
             entry = self._lookup(import_name)
         except KeyError as exc:
             return {"import_name": import_name, "status": "failed", "reason": exc.args[0]}
+        entry = self._refresh_entry_metadata(entry)
         key = entry["import_name"]
         if entry.get("document_error"):
-            return {"import_name": key, "name": entry["name"], "status": "failed", "reason": self._failed.get(key, entry["document_error"])}
+            reason = self._failed.get(key, entry["document_error"])
+            if self._on_retry is not None:
+                self._on_retry(key, reason)
+            return {"import_name": key, "name": entry["name"], "status": "failed", "reason": reason}
         skills_root = Path(entry["directory"]).resolve().parent
 
         def _is_private_helper(mod: Any) -> bool:
@@ -381,6 +433,13 @@ class _SkillsNamespace:
         self._failed.pop(key, None)
         importlib.invalidate_caches()
         try:
+            dep_receipt = await self._prepare_dependencies(Path(entry["directory"]))
+            if dep_receipt["status"] != "ready":
+                reason = dep_receipt.get("reason") or f"dependency preparation returned {dep_receipt['status']}"
+                self._failed[key] = reason
+                if self._on_retry is not None:
+                    self._on_retry(key, reason)
+                return {"import_name": key, "name": entry["name"], **dep_receipt}
             self._import_entry(entry)
         except Exception as exc:
             reason = str(exc) or type(exc).__name__

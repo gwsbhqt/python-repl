@@ -13,7 +13,6 @@ from pathlib import Path
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[3] / "adapters" / "agy"
-import sys
 _AGY_SRC = str(ROOT / "src")
 if _AGY_SRC not in sys.path:
     sys.path.insert(0, _AGY_SRC)

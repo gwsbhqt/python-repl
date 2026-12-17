@@ -38,7 +38,11 @@ def _project_root() -> Path | None:
     env_root = (os.environ.get("PYTHON_REPL_PROJECT_ROOT", "") or os.environ.get("AGY_REPL_PROJECT_ROOT", "")).strip()
     if env_root:
         return Path(env_root).expanduser()
-    return Path(__file__).resolve().parents[2]
+    here = Path(__file__).resolve()
+    for parent in here.parents:
+        if (parent / "packages").is_dir() or (parent / "_bundled").is_dir():
+            return parent
+    return here.parents[2]
 
 
 def _adapter_root() -> Path | None:
@@ -167,7 +171,7 @@ def _default_watch_dirs() -> list[Path]:
     if env_dirs:
         return [Path(p).expanduser() for p in env_dirs.split(os.pathsep) if p.strip()]
 
-    candidates: list[Path] = [Path(__file__).resolve().parent]
+    candidates: list[Path] = [Path(__file__).resolve().parents[1]]
     with suppress(Exception):
         spec = importlib.util.find_spec("python_repl_core")
         if spec and spec.submodule_search_locations:
@@ -471,7 +475,7 @@ class StdioMcpProxy:
         env["UV_PROJECT_ENVIRONMENT"] = str(Path(raw_venv).expanduser())
         has_lock = (root / "uv.lock").is_file()
         is_monorepo = (root / "packages").is_dir() and not (root / "_bundled").is_dir()
-        sync_cmd = [uv_bin, "sync", "--quiet"]
+        sync_cmd = [uv_bin, "sync", "--quiet", "--no-dev"]
         if has_lock:
             sync_cmd.append("--frozen")
         if is_monorepo:
@@ -492,10 +496,10 @@ class StdioMcpProxy:
         except Exception as exc:
             sys.stderr.write(f"python-repl proxy: uv sync error: {exc}\n")
             sys.stderr.flush()
-        export_cmd = [uv_bin, "export", "--quiet"]
+        export_cmd = [uv_bin, "export", "--quiet", "--no-dev"]
         if has_lock:
             export_cmd.append("--frozen")
-        export_cmd.extend(["--offline", "--project", str(root), "--no-emit-project", "--no-hashes", "--no-header", "--no-annotate"])
+        export_cmd.extend(["--offline", "--project", str(root), "--no-emit-workspace", "--no-hashes", "--no-header", "--no-annotate"])
         try:
             exp = await asyncio.create_subprocess_exec(
                 *export_cmd,

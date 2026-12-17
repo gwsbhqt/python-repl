@@ -234,6 +234,88 @@ class ManagerLifecycleTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("server code changed on disk", str(ctx.exception))
         self.assertIn("AGY_HOST_SHELL=1", str(ctx.exception))
 
+    async def test_default_manager_gc_storage_handles_surviving_snapshots_and_cleans_recovery(self) -> None:
+        from python_repl.manager import KernelManager
+
+        manager = KernelManager(data_dir=self.data, skill_roots=[], project_skill_roots=[])
+        snap, man = snapshot_paths(self.data, Path("surviving"))
+        snap.parent.mkdir(parents=True, exist_ok=True)
+        snap.write_bytes(b"fresh-snapshot")
+        man.write_text("{}", encoding="utf-8")
+
+        stale_ts = time.time() - 10 * 86400
+        ov_stale = self.data / "overflow" / "old" / "stale.txt"
+        ov_stale.parent.mkdir(parents=True, exist_ok=True)
+        ov_stale.write_text("old-overflow", encoding="utf-8")
+        os.utime(ov_stale, (stale_ts, stale_ts))
+
+        rec_old = self.data / "recovery" / "old" / "copies" / ("a" * 32)
+        rec_old.mkdir(parents=True, exist_ok=True)
+        for fname in ("values.dill", "manifest.json"):
+            p = rec_old / fname
+            p.write_text("{}", encoding="utf-8")
+            os.utime(p, (stale_ts, stale_ts))
+
+        rec_fresh = self.data / "recovery" / "fresh" / "copies" / ("b" * 32)
+        rec_fresh.mkdir(parents=True, exist_ok=True)
+        (rec_fresh / "manifest.json").write_text("{}", encoding="utf-8")
+
+        report = manager.gc_storage()
+        self.assertEqual(report["snapshots_deleted"], 0)
+        self.assertEqual(report["overflow_deleted"], 1)
+        self.assertEqual(report["recovery_deleted"], 2)
+        self.assertTrue(snap.exists())
+        self.assertFalse(ov_stale.exists())
+        self.assertFalse(rec_old.exists())
+        self.assertTrue((rec_fresh / "manifest.json").exists())
+
+    async def test_cancelled_reset_retains_ownership_flock_until_worker_finishes(self) -> None:
+        import fcntl
+        import threading
+        from unittest.mock import patch
+        from python_repl import manager as mgr_mod
+
+        manager = self.new_manager()
+        await manager.run_code("x = 1", kernel="rst", cwd=self.root)
+        entered = threading.Event()
+        release = threading.Event()
+        orig_reset = mgr_mod.reset_snapshot
+
+        def slow_reset(snap_path: Path, man_path: Path) -> None:
+            entered.set()
+            release.wait(timeout=5.0)
+            orig_reset(snap_path, man_path)
+
+        lock_path = self.data / "locks" / "rst.lock"
+        with patch.object(mgr_mod, "reset_snapshot", side_effect=slow_reset):
+            task = asyncio.create_task(manager.kernel_state("reset", kernel="rst"))
+            while not entered.is_set():
+                await asyncio.sleep(0.01)
+            task.cancel()
+            with self.assertRaises(asyncio.CancelledError):
+                await task
+            # Worker thread must still hold the flock while reset_snapshot is running.
+            probe = lock_path.open("a+b")
+            try:
+                with self.assertRaises(BlockingIOError):
+                    fcntl.flock(probe.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            finally:
+                probe.close()
+            release.set()
+            # Once the worker completes, the flock is released.
+            deadline = time.monotonic() + 5.0
+            while True:
+                probe = lock_path.open("a+b")
+                try:
+                    fcntl.flock(probe.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    break
+                except BlockingIOError:
+                    if time.monotonic() >= deadline:
+                        raise
+                    await asyncio.sleep(0.01)
+                finally:
+                    probe.close()
+
 
 if __name__ == "__main__":
     unittest.main()

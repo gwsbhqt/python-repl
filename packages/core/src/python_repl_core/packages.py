@@ -139,8 +139,8 @@ class InstallResult(dict):
         if self["stale"]:
             out.append(
                 "stale: " + ", ".join(self["stale"]) + " were imported before this install and still run the OLD "
-                "code. await repl.restart() starts a fresh kernel after this cell (variables come back from "
-                "the snapshot, installed packages stay)."
+                "code. Use the kernel_state tool with action='restart' to start a fresh kernel after this cell "
+                "(variables come back from the snapshot, installed packages stay)."
             )
         return "\n".join(out)
 

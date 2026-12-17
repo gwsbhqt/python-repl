@@ -14,6 +14,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from python_repl.workbench import builtin_tools
 from python_repl.workbench.builtin_tools import (
     _BASH_MAX_BYTES,
     ToolCallError,
@@ -487,7 +488,7 @@ os.getpid()
         await self.assert_cell_value(manager, r"(await edit('orders.txt', '\r\n', '\n', replace_all=True)).replacements", 2)
         self.assertEqual(target.read_bytes(), b"draft\npaid\nsent\n")
         target.write_bytes(b"draft\r\npaid\nsent\r\n")
-        await self.assert_cell_value(manager, r"(await edit('orders.txt', '\n', '\r\n', replace_all=True)).replacements", 1)
+        await self.assert_cell_value(manager, r"(await edit('orders.txt', '\n', '\r\n', replace_all=True, force=True)).replacements", 1)
         self.assertEqual(target.read_bytes(), b"draft\r\npaid\r\nsent\r\n")
         await self.cell(manager, r"await edit('orders.txt', 'draft\npaid', 'ready\nbilled')")
         self.assertEqual(target.read_bytes(), b"ready\r\nbilled\r\nsent\r\n")
@@ -1423,7 +1424,7 @@ short_ok = await repl.require_complete(await bash("printf ok"))
         self.assertIn("stdin", str(bash_ctx.exception))
         with self.assertRaises(ToolCallError) as edit_ctx:
             await tools["edit"]("a.txt", before="a", after="b")
-        self.assertIn("Supported: file_path, old_string, new_string, edits, replace_all", str(edit_ctx.exception))
+        self.assertIn("Supported: file_path, old_string, new_string, edits, force, replace_all", str(edit_ctx.exception))
         with self.assertRaises(ToolCallError) as read_ctx:
             await tools["read"]("a.txt", start=1)
         self.assertNotIn("allow_cli_doc", str(read_ctx.exception))
@@ -1493,6 +1494,82 @@ short_ok = await repl.require_complete(await bash("printf ok"))
         pos_res = await tools["edit"](str(pos_edit_target), [{"old_string": "alpha", "new_string": "ALPHA"}])
         self.assertEqual(pos_res["applied"], 1)
         self.assertEqual(pos_edit_target.read_text(encoding="utf-8"), "ALPHA\nbeta\n")
+
+    async def test_write_overwrites_non_utf8_and_caps_large_before_snapshot(self) -> None:
+        tools = create_builtin_tools()
+        bad_bytes = self.workspace / "corrupt.bin"
+        bad_bytes.write_bytes(b"\xff\xfe\x00not-utf8")
+        res_bad = await tools["write"](str(bad_bytes), "clean utf8\n")
+        self.assertEqual(res_bad["operation"], "update")
+        self.assertIsNone(res_bad["before"])
+        self.assertTrue(res_bad.get("beforeOmitted"))
+        self.assertEqual(bad_bytes.read_text(encoding="utf-8"), "clean utf8\n")
+
+        big_file = self.workspace / "big.txt"
+        big_file.write_text("x" * 2048, encoding="utf-8")
+        with patch.object(builtin_tools, "_EDIT_MAX_BYTES", 256):
+            res_big = await tools["write"](str(big_file), "tiny\n")
+        self.assertEqual(res_big["operation"], "update")
+        self.assertIsNone(res_big["before"])
+        self.assertTrue(res_big.get("beforeOmitted"))
+        self.assertEqual(big_file.read_text(encoding="utf-8"), "tiny\n")
+
+    async def test_bash_render_avoids_sibling_token_bomb_and_keeps_errors_on_truncated_failure(self) -> None:
+        huge_stderr = "\n".join(f"warn line {i:04d} " + ("w" * 40) for i in range(60)) + "\n"
+        ok_res = builtin_tools._BashResult(
+            kind="foreground",
+            exitCode=0,
+            signal=None,
+            timedOut=False,
+            timeoutMs=None,
+            stdout=builtin_tools._NestedResult(text="out " * 100, truncated=True, keptBytes=400, totalBytes=5000),
+            stderr=builtin_tools._NestedResult(text=huge_stderr, truncated=False, keptBytes=len(huge_stderr), totalBytes=len(huge_stderr)),
+        )
+        ok_rendered = repr(ok_res)
+        self.assertLess(len(ok_rendered), 2000)
+        self.assertIn("inspect in Python only if needed", ok_rendered)
+
+        fail_res = builtin_tools._BashResult(
+            kind="foreground",
+            exitCode=1,
+            signal=None,
+            timedOut=False,
+            timeoutMs=None,
+            stdout=builtin_tools._NestedResult(
+                text=("banner\n" * 40) + "Traceback (most recent call last):\n  File 'a.py', line 1\nValueError: boom\n",
+                truncated=True,
+                keptBytes=400,
+                totalBytes=5000,
+            ),
+            stderr=builtin_tools._NestedResult(text="", truncated=False, keptBytes=0, totalBytes=0),
+        )
+        fail_rendered = repr(fail_res)
+        self.assertIn("[errors]", fail_rendered)
+        self.assertIn("ValueError: boom", fail_rendered)
+
+    async def test_mutate_file_lock_timeout_and_grep_include_non_normalized_root(self) -> None:
+        import fcntl
+
+        locked = self.workspace / "locked.txt"
+        locked.write_text("hello\n", encoding="utf-8")
+        tools = create_builtin_tools()
+        with locked.open("r+b") as holder:
+            fcntl.flock(holder.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            try:
+                with patch.object(builtin_tools, "_LOCK_TIMEOUT_SECONDS", 0.08):
+                    with self.assertRaises(ToolCallError) as ctx:
+                        await tools["edit"](str(locked), "hello", "world")
+                self.assertIn("Timed out waiting for file lock", str(ctx.exception))
+            finally:
+                fcntl.flock(holder.fileno(), fcntl.LOCK_UN)
+
+        sub = self.workspace / "sub"
+        sub.mkdir()
+        (sub / "hit.py").write_text("target_symbol = 42\n", encoding="utf-8")
+        non_norm = f"{sub}/../sub"
+        res = await tools["grep"]("target_symbol", non_norm, include="*.py")
+        self.assertEqual(res["total"], 1)
+        self.assertEqual(repr(tools["read"]), "<repl tool 'read'>")
 
 
 

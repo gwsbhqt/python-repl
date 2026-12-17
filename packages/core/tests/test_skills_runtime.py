@@ -405,11 +405,50 @@ class SkillsImportGuardTests(unittest.TestCase):
         )
         (pre_dir / "src" / "populated_later" / "__init__.py").write_text("VALUE = 7\n", encoding="utf-8")
 
+        # list() alone detects files added inside an already-existing skill subdir.
+        listed_after = [r["name"] for r in asyncio.run(ns.list())]
+        self.assertIn("populated-later", listed_after)
         doc = asyncio.run(ns.describe("populated-later"))
         self.assertIn("# pop", doc["documentation"])
         self.assertEqual(asyncio.run(ns.ensure("populated-later"))["status"], "ready")
         self.assertEqual(ns.populated_later.VALUE, 7)
         self.assertEqual(asyncio.run(ns.reload("populated-later"))["status"], "reloaded")
+
+    def test_mid_session_project_skill_and_reload_recovers_document_error_and_preps_deps(self) -> None:
+        repo = self.root / "live-repo"
+        (repo / ".git").mkdir(parents=True)
+        orig_cwd = Path.cwd()
+        self.addCleanup(os.chdir, orig_cwd)
+        os.chdir(repo)
+
+        prep_calls: list[Path] = []
+
+        async def fake_prep(directory: Path) -> dict:
+            prep_calls.append(directory)
+            return {"status": "ready", "changed": [], "stale": []}
+
+        ns = _SkillsNamespace(project_roots=[Path(".agents") / "skills"], prepare_dependencies=fake_prep)
+        preload(ns, [])
+        self.assertEqual(asyncio.run(ns.list()), [])
+
+        # Create a project skill mid-session inside the ALREADY-scanned repo with broken frontmatter.
+        skill = repo / ".agents" / "skills" / "mid-skill"
+        (skill / "src" / "mid_skill").mkdir(parents=True)
+        (skill / "SKILL.md").write_text("---\nname: mid-skill\n---\nmissing description\n", encoding="utf-8")
+        (skill / "src" / "mid_skill" / "__init__.py").write_text("VAL = 'ok'\n", encoding="utf-8")
+
+        rows = asyncio.run(ns.list())
+        self.assertEqual([(r["name"], r["status"]) for r in rows], [("mid-skill", "failed")])
+
+        # Fix SKILL.md and call reload() -> clears document_error, runs prepare_dependencies, and binds module.
+        (skill / "SKILL.md").write_text(
+            "---\nname: mid-skill\ndescription: Fixed mid-session\n---\n# fixed\n",
+            encoding="utf-8",
+        )
+        reloaded = asyncio.run(ns.reload("mid-skill"))
+        self.assertEqual(reloaded["status"], "reloaded", reloaded)
+        self.assertEqual(ns.mid_skill.VAL, "ok")
+        self.assertTrue(any(p.resolve() == skill.resolve() for p in prep_calls))
 
 
 if __name__ == "__main__":

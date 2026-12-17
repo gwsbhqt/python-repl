@@ -26,6 +26,7 @@ from .builtin_edit import (
     edit_many_impl,
 )
 from .builtin_fs import (
+    _LOCK_TIMEOUT_SECONDS,
     _OPTIONS,
     _POSITIONAL,
     _fold_arguments,
@@ -36,6 +37,7 @@ from .builtin_fs import (
     _try_lock,
     _write_impl,
 )
+from .file_guard import FileStamp, FileStampTracker
 from .builtin_results import (
     ToolCallError,
     _BASH_MAX_BYTES,
@@ -119,9 +121,9 @@ BUILTIN_TOOL_NAMES = frozenset(_IMPLS)
 
 
 class BuiltinTool:
-    """Awaitable top-level helper matching DSH's positional/dict/keyword call contract."""
+    """Awaitable top-level helper accepting positional, dict, or keyword call forms."""
 
-    __slots__ = ("_name", "__name__", "_doc", "_capture_dir", "_skills_ns")
+    __slots__ = ("_name", "__name__", "_doc", "_capture_dir", "_skills_ns", "_file_guard")
 
     def __init__(
         self,
@@ -130,10 +132,12 @@ class BuiltinTool:
         *,
         capture_dir: Path | None = None,
         skills_ns: Any = None,
+        file_guard: FileStampTracker | None = None,
     ) -> None:
         self._name = name
         self._capture_dir = capture_dir.absolute() if capture_dir is not None else None
         self._skills_ns = skills_ns
+        self._file_guard = file_guard
         self.__name__ = name
         self._doc = doc
 
@@ -148,19 +152,40 @@ class BuiltinTool:
             skills_ns = getattr(self, "_skills_ns", None)
             if directory is not None or skills_ns is not None:
                 return _bash_impl(payload, capture_dir=directory, skills_ns=skills_ns)
+        if self._name in ("read", "write", "edit"):
+            guard = getattr(self, "_file_guard", None)
+            if guard is not None:
+                return _IMPLS[self._name](payload, file_guard=guard)
         return _IMPLS[self._name](payload)
 
     def __repr__(self) -> str:
-        return f"<agy repl tool {self._name!r}>"
+        return f"<repl tool {self._name!r}>"
 
 
-def create_builtin_tools(*, capture_dir: Path | None = None, skills_ns: Any = None) -> dict[str, Any]:
-    """Build the six shortcuts with an optional session directory for complete Bash streams."""
+def create_builtin_tools(
+    *,
+    capture_dir: Path | None = None,
+    skills_ns: Any = None,
+    file_guard: FileStampTracker | None = None,
+) -> dict[str, Any]:
+    """Build the six shortcuts with optional session capture directory, skills namespace, and file guard."""
     return {
-        "read": BuiltinTool("read", "await read(path, *, offset=1, limit=2000, allow_cli_doc=False) -> numbered lines and .text for this page"),
-        "write": BuiltinTool("write", "await write(path, content) -> UTF-8 create/update receipt with before and after"),
-        "edit": BuiltinTool("edit", "await edit(path, old_string, new_string, *, replace_all=False) "
-                                    "or await edit(path, edits=[{'old_string': ..., 'new_string': ...}]) -> literal changes, checked before writing"),
+        "read": BuiltinTool(
+            "read",
+            "await read(path, *, offset=1, limit=2000) -> numbered lines and .text for this page",
+            file_guard=file_guard,
+        ),
+        "write": BuiltinTool(
+            "write",
+            "await write(path, content, *, force=False) -> UTF-8 create/update receipt with before and after",
+            file_guard=file_guard,
+        ),
+        "edit": BuiltinTool(
+            "edit",
+            "await edit(path, old_string, new_string, *, replace_all=False, force=False) "
+            "or await edit(path, edits=[{'old_string': ..., 'new_string': ...}], *, force=False) -> literal changes, checked before writing",
+            file_guard=file_guard,
+        ),
         "bash": BuiltinTool("bash", "await bash(command, description=None, *, workdir=None, stdin=None, "
                                     "timeoutMs=None, env=None, allow_skill_cli=False) -> foreground result; a timeout stops the local "
                                     "process group (cwd and timeout_ms are aliases)", capture_dir=capture_dir, skills_ns=skills_ns),

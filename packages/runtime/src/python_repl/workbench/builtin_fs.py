@@ -4,14 +4,18 @@ from __future__ import annotations
 
 import asyncio
 import fcntl
+import hashlib
+import io
 import os
 import threading
+import time
 from contextlib import ExitStack
 from pathlib import Path
 from typing import Any, BinaryIO
 
 from .builtin_results import (
     ToolCallError,
+    _EDIT_MAX_BYTES,
     _MAX_READ_LIMIT,
     _READ_FAST_PATH_BYTES,
     _ReadLine,
@@ -19,7 +23,12 @@ from .builtin_results import (
     _ReadResult,
     _ToolResult,
     _WriteResult,
+    _bt_attr,
 )
+from .file_guard import FileStampTracker
+
+_RETRY = object()
+_LOCK_TIMEOUT_SECONDS = 30.0
 
 _POSITIONAL: dict[str, tuple[str, ...]] = {
     "read": ("file_path", "offset", "limit"),
@@ -32,8 +41,8 @@ _POSITIONAL: dict[str, tuple[str, ...]] = {
 
 _OPTIONS = {
     "read": {"offset", "limit", "allow_cli_doc"},
-    "write": set(),
-    "edit": {"replace_all", "edits"},
+    "write": {"force"},
+    "edit": {"replace_all", "edits", "force"},
     "bash": {"workdir", "stdin", "timeoutMs", "env", "run_in_background", "allow_skill_cli"},
     "glob": {"limit", "scope"},
     "grep": {"scope", "include", "case_sensitive", "fixed_strings", "limit"},
@@ -41,7 +50,7 @@ _OPTIONS = {
 
 
 def _fold_arguments(name: str, args: tuple[Any, ...], kwargs: dict[str, Any]) -> dict[str, Any]:
-    """Accept positional args, a single dict, or keyword args just like DSH's tool proxies."""
+    """Accept positional args, a single dict, or keyword args."""
     if not args or (len(args) == 1 and args[0] is None):
         payload: dict[str, Any] = {}
     elif len(args) == 1 and isinstance(args[0], dict):
@@ -91,7 +100,11 @@ def _resolve_path(raw: Any, tool_name: str, *, allow_missing: bool = False, abso
     return candidate
 
 
-async def _read_impl(payload: dict[str, Any]) -> _ReadResult:
+async def _read_impl(
+    payload: dict[str, Any],
+    *,
+    file_guard: FileStampTracker | None = None,
+) -> _ReadResult:
     allow_cli_doc = payload.get("allow_cli_doc", False)
     if type(allow_cli_doc) is not bool:
         raise ToolCallError("read", "allow_cli_doc must be a bool")
@@ -109,17 +122,20 @@ async def _read_impl(payload: dict[str, Any]) -> _ReadResult:
         lines = []
         total = 0
         try:
-            file_size = target.stat().st_size
-            if file_size <= _READ_FAST_PATH_BYTES:
-                with target.open(encoding="utf-8", newline="\n") as source:
-                    for total, line in enumerate(source, 1):
-                        if "\x00" in line:
-                            raise ToolCallError("read", f"Cannot read binary file: {target}")
+            with target.open("rb") as source:
+                st = os.fstat(source.fileno())
+                if st.st_size <= _READ_FAST_PATH_BYTES:
+                    raw = source.read()
+                    if b"\x00" in raw:
+                        raise ToolCallError("read", f"Cannot read binary file: {target}")
+                    decoded_all = raw.decode("utf-8")
+                    for total, line in enumerate(io.StringIO(decoded_all, newline="\n"), 1):
                         if offset <= total < offset + limit:
                             text = line.removesuffix("\n").removesuffix("\r") if line.endswith("\n") else line
                             lines.append({"number": total, "text": text})
-            else:
-                with target.open("rb") as source:
+                    if file_guard is not None:
+                        file_guard.record_stat(target, st, sha256=hashlib.sha256(raw).hexdigest())
+                else:
                     if b"\x00" in source.read(8192):
                         raise ToolCallError("read", f"Cannot read binary file: {target}")
                     source.seek(0)
@@ -147,6 +163,8 @@ async def _read_impl(payload: dict[str, Any]) -> _ReadResult:
                             trailing_nonempty = True
                         if trailing_nonempty and not last_chunk_nl:
                             total += 1
+                    if file_guard is not None:
+                        file_guard.record_stat(target, st)
         except (OSError, UnicodeError) as exc:
             raise ToolCallError("read", f"Failed to read {target} as UTF-8: {exc}") from None
         if offset > max(total, 1):
@@ -166,12 +184,14 @@ def _try_lock(fd: int) -> bool:
         return False
 
 
-async def _mutate_file(target: Path, tool: str, action, *, create: bool = False):
+async def _mutate_file(target: Path, tool: str, action, *, create: bool = False, lock_timeout: float | None = None):
     cancelled = threading.Event()
+    timeout_s = _bt_attr("_LOCK_TIMEOUT_SECONDS", _LOCK_TIMEOUT_SECONDS) if lock_timeout is None else lock_timeout
+    deadline = time.monotonic() + timeout_s if timeout_s is not None else None
 
     def attempt():
         if cancelled.is_set():
-            return None
+            return _RETRY
         if create:
             target.parent.mkdir(parents=True, exist_ok=True)
         # A newly created file must already be locked when another writer opens it.
@@ -180,7 +200,7 @@ async def _mutate_file(target: Path, tool: str, action, *, create: bool = False)
             directory = os.open(target.parent, getattr(os, "O_SEARCH", os.O_RDONLY) | os.O_DIRECTORY)
             opening.callback(os.close, directory)
             if not _try_lock(directory):
-                return None
+                return _RETRY
             created = False
             try:
                 stream = target.open("r+b")
@@ -188,22 +208,24 @@ async def _mutate_file(target: Path, tool: str, action, *, create: bool = False)
                 if not create:
                     raise
                 if cancelled.is_set():
-                    return None
+                    return _RETRY
                 try:
                     stream = target.open("x+b")
                 except FileExistsError:
-                    return None
+                    return _RETRY
                 created = True
             with stream:
                 if not _try_lock(stream.fileno()):
-                    return None
+                    return _RETRY
                 opening.close()
                 if not created and cancelled.is_set():
-                    return None
+                    return _RETRY
                 return action(stream, created)
 
     try:
-        while (result := await asyncio.to_thread(attempt)) is None:
+        while (result := await asyncio.to_thread(attempt)) is _RETRY:
+            if deadline is not None and time.monotonic() >= deadline:
+                raise ToolCallError(tool, f"Timed out waiting for file lock on {target} after {timeout_s:g}s")
             await asyncio.sleep(0.02)
         return result
     except (OSError, UnicodeError) as exc:
@@ -218,11 +240,18 @@ def _replace_contents(stream: BinaryIO, data: bytes) -> None:
     stream.truncate()
 
 
-async def _write_impl(payload: dict[str, Any]) -> _ToolResult:
+async def _write_impl(
+    payload: dict[str, Any],
+    *,
+    file_guard: FileStampTracker | None = None,
+) -> _ToolResult:
     target = _resolve_path(payload.get("file_path"), "write", allow_missing=True)
     content = payload.get("content")
     if not isinstance(content, str):
         raise ToolCallError("write", "content must be a string")
+    force = payload.get("force", False)
+    if type(force) is not bool:
+        raise ToolCallError("write", "force must be a bool")
     if target.is_dir():
         raise ToolCallError("write", f"Path is a directory: {target}")
 
@@ -231,11 +260,44 @@ async def _write_impl(payload: dict[str, Any]) -> _ToolResult:
     except UnicodeError as exc:
         raise ToolCallError("write", f"Failed to encode content as UTF-8: {exc}") from None
 
+    max_before_bytes = _bt_attr("_EDIT_MAX_BYTES", _EDIT_MAX_BYTES)
+
     def _save(stream: BinaryIO, created: bool) -> _ToolResult:
-        before = None if created else stream.read().decode("utf-8")
+        before: str | None = None
+        before_omitted = False
+        if not created:
+            st = os.fstat(stream.fileno())
+            existing_raw = stream.read(max_before_bytes + 1) if st.st_size <= max_before_bytes else None
+            if file_guard is not None:
+                file_guard.check_stat(
+                    target,
+                    st,
+                    tool="write",
+                    force=force,
+                    current_bytes=existing_raw if (existing_raw is not None and len(existing_raw) <= max_before_bytes) else None,
+                )
+            if existing_raw is not None and len(existing_raw) <= max_before_bytes and b"\x00" not in existing_raw:
+                try:
+                    before = existing_raw.decode("utf-8")
+                except UnicodeDecodeError:
+                    before_omitted = True
+            else:
+                before_omitted = True
         _replace_contents(stream, encoded)
+        stream.flush()
+        if file_guard is not None:
+            sha = hashlib.sha256(encoded).hexdigest() if len(encoded) <= _READ_FAST_PATH_BYTES else None
+            file_guard.record_fd(target, stream.fileno(), sha256=sha)
         lines = content.count("\n") + int(bool(content) and not content.endswith("\n"))
-        return _WriteResult(path=str(target), operation="create" if before is None else "update",
-                            before=before, after=content, bytes=len(encoded), lines=lines)
+        extra = {"beforeOmitted": True} if before_omitted else {}
+        return _WriteResult(
+            path=str(target),
+            operation="create" if created else "update",
+            before=before,
+            after=content,
+            bytes=len(encoded),
+            lines=lines,
+            **extra,
+        )
 
     return await _mutate_file(target, "write", _save, create=True)

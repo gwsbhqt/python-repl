@@ -333,6 +333,67 @@ class KernelClientProtocolRound3Tests(unittest.IsolatedAsyncioTestCase):
         self.assertIsInstance(err, KernelProtocolError)
         self.assertIsInstance(err, RuntimeError)
 
+    async def test_request_serializes_behind_exec_lock_and_fails_fast_when_dead(self) -> None:
+        client = KernelClient(python_exe=sys.executable, vendor_dir=Path(), compat_dir=Path())
+        client.alive = False
+        with self.assertRaisesRegex(KernelProtocolError, "Kernel is not running"):
+            await client.list_names()
+
+        client._started = True
+        with self.assertRaisesRegex(KernelProtocolError, "Kernel is not running"):
+            await client.execute("1 + 1")
+
+        # Verify _request waits on _exec_lock rather than racing an in-flight cell.
+        client.alive = True
+        await client._exec_lock.acquire()
+        req_task = asyncio.create_task(client.list_names())
+        await asyncio.sleep(0.02)
+        self.assertFalse(req_task.done())
+        client.alive = False
+        client._exec_lock.release()
+        with self.assertRaisesRegex(KernelProtocolError, "Kernel is not running"):
+            await req_task
+
+    async def test_raw_fd_and_null_id_output_routes_only_to_user_cells(self) -> None:
+        core_root = Path(__file__).resolve().parents[1]
+        client = KernelClient(
+            python_exe=sys.executable,
+            vendor_dir=core_root / "vendor" / "prime",
+            compat_dir=core_root / "src" / "python_repl_core" / "compat",
+        )
+        await client.start()
+        try:
+            user_res = await client.execute(
+                "import os, sys\n"
+                "os.write(1, b'raw-out\\n')\n"
+                "sys.stdout.buffer.write(b'buf-out\\n')\n"
+                "os.write(2, b'raw-err\\n')\n"
+                "123"
+            )
+            self.assertEqual(user_res.status, "ok")
+            self.assertIn("raw-out\n", user_res.stdout)
+            self.assertIn("buf-out\n", user_res.stdout)
+            self.assertIn("raw-err\n", user_res.stderr)
+            self.assertEqual(user_res.result, "123")
+
+            # runtime_bootstrap=True control cells must not absorb id:None raw fd writes.
+            ctrl_res = await client.execute(
+                "import os\nos.write(1, b'stray-raw\\n')\nprint('tagged-ctrl')",
+                runtime_bootstrap=True,
+            )
+            self.assertEqual(ctrl_res.status, "ok")
+            self.assertEqual(ctrl_res.stdout, "tagged-ctrl\n")
+            self.assertNotIn("stray-raw", ctrl_res.stdout)
+
+            # host_request_sync must unblock cleanly with host-unsupported error envelope.
+            host_res = await client.execute(
+                "import rlm.repl as _r\n_r.host_request_sync({'op': 'ping'})"
+            )
+            self.assertEqual(host_res.status, "ok")
+            self.assertIn("not supported", host_res.result or "")
+        finally:
+            await client.shutdown()
+
 
 if __name__ == "__main__":
     unittest.main()

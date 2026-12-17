@@ -16,10 +16,8 @@ class ManagerRecoveryTests(unittest.IsolatedAsyncioTestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.root = Path(temporary.name)
-        self.builtin = self.root / "plugin" / "skills"
         self.user = self.root / "user-skills"
         self.project = self.root / "project-skills"
-        self.enterContext(patch.object(manager_module, "_BUILTIN_SKILLS_DIR", self.builtin, create=True))
         self.manager = KernelManager(
             data_dir=self.root / "data",
             skill_roots=[self.user],
@@ -183,14 +181,7 @@ class ManagerRecoveryTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(restored["restored"]["restored"])
         self.assertEqual(restored["result"], repr(payload))
 
-    async def test_installed_plugin_supplies_missing_python_skill(self) -> None:
-        self.add_skill(self.builtin, "builtin")
-        result = await self.cell("skills.agy_use.origin")
-        self.assertEqual(result["status"], "ok", result.get("error"))
-        self.assertEqual(result["result"], repr("builtin"))
-
     async def test_configured_skill_precedence_and_same_tier_conflicts(self) -> None:
-        self.add_skill(self.builtin, "builtin")
         self.add_skill(self.user, "user")
         self.assertEqual((await self.cell("skills.agy_use.origin", kernel="user"))["result"], repr("user"))
         another_user = self.root / "another-user-root"

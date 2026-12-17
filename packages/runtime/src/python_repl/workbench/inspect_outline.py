@@ -11,6 +11,7 @@ import re
 import tomllib
 from typing import Any
 
+from .builtin_search import _is_ignored_grep_file
 from .builtin_tools import (
     ToolCallError,
     _MAX_READ_LIMIT,
@@ -18,6 +19,7 @@ from .builtin_tools import (
     _resolve_path,
     _wrap_nested,
 )
+from .file_guard import FileStampTracker
 from .inspect_read import read_many
 from .inspect_results import (
     _OutlineResult,
@@ -29,6 +31,14 @@ from .inspect_results import (
 )
 
 _MAX_OUTLINE_FILE_BYTES = 1024 * 1024
+_OUTLINE_BINARY_EXTS = frozenset({
+    ".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico", ".bmp", ".tiff", ".svgz",
+    ".pdf", ".zip", ".tar", ".gz", ".bz2", ".xz", ".7z", ".whl", ".jar",
+    ".pyc", ".pyo", ".so", ".dylib", ".dll", ".exe", ".o", ".a",
+    ".sqlite", ".sqlite3", ".db", ".bin", ".dat", ".wasm",
+    ".woff", ".woff2", ".ttf", ".otf", ".eot",
+    ".mp4", ".mov", ".avi", ".mkv", ".mp3", ".wav", ".flac", ".ogg",
+})
 _JS_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"^(?:export\s+(?:default\s+)?)?(?:abstract\s+)?class\s+([A-Za-z_$][\w$]*)(?:\s+extends\s+([^\s{]+))?"),
     re.compile(r"^(?:export\s+(?:default\s+)?)?(?:async\s+)?function\*?\s+([A-Za-z_$][\w$]*\([^)]*\))"),
@@ -142,6 +152,12 @@ def _py_signature(node: ast.FunctionDef | ast.AsyncFunctionDef) -> str:
     return f"{prefix} {node.name}({', '.join(parts)})"
 
 
+def _py_start_line(node: ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef) -> int:
+    if node.decorator_list:
+        return min(node.lineno, *(d.lineno for d in node.decorator_list))
+    return node.lineno
+
+
 def _outline_python(text: str, include_private: bool) -> list[dict[str, Any]]:
     tree = ast.parse(text)
     items: list[dict[str, Any]] = []
@@ -158,21 +174,21 @@ def _outline_python(text: str, include_private: bool) -> list[dict[str, Any]]:
                     if not include_private and child.name.startswith("_"):
                         continue
                     cdoc = _short_text(ast.get_docstring(child) or "", 64)
+                    cstart = _py_start_line(child)
                     children.append({
                         "kind": "method",
                         "name": child.name,
                         "signature": _py_signature(child),
-                        "line": child.lineno,
+                        "line": cstart,
                         "endLine": child.end_lineno or child.lineno,
                         **({"doc": cdoc} if cdoc else {}),
                     })
-                    if len(children) >= 30:
-                        break
+            start = _py_start_line(node)
             items.append({
                 "kind": "class",
                 "name": node.name,
                 "signature": sig,
-                "line": node.lineno,
+                "line": start,
                 "endLine": node.end_lineno or node.lineno,
                 **({"doc": doc} if doc else {}),
                 **({"children": children} if children else {}),
@@ -181,11 +197,12 @@ def _outline_python(text: str, include_private: bool) -> list[dict[str, Any]]:
             if not include_private and node.name.startswith("_"):
                 continue
             doc = _short_text(ast.get_docstring(node) or "", 72)
+            start = _py_start_line(node)
             items.append({
                 "kind": "func",
                 "name": node.name,
                 "signature": _py_signature(node),
-                "line": node.lineno,
+                "line": start,
                 "endLine": node.end_lineno or node.lineno,
                 **({"doc": doc} if doc else {}),
             })
@@ -209,7 +226,6 @@ def _outline_markdown(text: str) -> list[dict[str, Any]]:
                 "name": _short_text(match[2], 80),
                 "signature": f"{match[1]} {_short_text(match[2], 72)}",
                 "line": lineno,
-                "endLine": lineno,
             })
     return items
 
@@ -305,17 +321,15 @@ def _outline_structured(text: str, suffix: str) -> list[dict[str, Any]]:
         json_spans = _json_key_spans(text) if suffix == ".json" else {}
         toml_lines = _toml_key_lines(text) if suffix == ".toml" else {}
         items: list[dict[str, Any]] = []
-        for idx, (key, val) in enumerate(data.items(), 1):
-            if idx > 40:
-                break
+        for key, val in data.items():
             tname = type(val).__name__
             detail = f"{tname}({len(val)})" if isinstance(val, (dict, list, tuple, str)) else _short_val(val, 24)
             if suffix == ".json":
                 line, end_line = json_spans.get(str(key), (1, 1))
+                items.append({"kind": "key", "name": str(key), "signature": f"{key}: {detail}", "line": line, "endLine": end_line})
             else:
                 line = toml_lines.get(str(key), 1)
-                end_line = line
-            items.append({"kind": "key", "name": str(key), "signature": f"{key}: {detail}", "line": line, "endLine": end_line})
+                items.append({"kind": "key", "name": str(key), "signature": f"{key}: {detail}", "line": line})
         return items
     if isinstance(data, list):
         return [{"kind": "root", "name": "root", "signature": f"list({len(data)})", "line": 1, "endLine": 1}]
@@ -335,7 +349,7 @@ def _outline_regex(text: str, patterns: tuple[re.Pattern[str], ...], include_pri
                 name = parts[-1] if parts else sig
                 if not include_private and name.startswith("_"):
                     break
-                items.append({"kind": "decl", "name": name, "signature": sig, "line": lineno, "endLine": lineno})
+                items.append({"kind": "decl", "name": name, "signature": sig, "line": lineno})
                 break
     return items
 
@@ -361,6 +375,21 @@ def _extract_outline_file(path: Path, include_private: bool) -> list[dict[str, A
     return _outline_regex(text, (*_CODE_PATTERNS["js"], *_CODE_PATTERNS["sh"]), include_private)
 
 
+def _is_skippable_outline_file(raw_path: str) -> bool:
+    p = Path(raw_path)
+    if p.suffix.lower() in _OUTLINE_BINARY_EXTS or _is_ignored_grep_file(p.name):
+        return True
+    try:
+        if p.stat().st_size > _MAX_OUTLINE_FILE_BYTES:
+            return True
+        with p.open("rb") as src:
+            if b"\x00" in src.read(512):
+                return True
+    except OSError:
+        return False
+    return False
+
+
 async def outline(
     target: Any,
     *,
@@ -377,10 +406,13 @@ async def outline(
         if not candidate.exists():
             raise ToolCallError("outline", f"Path does not exist: {candidate}")
         if candidate.is_dir():
-            globbed = await _glob_impl({"pattern": "**/*", "path": os.fspath(candidate), "limit": max_files})
-            paths = list(globbed["paths"])
+            glob_limit = max(max_files * 4, 400)
+            globbed = await _glob_impl({"pattern": "**/*", "path": os.fspath(candidate), "limit": glob_limit})
+            raw_paths = list(globbed["paths"])
+            filtered = await asyncio.to_thread(lambda: [p for p in raw_paths if not _is_skippable_outline_file(p)])
+            paths = filtered[:max_files]
             root = globbed.get("searchPath") or str(candidate)
-            truncated = bool(globbed.get("truncated"))
+            truncated = len(filtered) > max_files or bool(globbed.get("truncated"))
         else:
             paths = [os.fspath(candidate)]
     else:
@@ -428,6 +460,7 @@ async def read_symbol(
     *,
     include_private: bool = True,
     max_lines: int = 200,
+    file_guard: FileStampTracker | None = None,
 ) -> _ReadSymbolResult:
     """Outline a file, locate a symbol by name (or Class.method), and read its body slice."""
     if not isinstance(name, str) or not name.strip():
@@ -435,7 +468,8 @@ async def read_symbol(
     if type(max_lines) is not int or max_lines < 1:
         raise ToolCallError("read_symbol", "max_lines must be a positive integer")
     capped_max = min(max_lines, _MAX_READ_LIMIT)
-    target = _resolve_path(path, "read_symbol", absolute=False)
+    raw_path = os.fspath(path) if isinstance(path, os.PathLike) else path
+    target = _resolve_path(raw_path, "read_symbol", absolute=False)
     if not target.is_file():
         raise ToolCallError("read_symbol", f"Not a file: {target}")
     try:
@@ -468,8 +502,8 @@ async def read_symbol(
     matched_meta: list[dict[str, Any]] = []
     for idx, sym, parent in matched:
         start = sym["line"]
-        end = sym.get("endLine", start)
-        if end <= start:
+        end = sym.get("endLine")
+        if end is None:
             next_line = None
             for next_sym, _ in flat[idx + 1:]:
                 if next_sym["line"] > start:
@@ -485,7 +519,7 @@ async def read_symbol(
         meta["endLine"] = end
         matched_meta.append(meta)
 
-    rm = await read_many({str(target): ranges})
+    rm = await read_many({str(target): ranges}, file_guard=file_guard)
     if rm["errors"]:
         raise ToolCallError("read_symbol", next(iter(rm["errors"].values())))
     page = rm["files"][str(target)]

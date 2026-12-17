@@ -124,6 +124,30 @@ class StorageGCTests(unittest.TestCase):
         self.assertTrue(custom_keep.exists())
         self.assertTrue(custom_db.exists())
 
+    def test_gc_storage_allows_none_disk_caps_and_ttls(self) -> None:
+        now = time.time()
+        snap, man = snapshot_paths(self.data, Path("default"))
+        snap.parent.mkdir(parents=True, exist_ok=True)
+        snap.write_bytes(b"live-snapshot")
+        man.write_text("{}", encoding="utf-8")
+
+        ov = self.data / "overflow" / "default" / "out.txt"
+        ov.parent.mkdir(parents=True, exist_ok=True)
+        ov.write_text("hello", encoding="utf-8")
+
+        report = gc_storage(
+            self.data,
+            snapshot_ttl_days=None,
+            max_snapshot_disk_bytes=None,
+            overflow_ttl_days=None,
+            max_overflow_disk_bytes=None,
+            now=now,
+        )
+        self.assertEqual(report["snapshots_deleted"], 0)
+        self.assertEqual(report["overflow_deleted"], 0)
+        self.assertTrue(snap.exists())
+        self.assertTrue(ov.exists())
+
 
 if __name__ == "__main__":
     unittest.main()

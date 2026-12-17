@@ -348,9 +348,12 @@ def publish_snapshot(pair: SnapshotPair, write_pair, committed=None, *, wait=Tru
 def write_restart_snapshot(namespace: dict, payload: str, manifest: str) -> None:
     """Run Prime's installed serializer in the original kernel without arming its EOF save."""
     from rlm import repl
+    from . import _prime_seam
 
-    result = repl._snapshot_state(namespace, payload, manifest, repl.DEFAULT_SNAPSHOT_MAX_BYTES,
-                                  repl.DEFAULT_SNAPSHOT_MAX_VARIABLE_BYTES, False)
+    result = _prime_seam.call_snapshot_state(
+        namespace, payload, manifest, repl.DEFAULT_SNAPSHOT_MAX_BYTES,
+        repl.DEFAULT_SNAPSHOT_MAX_VARIABLE_BYTES, False,
+    )
     if "error" in result:
         raise SnapshotStoreError(result["error"])
 

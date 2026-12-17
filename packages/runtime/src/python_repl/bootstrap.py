@@ -19,7 +19,8 @@ from pathlib import Path, PosixPath, PurePosixPath, PureWindowsPath, WindowsPath
 from typing import Any
 from uuid import UUID
 
-from python_repl_core import prelude, recovery_copies
+from python_repl_core import _prime_seam, prelude, recovery_copies
+from python_repl_core.packages import InstallResult as _InstallResult
 # Saved AGY objects can still refer to these original module names.
 from python_repl_core.recovery_copies import ReadCopyResult as _ReadCopyResult, SaveCopyResult as _SaveCopyResult
 from python_repl_core.introspect import (
@@ -39,7 +40,7 @@ from python_repl_core.skill_listing import SkillDoc as _SkillDoc
 from python_repl_core.skills_runtime import _SkillsNamespace, install_skills_import_guard
 
 from python_repl.workbench.builtin_tools import (
-    BUILTIN_TOOL_NAMES, _NestedList, _RESULT_DICT_TYPES, _ReadLineList, _SEARCH_DICT_TYPES,
+    BUILTIN_TOOL_NAMES, FileStampTracker, _NestedList, _RESULT_DICT_TYPES, _ReadLineList, _SEARCH_DICT_TYPES,
     _SearchList, _ToolResult, create_builtin_tools, edit_many_impl as _edit_many_impl,
     require_complete_stream,
 )
@@ -312,50 +313,47 @@ def _path_or_shadow_hint(exc: BaseException, evalue: str) -> str | None:
     return None
 
 
-def _install_skill_error_hint(prime: Any, skills_ns: Any, bindings: dict[str, Any]) -> None:
-    orig_error_event = getattr(prime, "_error_event", None)
-    if orig_error_event is None or getattr(orig_error_event, "_agy_skill_error_hint", False):
-        return
+def _install_skill_error_hint(skills_ns: Any, bindings: dict[str, Any]) -> None:
+    def make_wrapper(orig_error_event: Any) -> Any:
+        def error_event_with_hint(cell_id: str, exc: BaseException) -> dict[str, Any]:
+            event = orig_error_event(cell_id, exc)
+            try:
+                evalue = str(event.get("evalue") or "")
+                hint: str | None = None
+                if isinstance(exc, TypeError):
+                    hint = _type_error_signature_hint(exc, evalue, skills_ns, bindings)
+                elif isinstance(exc, AttributeError):
+                    hint = _attr_error_exports_hint(evalue, skills_ns)
+                if not hint:
+                    hint = _path_or_shadow_hint(exc, evalue)
+                if hint:
+                    tb_lines = event.get("traceback")
+                    if isinstance(tb_lines, list):
+                        tb_lines.append(hint + "\n")
+            except Exception:
+                pass
+            return event
 
-    def error_event_with_hint(cell_id: str, exc: BaseException) -> dict[str, Any]:
-        event = orig_error_event(cell_id, exc)
-        try:
-            evalue = str(event.get("evalue") or "")
-            hint: str | None = None
-            if isinstance(exc, TypeError):
-                hint = _type_error_signature_hint(exc, evalue, skills_ns, bindings)
-            elif isinstance(exc, AttributeError):
-                hint = _attr_error_exports_hint(evalue, skills_ns)
-            if not hint:
-                hint = _path_or_shadow_hint(exc, evalue)
-            if hint:
-                tb_lines = event.get("traceback")
-                if isinstance(tb_lines, list):
-                    tb_lines.append(hint + "\n")
-        except Exception:
-            pass
-        return event
+        return error_event_with_hint
 
-    error_event_with_hint._agy_skill_error_hint = True
-    prime._error_event = error_event_with_hint
+    _prime_seam.wrap_error_event(make_wrapper, marker_attr="_agy_skill_error_hint")
 
 
 def _install_reuse_hint(prime: Any, namespace: dict[str, Any]) -> None:
-    compile_cell = prime._compile_cell
-    if getattr(compile_cell, "_agy_reuse_hint", False):
-        return
     reported: set[str] = set()
 
-    def compile_cell_with_hint(code: str, filename: str) -> tuple[list[types.CodeType], bool]:
-        compiled = compile_cell(code, filename)
-        name = _reused_path(code, namespace, reported)
-        if name is not None:
-            reported.add(name)
-            prime.emit({REUSE_HINT_MIME: f"`{name[:80]}` already held that path at cell entry. Use it directly in later cells."})
-        return compiled
+    def make_wrapper(compile_cell: Any) -> Any:
+        def compile_cell_with_hint(code: str, filename: str) -> tuple[list[types.CodeType], bool]:
+            compiled = compile_cell(code, filename)
+            name = _reused_path(code, namespace, reported)
+            if name is not None:
+                reported.add(name)
+                prime.emit({REUSE_HINT_MIME: f"`{name[:80]}` already held that path at cell entry. Use it directly in later cells."})
+            return compiled
 
-    compile_cell_with_hint._agy_reuse_hint = True
-    prime._compile_cell = compile_cell_with_hint
+        return compile_cell_with_hint
+
+    _prime_seam.wrap_compile_cell(make_wrapper, marker_attr="_agy_reuse_hint")
 
 
 class _SnapshotSkipNames(set[str]):
@@ -554,7 +552,7 @@ class _PruneResult(_ToolResult):
 
 _LIST_TYPES: tuple[type[list], ...] = (_ReadLineList, _NestedList, _VarList, _HelperList)
 _TOOL_DICT_TYPES: tuple[type[dict], ...] = (*_RESULT_DICT_TYPES, *INSPECT_RESULT_DICT_TYPES, _PreviewResult, _PruneResult)
-_PREVIEW_DICT_TYPES: tuple[type[dict], ...] = (*_TOOL_DICT_TYPES, _ReadCopyResult, _SaveCopyResult, _SizeDict, _SkillDoc)
+_PREVIEW_DICT_TYPES: tuple[type[dict], ...] = (*_TOOL_DICT_TYPES, _InstallResult, _ReadCopyResult, _SaveCopyResult, _SizeDict, _SkillDoc)
 
 
 class _HelpText(str):
@@ -639,9 +637,16 @@ class _ReplHelper:
     save_copy, list_copies, read_copy.
     """
 
-    def __init__(self, *, kernel: str, copy_session: str | None = None) -> None:
+    def __init__(
+        self,
+        *,
+        kernel: str,
+        copy_session: str | None = None,
+        file_guard: FileStampTracker | None = None,
+    ) -> None:
         self._kernel = kernel
         self._copy_session = copy_session
+        self._file_guard = file_guard
 
     def __repr__(self) -> str:
         return (
@@ -767,23 +772,21 @@ class _ReplHelper:
         sys.modules["__main__"].__dict__[name] = _ORIGINAL_BINDINGS[name]
         return {"restored": name}
 
-    async def install(self, *specs: str, upgrade: bool = False, timeout: float | None = 900) -> dict[str, Any]:
+    async def install(self, *specs: str, upgrade: bool = False, timeout: float | None = 900) -> _InstallResult:
         """Install analysis libraries in the plugin environment and refresh the running kernel."""
         from python_repl_core import packages
 
         environment, constraints = _launcher_environment()
         if environment is None:
             raise RuntimeError("repl.install requires the workbench launcher and its PLUGIN_DATA/venv environment")
-        result = dict(await packages.install(list(specs), upgrade=upgrade, timeout=timeout, constraints=constraints))
+        result = await packages.install(list(specs), upgrade=upgrade, timeout=timeout, constraints=constraints)
         if result["stale"]:
-            result["next_step"] = _restart_step()
+            result["next_step"] = _restart_step(self._kernel)
         return result
 
     def vars(self, query: str = "") -> list[str]:
         """Synchronous (no await): find user-defined names containing query without displaying values (await also works)."""
-        from rlm import repl as prime
-
-        return _VarList(name for name in prime._list_names(vars(sys.modules["__main__"])) if query in name)
+        return _VarList(name for name in _prime_seam.list_user_names(vars(sys.modules["__main__"])) if query in name)
 
     def prune(
         self,
@@ -793,8 +796,6 @@ class _ReplHelper:
         dry_run: bool = False,
     ) -> _PruneResult:
         """Sync or await: drop scratch (`_` prefix by default), prefixed, explicit, or unlisted user variables."""
-        from rlm import repl as prime
-
         for name in names:
             if not isinstance(name, str):
                 raise TypeError(f"prune variable names must be strings, got {type(name).__name__}")
@@ -812,7 +813,7 @@ class _ReplHelper:
             keep_set = set(keep_list)
 
         ns = vars(sys.modules["__main__"])
-        user_names = prime._list_names(ns)
+        user_names = _prime_seam.list_user_names(ns)
         user_set = set(user_names)
 
         if names:
@@ -856,18 +857,32 @@ class _ReplHelper:
         offset: int = 1,
         limit: int = 200,
         concurrency: int = 16,
+        max_files: int = 200,
     ) -> dict[str, Any]:
         """Async (await): read multiple files concurrently from paths, glob/grep result, or {path: (start, end) | [(start, end), ...]}."""
-        return await _read_many_impl(paths, offset=offset, limit=limit, concurrency=concurrency)
+        return await _read_many_impl(
+            paths,
+            offset=offset,
+            limit=limit,
+            concurrency=concurrency,
+            max_files=max_files,
+            file_guard=self._file_guard,
+        )
 
     async def edit_many(
         self,
         edits: Any,
         *,
         best_effort: bool = False,
+        force: bool = False,
     ) -> dict[str, Any]:
         """Async (await): validate and apply multi-file edits atomically (all-or-nothing unless best_effort=True)."""
-        return await _edit_many_impl(edits, best_effort=best_effort)
+        return await _edit_many_impl(
+            edits,
+            best_effort=best_effort,
+            force=force,
+            file_guard=self._file_guard,
+        )
 
     async def outline(
         self,
@@ -888,7 +903,13 @@ class _ReplHelper:
         max_lines: int = 200,
     ) -> dict[str, Any]:
         """Async (await): locate a symbol via outline and read its body slice."""
-        return await _read_symbol_impl(path, name, include_private=include_private, max_lines=max_lines)
+        return await _read_symbol_impl(
+            path,
+            name,
+            include_private=include_private,
+            max_lines=max_lines,
+            file_guard=self._file_guard,
+        )
 
     def profile(
         self,
@@ -946,13 +967,15 @@ def install_antigravity_surface(
     selected = skills_ns._register_all(skill_entries)
     install_skills_import_guard(ns, skills_ns)
 
+    file_guard = FileStampTracker()
     tools_surface = create_builtin_tools(
         capture_dir=Path(capture_dir) if capture_dir else None,
         skills_ns=skills_ns,
+        file_guard=file_guard,
     )
     bindings: dict[str, Any] = {
         "skills": skills_ns,
-        "repl": _ReplHelper(kernel=kernel, copy_session=copy_session),
+        "repl": _ReplHelper(kernel=kernel, copy_session=copy_session, file_guard=file_guard),
         "asyncio": asyncio,
         **tools_surface,
     }
@@ -961,10 +984,10 @@ def install_antigravity_surface(
     ns.update(bindings)
     prelude.install(ns)
     _install_reuse_hint(prime, ns)
-    _install_skill_error_hint(prime, skills_ns, bindings)
-    fixed_names = prime._ALWAYS_SKIP.difference(SNAPSHOT_BUILTINS) | {"skills", "repl"}
-    prime._ALWAYS_SKIP = _SnapshotSkipNames(fixed_names, ns)
+    _install_skill_error_hint(skills_ns, bindings)
+    fixed_names = _prime_seam.get_always_skip().difference(SNAPSHOT_BUILTINS) | {"skills", "repl"}
+    _prime_seam.set_always_skip(_SnapshotSkipNames(fixed_names, ns))
     # Old snapshots may contain user functions with names that later became built-ins.
-    prime._RESTORE_SKIP.update({"skills", "repl"})
+    _prime_seam.update_restore_skip({"skills", "repl"})
 
     return selected

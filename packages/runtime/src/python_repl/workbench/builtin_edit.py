@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import difflib
+import hashlib
 import os
 import re
 from pathlib import Path
@@ -16,10 +17,12 @@ from .builtin_results import (
     _EditManyResult,
     _EditResult,
     _NestedResult,
+    _READ_FAST_PATH_BYTES,
     _ToolResult,
     _bt_attr,
     _wrap_nested,
 )
+from .file_guard import FileStamp, FileStampTracker
 
 
 def _validate_edit_hunks(
@@ -241,10 +244,17 @@ def _apply_edit_hunks(
     return text, results
 
 
-async def _edit_impl(payload: dict[str, Any]) -> _ToolResult:
+async def _edit_impl(
+    payload: dict[str, Any],
+    *,
+    file_guard: FileStampTracker | None = None,
+) -> _ToolResult:
     target = _resolve_path(payload.get("file_path"), "edit")
     if target.is_dir():
         raise ToolCallError("edit", f"Path is a directory: {target}")
+    force = payload.get("force", False)
+    if type(force) is not bool:
+        raise ToolCallError("edit", "force must be a bool")
 
     raw_edits = payload.get("edits")
     if (
@@ -272,9 +282,23 @@ async def _edit_impl(payload: dict[str, Any]) -> _ToolResult:
     mutate = _bt_attr("_mutate_file", _mutate_file)
 
     def _apply(stream: BinaryIO, _created: bool) -> _ToolResult:
-        original = _read_editable_text(stream.read(_EDIT_MAX_BYTES + 1), target)
+        raw_bytes = stream.read(_EDIT_MAX_BYTES + 1)
+        if file_guard is not None:
+            file_guard.check_fd(
+                target,
+                stream.fileno(),
+                tool="edit",
+                force=force,
+                current_bytes=raw_bytes if len(raw_bytes) <= _EDIT_MAX_BYTES else None,
+            )
+        original = _read_editable_text(raw_bytes, target)
         text, results = _apply_edit_hunks(original, edits, target)
-        _replace_contents(stream, text.encode("utf-8"))
+        encoded = text.encode("utf-8")
+        _replace_contents(stream, encoded)
+        stream.flush()
+        if file_guard is not None:
+            sha = hashlib.sha256(encoded).hexdigest() if len(encoded) <= _READ_FAST_PATH_BYTES else None
+            file_guard.record_fd(target, stream.fileno(), sha256=sha)
         result = _EditResult(applied=len(results), results=_wrap_nested(results))
         if raw_edits is None:
             result.update(results[0])
@@ -363,16 +387,24 @@ def _normalize_edit_many_groups(edits: Any) -> list[tuple[str, list[dict[str, An
     return list(grouped.values())
 
 
-async def edit_many_impl(edits: Any, *, best_effort: bool = False) -> _EditManyResult:
+async def edit_many_impl(
+    edits: Any,
+    *,
+    best_effort: bool = False,
+    force: bool = False,
+    file_guard: FileStampTracker | None = None,
+) -> _EditManyResult:
     """Validate and apply multi-file edits atomically (all-or-nothing unless best_effort=True)."""
     if type(best_effort) is not bool:
         raise ToolCallError("edit_many", "best_effort must be a bool")
+    if type(force) is not bool:
+        raise ToolCallError("edit_many", "force must be a bool")
     groups = _normalize_edit_many_groups(edits)
     mutate = _bt_attr("_mutate_file", _mutate_file)
 
     # Phase 1: pre-flight dry-run validation across every target file before touching disk.
-    def _preflight() -> tuple[list[tuple[str, Path, list[dict[str, Any]]]], dict[str, str]]:
-        ready: list[tuple[str, Path, list[dict[str, Any]]]] = []
+    def _preflight() -> tuple[list[tuple[str, Path, list[dict[str, Any]], FileStamp | None]], dict[str, str]]:
+        ready: list[tuple[str, Path, list[dict[str, Any]], FileStamp | None]] = []
         errs: dict[str, str] = {}
         for display_path, hunks in groups:
             try:
@@ -382,14 +414,32 @@ async def edit_many_impl(edits: Any, *, best_effort: bool = False) -> _EditManyR
                 if not os.access(target, os.W_OK):
                     raise ToolCallError("edit_many", f"File is not writable: {target}")
                 with target.open("rb") as src:
-                    original = _read_editable_text(src.read(_EDIT_MAX_BYTES + 1), target, tool_name="edit_many")
+                    st = os.fstat(src.fileno())
+                    raw_bytes = src.read(_EDIT_MAX_BYTES + 1)
+                if file_guard is not None:
+                    file_guard.check_stat(
+                        target,
+                        st,
+                        tool="edit_many",
+                        force=force,
+                        current_bytes=raw_bytes if len(raw_bytes) <= _EDIT_MAX_BYTES else None,
+                    )
+                original = _read_editable_text(raw_bytes, target, tool_name="edit_many")
                 _apply_edit_hunks(original, hunks, target, tool_name="edit_many")
+                baseline = (
+                    FileStampTracker.from_stat(
+                        st,
+                        sha256=hashlib.sha256(raw_bytes).hexdigest() if len(raw_bytes) <= _READ_FAST_PATH_BYTES else None,
+                    )
+                    if file_guard is not None
+                    else None
+                )
             except ToolCallError as exc:
                 errs[display_path] = str(exc)
             except OSError as exc:
                 errs[display_path] = f"Cannot read {display_path}: {exc}"
             else:
-                ready.append((display_path, target, hunks))
+                ready.append((display_path, target, hunks, baseline))
         return ready, errs
 
     ready, errors = await asyncio.to_thread(_preflight)
@@ -403,11 +453,33 @@ async def edit_many_impl(edits: Any, *, best_effort: bool = False) -> _EditManyR
     # Phase 2: commit each validated file under flock, re-checking hunks against live contents.
     applied_files: dict[str, _EditResult] = {}
     committed_targets: list[tuple[str, Path, str]] = []
-    for display_path, target, hunks in ready:
-        def _commit(stream: BinaryIO, _created: bool, *, _target: Path = target, _hunks: list[dict[str, Any]] = hunks) -> _EditResult:
-            original = _read_editable_text(stream.read(_EDIT_MAX_BYTES + 1), _target, tool_name="edit_many")
+    for display_path, target, hunks, baseline in ready:
+        def _commit(
+            stream: BinaryIO,
+            _created: bool,
+            *,
+            _target: Path = target,
+            _hunks: list[dict[str, Any]] = hunks,
+            _baseline: FileStamp | None = baseline,
+        ) -> _EditResult:
+            raw_bytes = stream.read(_EDIT_MAX_BYTES + 1)
+            if file_guard is not None:
+                file_guard.check_fd(
+                    _target,
+                    stream.fileno(),
+                    tool="edit_many",
+                    force=force,
+                    current_bytes=raw_bytes if len(raw_bytes) <= _EDIT_MAX_BYTES else None,
+                    baseline=_baseline,
+                )
+            original = _read_editable_text(raw_bytes, _target, tool_name="edit_many")
             text, results = _apply_edit_hunks(original, _hunks, _target, tool_name="edit_many")
-            _replace_contents(stream, text.encode("utf-8"))
+            encoded = text.encode("utf-8")
+            _replace_contents(stream, encoded)
+            stream.flush()
+            if file_guard is not None:
+                sha = hashlib.sha256(encoded).hexdigest() if len(encoded) <= _READ_FAST_PATH_BYTES else None
+                file_guard.record_fd(_target, stream.fileno(), sha256=sha)
             return _EditResult(applied=len(results), results=_wrap_nested(results))
 
         try:
@@ -418,8 +490,18 @@ async def edit_many_impl(edits: Any, *, best_effort: bool = False) -> _EditManyR
             if not best_effort:
                 rollback_errors: list[str] = []
                 for prev_display, prev_target, prev_before in reversed(committed_targets):
-                    def _restore(stream: BinaryIO, _created: bool, *, _data: bytes = prev_before.encode("utf-8")) -> bool:
+                    def _restore(
+                        stream: BinaryIO,
+                        _created: bool,
+                        *,
+                        _data: bytes = prev_before.encode("utf-8"),
+                        _prev_target: Path = prev_target,
+                    ) -> bool:
                         _replace_contents(stream, _data)
+                        stream.flush()
+                        if file_guard is not None:
+                            sha = hashlib.sha256(_data).hexdigest() if len(_data) <= _READ_FAST_PATH_BYTES else None
+                            file_guard.record_fd(_prev_target, stream.fileno(), sha256=sha)
                         return True
                     try:
                         await mutate(prev_target, "edit_many", _restore)

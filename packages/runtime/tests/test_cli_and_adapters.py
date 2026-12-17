@@ -23,6 +23,7 @@ class CliAndAdaptersTests(unittest.IsolatedAsyncioTestCase):
             proc = subprocess.run([sys.executable, "-m", "python_repl.cli", "doctor"], capture_output=True, text=True, env=env, check=True)
             info = json.loads(proc.stdout)
             self.assertIn("vendor_dir", info)
+            self.assertIn("uv", info)
             self.assertFalse(info["guard_policy_exists"])
         self.assertTrue((REPO_ROOT / "adapters/pi/package.json").is_file())
         self.assertTrue((REPO_ROOT / "adapters/pi/index.ts").is_file())
@@ -31,6 +32,16 @@ class CliAndAdaptersTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue((REPO_ROOT / "adapters/agy/hooks.json").is_file())
         self.assertTrue((REPO_ROOT / "adapters/agy/scripts/start_mcp.sh").is_file())
         self.assertEqual(sorted(p.name for p in (REPO_ROOT / "adapters").iterdir() if p.is_dir()), ["agy", "pi"])
+
+    def test_proxy_subcommand_forwards_flags_like_conversation(self) -> None:
+        from unittest.mock import patch
+        from python_repl import cli
+
+        captured: list[list[str]] = []
+        with patch.object(cli, "_cmd_proxy", side_effect=lambda extra: (captured.append(extra), 0)[1]):
+            self.assertEqual(cli.main(["proxy", "--conversation"]), 0)
+            self.assertEqual(cli.main(["proxy", "--", "--conversation", "--extra"]), 0)
+        self.assertEqual(captured, [["--conversation"], ["--conversation", "--extra"]])
 
     async def test_standalone_mcp_cli_persists_state_with_explicit_kernel(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

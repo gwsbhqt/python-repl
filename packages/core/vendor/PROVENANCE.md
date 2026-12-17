@@ -111,12 +111,11 @@ python_repl_core/compat/rlm/file_guard.py    →  rlm.file_guard  （我们的�
 
 ## 运行时改动与依赖上游模块的地方
 
-vendor 文件不改，但 `python-repl` 在运行时依赖或包裹了上游模块里的这几样，升级后要确认它们还在、含义没变（`packages/core/tests/test_vendor_integration.py` 与 `idle.py` 校验这些接口）：
+vendor 文件不改，但 `python-repl` 在运行时依赖或包裹了上游模块里的内部符号，升级后要确认它们还在、签名与含义没变（`packages/core/tests/test_vendor_integration.py` 与 `idle.py` 校验这些契约）：
 
-- `rlm.repl._ALWAYS_SKIP`、`rlm.repl._RESTORE_SKIP`：`packages/runtime/src/python_repl/bootstrap.py` 把工作台内置名字加进去，快照不存、恢复不回填。
-- `rlm.repl._error_event`、`rlm.repl._compile_cell`：`packages/runtime/src/python_repl/bootstrap.py` 与 `packages/core/src/python_repl_core/panel_state.py` 包裹以提供错误提示与对象面板状态。
-- `rlm.repl._current_cell`、`rlm.repl._list_names`、`rlm.repl._handle_list_names`、`rlm.repl._last_snapshot_target`：格归属、变量列表、对象面板与快照目标标记。
-- `rlm.repl._serve` / `_handle_request`：`packages/core/src/python_repl_core/idle.py` 的 `_KERNEL_COROS` 忽略内核自身的 `_serve`、`_mcp_status_lane`、`_handle_request` 协程，避免误判空闲阻塞。
+- `packages/core/src/python_repl_core/_prime_seam.py`：统一收口跨模块访问的私有符号（`_ALWAYS_SKIP`、`_RESTORE_SKIP`、`_error_event`、`_compile_cell`、`_list_names`、`_last_snapshot_target`、`_snapshot_state`），供 `bootstrap.py`、`manager.py`、`recovery_copies.py`、`snapshot_store.py` 使用。
+- `packages/core/src/python_repl_core/snapshot_names.py`：包裹快照序列化与恢复链路（`_SNAPSHOT_MAGIC`、`_read_snapshot_records`、`_snapshot_unpickler`、`_safe_str`、`_snapshot_state`、`_restore_state`、`_revive_with_live_globals`、`_ALWAYS_SKIP`、`_RestoredFileStub`、`_last_snapshot_target`、`_list_names`）。
+- `packages/core/src/python_repl_core/idle.py`：`_KERNEL_COROS` 忽略内核自身的 `_serve`、`_mcp_status_lane`、`_handle_request` 协程，避免误判空闲阻塞（由 `test_vendor_integration.py` 对 `repl.py` 的 `create_task` 做 AST 契约校验）。
 
 ## 升级策略
 

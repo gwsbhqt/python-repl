@@ -215,6 +215,7 @@ def list_copies(location: str | Path | None) -> list[str]:
 
 def save(location: str | Path | None, names: tuple[str, ...], *, archived=(), protected: bool = False) -> dict:
     import rlm.repl as prime
+    from . import _prime_seam
 
     if not names or any(type(name) is not str or not name for name in names):
         raise TypeError(
@@ -225,8 +226,10 @@ def save(location: str | Path | None, names: tuple[str, ...], *, archived=(), pr
     namespace = sys.modules["__main__"].__dict__
     selected = {}
     skipped = []
+    always_skip = _prime_seam.get_always_skip()
+    restore_skip = _prime_seam.get_restore_skip()
     for name in dict.fromkeys(names):
-        if name == "_" or name.startswith("__") or name in prime._ALWAYS_SKIP or name in prime._RESTORE_SKIP:
+        if name == "_" or name.startswith("__") or name in always_skip or name in restore_skip:
             reason = "reserved kernel name"
         elif name in namespace:
             if namespace[name] is not namespace and namespace[name] is not sys.modules["__main__"]:
@@ -248,7 +251,7 @@ def save(location: str | Path | None, names: tuple[str, ...], *, archived=(), pr
     with tempfile.TemporaryDirectory(prefix=".writing-", dir=root) as tmp:
         staging = Path(tmp)
         manifest_path = staging / _MANIFEST
-        result = prime._snapshot_state(
+        result = _prime_seam.call_snapshot_state(
             selected, str(staging / _PAYLOAD), str(manifest_path), prime.DEFAULT_SNAPSHOT_MAX_BYTES,
             prime.DEFAULT_SNAPSHOT_MAX_VARIABLE_BYTES, prune_oversized=False,
         )

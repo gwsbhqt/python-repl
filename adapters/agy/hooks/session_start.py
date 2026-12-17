@@ -41,7 +41,11 @@ def _default_data_dir() -> Path:
 
 
 def _data_dir() -> Path:
-    env_dir = os.environ.get("PLUGIN_DATA") or os.environ.get("AGY_PYTHON_REPL_DATA")
+    env_dir = (
+        os.environ.get("PLUGIN_DATA")
+        or os.environ.get("AGY_PYTHON_REPL_DATA")
+        or os.environ.get("PYTHON_REPL_DATA_DIR")
+    )
     if env_dir:
         return Path(env_dir).expanduser()
     return _default_data_dir()
@@ -76,8 +80,10 @@ def _claim_guidance(data: Path, conversation: str, _skills_msg: str = "") -> boo
     return True
 
 
+_BUILTIN_TOOL_NAMES = frozenset({"read", "write", "edit", "bash", "glob", "grep"})
+
+
 def _snapshot_hint(data: Path, conversation: str) -> str:
-    from python_repl.workbench.builtin_tools import BUILTIN_TOOL_NAMES
     from python_repl.snapshot_paths import kernel_identity, snapshot_paths
     from python_repl_core.snapshot_store import open_snapshot, read_manifest
 
@@ -101,7 +107,7 @@ def _snapshot_hint(data: Path, conversation: str) -> str:
         msg += f" Saved variables include {preview_names}{more}."
         if len(saved_names) >= 40:
             msg += " Use repl.prune(keep=[...]) to drop unneeded scratch variables."
-        shadowed = sorted(name for name in saved_names if isinstance(name, str) and name in BUILTIN_TOOL_NAMES)
+        shadowed = sorted(name for name in saved_names if isinstance(name, str) and name in _BUILTIN_TOOL_NAMES)
         if shadowed:
             msg += (
                 f" Saved names match built-in helpers ({', '.join(shadowed)}). The first restore receipt will"
@@ -131,9 +137,6 @@ def main() -> None:
         print("{}")
         return
 
-    src_dir = str(_PLUGIN_ROOT / "src")
-    if src_dir not in sys.path:
-        sys.path.insert(0, src_dir)
     skills_msg = _skills_guidance(fast_ws)
 
     from agy_adapter.session_routing import record_workspace, resolve_workspace

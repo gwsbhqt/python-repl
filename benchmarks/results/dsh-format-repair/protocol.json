@@ -1,7 +1,7 @@
 {
   "scope": "dsh-format-repair",
   "formal_comparison": false,
-  "model": "magpie/group/deepseek-v4.1-flash",
+  "model": "provider/group/deepseek-v4.1-flash",
   "seed": 234942809,
   "host": {
     "version": "0.2.2-rc.5",

@@ -27,7 +27,8 @@ from python_repl_core.snapshot_store import (
     try_publish_prepared_snapshot,
 )
 from python_repl_core.storage_gc import (
-    DEFAULT_LOCK_TTL_DAYS, DEFAULT_OVERFLOW_TTL_DAYS, DEFAULT_SNAPSHOT_TTL_DAYS, StateDirRule,
+    DEFAULT_LOCK_TTL_DAYS, DEFAULT_MAX_OVERFLOW_DISK_BYTES, DEFAULT_MAX_SNAPSHOT_DISK_BYTES,
+    DEFAULT_OVERFLOW_TTL_DAYS, DEFAULT_SNAPSHOT_TTL_DAYS, StateDirRule,
     delete_snapshot_files as core_delete_snapshot_files, gc_storage as core_gc_storage,
     snapshot_disk_usage as core_snapshot_disk_usage, try_lock_storage as core_try_lock_storage,
 )
@@ -38,7 +39,6 @@ from .manager_models import (
     CellHistoryEntry,
     ManagedKernel,
     _BOOTSTRAP_REPORT_MIME,
-    _BUILTIN_SKILLS_DIR,
     _CONTROL_TIMEOUT_SECONDS,
     _HISTORY_CAPACITY,
     _IDLE_BLOCKERS_MIME,
@@ -89,9 +89,10 @@ class KernelManager:
         auto_snapshot_debounce_s: float = 15.0,
         idle_timeout_s: float | None = 1800.0,
         snapshot_ttl_days: float | None = DEFAULT_SNAPSHOT_TTL_DAYS,
-        max_snapshot_disk_bytes: int | None = None,
+        max_snapshot_disk_bytes: int | None = DEFAULT_MAX_SNAPSHOT_DISK_BYTES,
         overflow_ttl_days: float | None = DEFAULT_OVERFLOW_TTL_DAYS,
-        max_overflow_disk_bytes: int | None = None,
+        max_overflow_disk_bytes: int | None = DEFAULT_MAX_OVERFLOW_DISK_BYTES,
+        recovery_ttl_days: float | None = DEFAULT_SNAPSHOT_TTL_DAYS,
         lock_ttl_days: float = DEFAULT_LOCK_TTL_DAYS,
         routing_ttl_days: float = 14.0,
     ) -> None:
@@ -117,6 +118,7 @@ class KernelManager:
         self.max_snapshot_disk_bytes = max_snapshot_disk_bytes
         self.overflow_ttl_days = overflow_ttl_days
         self.max_overflow_disk_bytes = max_overflow_disk_bytes
+        self.recovery_ttl_days = recovery_ttl_days
         self.lock_ttl_days = lock_ttl_days
         self.routing_ttl_days = routing_ttl_days
 
@@ -243,11 +245,6 @@ class KernelManager:
         else:
             entries = discover_python_skills(
                 skill_roots=self.skill_roots, project_roots=self.project_skill_roots, cwd=work_dir
-            )
-            configured = {entry.import_name for entry in entries}
-            entries.extend(
-                entry for entry in discover_python_skills(skill_roots=[_BUILTIN_SKILLS_DIR])
-                if entry.import_name not in configured
             )
             entries = [replace(entry, source_root=os.path.realpath(entry.source_root)) for entry in entries]
         ownership_fd = ownership.fileno()
@@ -579,7 +576,10 @@ class KernelManager:
             try:
                 requested = cwd.resolve(strict=True) if cwd is not None else original.cwd
                 # A crash during a refused restart must not flush unverified variables to the public pair.
-                prepare = "__import__('rlm.repl', fromlist=['_last_snapshot_target'])._last_snapshot_target = None"
+                prepare = (
+                    "__import__('python_repl_core._prime_seam', fromlist=['clear_last_snapshot_target'])"
+                    ".clear_last_snapshot_target()"
+                )
                 if requested is not None and requested != original.cwd:
                     if not requested.is_dir():
                         raise NotADirectoryError(requested)
@@ -715,9 +715,14 @@ class KernelManager:
                 # Cancellation may release the asyncio lock while another process still has a read open.
                 # The worker retains ownership until it has removed this kernel's files.
                 try:
-                    await asyncio.shield(asyncio.to_thread(clear_snapshot))
+                    worker = asyncio.create_task(asyncio.to_thread(clear_snapshot))
                 except BaseException:
                     ownership.close()
+                    raise
+                try:
+                    await asyncio.shield(worker)
+                except asyncio.CancelledError:
+                    worker.add_done_callback(lambda task: None if task.cancelled() else task.exception())
                     raise
                 return {"kernel": key, "status": "reset"}
 
@@ -897,13 +902,22 @@ class KernelManager:
                     ttl_days=self.routing_ttl_days,
                     key="session-routing-workspaces",
                 ),
+                StateDirRule(
+                    path=self.data_dir / "recovery",
+                    ttl_days=self.recovery_ttl_days,
+                    recursive=True,
+                    prune_empty_dirs=True,
+                    key="recovery",
+                ),
             ),
         )
+        extra_by_dir = result["extra_by_dir"]
         return {
             "snapshots_deleted": result["snapshots_deleted"],
             "overflow_deleted": result["overflow_deleted"],
             "locks_deleted": result["locks_deleted"],
-            "routing_deleted": result["extra_deleted"],
+            "routing_deleted": extra_by_dir.get("routing-guidance", 0) + extra_by_dir.get("session-routing-workspaces", 0),
+            "recovery_deleted": extra_by_dir.get("recovery", 0),
         }
 
     def start_maintenance(self, *, idle_interval_s: float = 60.0, gc_interval_s: float = 3600.0) -> None:

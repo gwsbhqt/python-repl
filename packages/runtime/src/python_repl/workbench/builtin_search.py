@@ -252,7 +252,7 @@ async def _glob_impl(payload: dict[str, Any]) -> _GlobResult:
         errors: list[dict] = []
         candidates: list[Path] = []
         resolved_root: Path | None = None
-        async with _rg_output(cmd, errors) as names:
+        async with _rg_output(cmd, errors, tool_name="glob") as names:
             while True:
                 try:
                     entry = await names.readuntil(b"\0")
@@ -321,7 +321,7 @@ def _rg_match_span(lines_field: dict, submatches: Any, line_len: int) -> tuple[i
 
 
 @asynccontextmanager
-async def _rg_output(command: list[str], errors: list[dict]):
+async def _rg_output(command: list[str], errors: list[dict], *, tool_name: str = "grep"):
     import tempfile
 
     # Stderr must drain even when stdout is capped or the caller stops reading file names.
@@ -334,7 +334,7 @@ async def _rg_output(command: list[str], errors: list[dict]):
                 limit=_bt_attr("_GREP_MAX_BYTES", _GREP_MAX_BYTES),
             )
         except (OSError, ValueError) as exc:
-            raise ToolCallError("grep", f"Cannot start ripgrep: {exc}") from None
+            raise ToolCallError(tool_name, f"Cannot start ripgrep: {exc}") from None
         try:
             yield proc.stdout
         finally:
@@ -350,15 +350,18 @@ async def _rg_output(command: list[str], errors: list[dict]):
     for line in message.splitlines():
         error = re.fullmatch(r"rg: (.+?): (.+\(os error \d+\).*)", line)
         if not error:
-            raise ToolCallError("grep", message)
+            if stopped_early:
+                continue
+            raise ToolCallError(tool_name, message)
         errors.append({"path": error[1], "error": error[2]})
     if not stopped_early and proc.returncode not in (0, 1) and not message:
-        raise ToolCallError("grep", f"ripgrep exited with status {proc.returncode}")
+        raise ToolCallError(tool_name, f"ripgrep exited with status {proc.returncode}")
 
 
 async def _matching_file_batches(names: asyncio.StreamReader, root: Path, include: str):
     batch = []
     size = 0
+    resolved_root: Path | None = None
     while True:
         try:
             entry = await names.readuntil(b"\0")
@@ -369,7 +372,17 @@ async def _matching_file_batches(names: asyncio.StreamReader, root: Path, includ
             yield batch or [os.devnull]
             return
         path = os.fsdecode(entry[:-1])
-        if not _path_matches(Path(path).relative_to(root), include):
+        raw_path = Path(path)
+        try:
+            rel = raw_path.relative_to(root)
+        except ValueError:
+            if resolved_root is None:
+                resolved_root = root.resolve()
+            try:
+                rel = raw_path.resolve().relative_to(resolved_root)
+            except ValueError:
+                rel = raw_path
+        if not _path_matches(rel, include):
             continue
         if batch and size + len(entry) > 32 * 1024:
             yield batch

@@ -82,9 +82,9 @@
         "swarm",
         "ask_question"
       ],
-      "mcp_magpie_artifacts": [
-        "mcp_magpie-artifacts_publish_artifact",
-        "mcp_magpie-artifacts_artifact_guide"
+      "mcp_example_artifacts": [
+        "mcp_example-artifacts_publish_artifact",
+        "mcp_example-artifacts_artifact_guide"
       ],
       "antigravity_generic_mcp_client": [
         "call_mcp_tool",
