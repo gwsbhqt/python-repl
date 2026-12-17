@@ -23,10 +23,27 @@ agy_discover_uv() {
     echo "$_plugin_name requires uv. Install uv in your user bin directory, or add it to Antigravity's PATH." >&2
     exit 127
   fi
-  for _tool_dir in "${XDG_BIN_HOME:-$HOME/.local/bin}" "${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}/shims"; do
+  _mise_dir="${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}"
+  _local_bin="${XDG_BIN_HOME:-$HOME/.local/bin}"
+  for _tool_dir in /usr/local/bin /opt/homebrew/sbin /opt/homebrew/bin "$_mise_dir/shims" "$_local_bin"; do
     case ":$PATH:" in
       *":$_tool_dir:"*) ;;
       *) if [ -d "$_tool_dir" ]; then export PATH="$_tool_dir:$PATH"; fi ;;
     esac
   done
+  if command -v mise >/dev/null 2>&1; then
+    case ":$PATH:" in
+      *":$_mise_dir/installs/"*) ;;
+      *)
+        _mise_env="$(mise env -s bash 2>/dev/null || true)"
+        if [ -n "$_mise_env" ]; then
+          eval "$_mise_env"
+        fi
+        ;;
+    esac
+  fi
+  case ":$PATH:" in
+    *":$_local_bin:"*) ;;
+    *) if [ -d "$_local_bin" ]; then export PATH="$_local_bin:$PATH"; fi ;;
+  esac
 }

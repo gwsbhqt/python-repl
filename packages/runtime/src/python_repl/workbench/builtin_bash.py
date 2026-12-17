@@ -8,6 +8,7 @@ import math
 import os
 import shutil
 import signal
+import sys
 import tempfile
 from contextlib import ExitStack
 from pathlib import Path
@@ -22,6 +23,26 @@ from .builtin_results import (
     _bt_attr,
 )
 from python_repl.guards.shell import check_all_command_guards
+
+
+def _ensure_default_tool_path(env: dict[str, str]) -> None:
+    """Append missing user/Homebrew tool directories so child shells inherit mise and local CLIs."""
+    home = Path(env.get("HOME") or str(Path.home()))
+    mise_dir = env.get("MISE_DATA_DIR") or (
+        str(Path(env["XDG_DATA_HOME"]) / "mise") if env.get("XDG_DATA_HOME") else str(home / ".local/share/mise")
+    )
+    local_bin = Path(env["XDG_BIN_HOME"]) if env.get("XDG_BIN_HOME") else home / ".local/bin"
+    candidates = [str(local_bin), str(Path(mise_dir) / "shims")]
+    if sys.platform == "darwin":
+        candidates.extend(["/opt/homebrew/bin", "/usr/local/bin"])
+    parts = [p for p in env.get("PATH", "").split(os.pathsep) if p]
+    seen = set(parts)
+    for d in candidates:
+        if d not in seen and Path(d).is_dir():
+            parts.append(d)
+            seen.add(d)
+    if parts:
+        env["PATH"] = os.pathsep.join(parts)
 
 
 async def _bash_stream(source: BinaryIO, label: str, capture_dir: Path | None) -> _NestedResult:
@@ -266,14 +287,20 @@ async def _bash_impl(
 
     env = os.environ.copy()
     extra_env = payload.get("env")
+    caller_set_path = False
     if extra_env is not None:
         if not isinstance(extra_env, dict):
             raise ToolCallError("bash", "env must be a dict of environment overrides")
         for k, v in extra_env.items():
+            key = str(k)
+            if key == "PATH":
+                caller_set_path = True
             if v is None:
-                env.pop(str(k), None)
+                env.pop(key, None)
             else:
-                env[str(k)] = str(v)
+                env[key] = str(v)
+    if not caller_set_path:
+        _ensure_default_tool_path(env)
 
     guard_err = check_all_command_guards(command, cwd=work_dir, env=env)
     if guard_err:

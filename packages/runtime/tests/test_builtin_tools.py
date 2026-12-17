@@ -1571,5 +1571,30 @@ short_ok = await repl.require_complete(await bash("printf ok"))
         self.assertEqual(res["total"], 1)
         self.assertEqual(repr(tools["read"]), "<repl tool 'read'>")
 
+    async def test_bash_appends_missing_user_tool_dirs_without_clobbering_explicit_path(self) -> None:
+        fake_home = self.workspace / "fake_home"
+        local_bin = fake_home / ".local" / "bin"
+        mise_shims = fake_home / ".local" / "share" / "mise" / "shims"
+        local_bin.mkdir(parents=True)
+        mise_shims.mkdir(parents=True)
+        (mise_shims / "fake-mise-cli").write_text("#!/bin/sh\necho mise-ok\n", encoding="utf-8")
+        (mise_shims / "fake-mise-cli").chmod(0o755)
+        (local_bin / "fake-local-cli").write_text("#!/bin/sh\necho local-ok\n", encoding="utf-8")
+        (local_bin / "fake-local-cli").chmod(0o755)
+
+        tools = create_builtin_tools()
+        with patch.dict(os.environ, {"HOME": str(fake_home), "PATH": "/usr/bin:/bin"}, clear=False):
+            os.environ.pop("MISE_DATA_DIR", None)
+            os.environ.pop("XDG_DATA_HOME", None)
+            os.environ.pop("XDG_BIN_HOME", None)
+            ok = await tools["bash"]({"command": "fake-mise-cli && fake-local-cli"})
+            self.assertEqual(ok["exitCode"], 0)
+            self.assertEqual(ok["stdout"]["text"].strip().splitlines(), ["mise-ok", "local-ok"])
+            explicit = await tools["bash"]({
+                "command": "command -v fake-mise-cli || echo missing",
+                "env": {"PATH": "/usr/bin:/bin"},
+            })
+            self.assertEqual(explicit["stdout"]["text"].strip(), "missing")
+
 
 
