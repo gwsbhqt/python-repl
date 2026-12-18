@@ -260,6 +260,37 @@ class GuardPolicyMatricesTests(unittest.TestCase):
             check_all_command_guards(f"git -C {self.repo} commit --only -m 'ok' -- README.md", cwd=self.home, env=self.env)
         )
 
+    def test_nested_subshell_command_guards_and_cwd_isolation(self) -> None:
+        for blocked, expected in (
+            ("bash -c 'gh pr view 12'", "pr_status"),
+            ("sh -c 'ssh buildbox uname -a'", "remote-tool"),
+            ("zsh -lc 'gh pr view 12'", "pr_status"),
+            ("fish -lc 'gh pr view 12'", "pr_status"),
+            ("fish --command='ssh buildbox id'", "remote-tool"),
+            ("bash -eo pipefail -c 'gh pr view 12'", "pr_status"),
+            ("bash -c -- 'gh pr view 12'", "pr_status"),
+            ('''bash -c "sh -c 'gh pr view 12'"''', "pr_status"),
+            (f"bash -c 'rm -rf {self.protected}'", "protected"),
+            (f"cd {self.repo} && fish -lc 'git add -A'", "shared repo"),
+            (f"bash -c 'cd {self.tmp_sub} && ls' && git add -A", "shared repo"),
+            ('''bash -c 'echo "# raw-gh" && gh pr view 12' ''', "pr_status"),
+        ):
+            with self.subTest(blocked=blocked):
+                cwd = self.repo if blocked.startswith(f"bash -c 'cd {self.tmp_sub}") else self.home
+                err = check_all_command_guards(blocked, cwd=cwd, env=self.env)
+                self.assertIsNotNone(err, blocked)
+                self.assertIn(expected.lower(), (err or "").lower())
+
+        for allowed in (
+            "bash script.sh",
+            "fish -lc 'echo gh pr view 12'",
+            "bash -c 'gh pr view 12' # raw-gh",
+            "PYTHON_REPL_ALLOW_RAW_GH=1 bash -c 'gh pr view 12'",
+            f'git -C {self.repo} commit --only -m "bash -c \'rm -rf {self.protected}\'" -- README.md',
+        ):
+            with self.subTest(allowed=allowed):
+                self.assertIsNone(check_all_command_guards(allowed, cwd=self.home, env=self.env))
+
 
 class RedirectAndSkillGuardMatricesTests(unittest.TestCase):
     def test_skill_discovery_ignores_dotdirs_keywords_and_cli_only(self) -> None:
@@ -284,6 +315,12 @@ class RedirectAndSkillGuardMatricesTests(unittest.TestCase):
             "exec demo-tool status",
             "ENV=1 env timeout 5 /opt/bin/demo-tool run",
             "if true; then demo-tool ping; fi",
+            "bash -c 'demo-tool status'",
+            "fish -lc 'cd /tmp && demo-tool ping'",
+            "zsh -ic 'env FOO=1 /opt/bin/demo-tool run'",
+            "fish --command='demo-tool status'",
+            "bash -eo pipefail -c 'demo-tool status'",
+            '''bash -c "sh -c 'demo-tool ping'"''',
         ):
             with self.subTest(hit=hit):
                 self.assertEqual(detect_pyskill_cli_invocation(hit, cmds), ("demo-tool", "demo_tool"))
@@ -293,6 +330,8 @@ class RedirectAndSkillGuardMatricesTests(unittest.TestCase):
             "for d in /opt/skills/demo-tool /tmp/x; do echo $d; done",
             "cat <<'EOF'\ndemo-tool status\nEOF",
             "ls /opt/skills/demo-tool",
+            "bash script.sh",
+            "fish -lc 'echo demo-tool'",
         ):
             with self.subTest(miss=miss):
                 self.assertIsNone(detect_pyskill_cli_invocation(miss, cmds))

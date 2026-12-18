@@ -24,6 +24,10 @@ from .policy import (
 )
 
 WRAPPER_COMMANDS = frozenset({"builtin", "command", "env", "exec", "nice", "nohup", "time", "timeout"})
+_SUBSHELL_COMMANDS = frozenset({"sh", "bash", "zsh", "fish", "dash", "ksh", "ash", "mksh"})
+_POSIX_SHELL_VALUE_OPTS = frozenset({"-o", "+o", "--rcfile", "--init-file"})
+_FISH_VALUE_OPTS = frozenset({"-d", "--debug", "-o", "--debug-output", "-f", "--features", "-p", "--profile", "--profile-startup"})
+_MAX_SUBSHELL_DEPTH = 4
 SEGMENT_SEPS = frozenset({";", ";;", "&", "&&", "|", "||", "|&", "\n"})
 _SHELL_PREFIX_KEYWORDS = frozenset({"!", "{", "(", "if", "then", "elif", "else", "do", "while", "until"})
 _NON_COMMAND_LEADERS = frozenset({"for", "case", "select", "done", "fi", "esac", "}", ")", "in", "function"})
@@ -175,6 +179,88 @@ def unwrap_segment(tokens: list[str]) -> tuple[str, list[str]]:
             continue
         return base, tokens[i + 1 :]
     return "", []
+
+
+def extract_subshell_scripts(cmd: str, args: list[str]) -> list[str]:
+    """Extract inline command strings passed via -c / --command to nested shells."""
+    if cmd not in _SUBSHELL_COMMANDS or not args:
+        return []
+    scripts: list[str] = []
+    i = 0
+    n = len(args)
+    if cmd == "fish":
+        while i < n:
+            tok = args[i]
+            if tok == "--":
+                break
+            if tok in ("-c", "--command", "-C", "--init-command"):
+                if i + 1 < n:
+                    scripts.append(args[i + 1])
+                    i += 2
+                    continue
+                break
+            if tok.startswith("--command="):
+                scripts.append(tok.split("=", 1)[1])
+                i += 1
+                continue
+            if tok.startswith("--init-command="):
+                scripts.append(tok.split("=", 1)[1])
+                i += 1
+                continue
+            if tok in _FISH_VALUE_OPTS:
+                i += 2
+                continue
+            if tok.startswith("-") and not tok.startswith("--") and len(tok) > 1:
+                flags = tok[1:]
+                if "c" in flags or "C" in flags:
+                    if i + 1 < n:
+                        scripts.append(args[i + 1])
+                        i += 2
+                        continue
+                    break
+                i += 1
+                continue
+            break
+        return [s for s in scripts if s and s.strip()]
+
+    saw_c = False
+    while i < n:
+        tok = args[i]
+        if tok == "--":
+            i += 1
+            break
+        if tok in _POSIX_SHELL_VALUE_OPTS:
+            i += 2
+            continue
+        if tok.startswith("--"):
+            i += 1
+            continue
+        if (tok.startswith("-") or tok.startswith("+")) and len(tok) > 1:
+            flags = tok[1:]
+            if tok.startswith("-") and "c" in flags:
+                saw_c = True
+            if flags.endswith("o"):
+                i += 2
+                continue
+            i += 1
+            continue
+        break
+    if saw_c and i < n and args[i].strip():
+        scripts.append(args[i])
+    return scripts
+
+
+def iter_shell_segments_recursive(command_line: str, *, _depth: int = 0) -> list[list[str]]:
+    """Return shell segments including recursively expanded inline subshell scripts."""
+    out: list[list[str]] = []
+    for seg in split_shell_segments(command_line):
+        out.append(seg)
+        if _depth < _MAX_SUBSHELL_DEPTH:
+            cmd, args = unwrap_segment(seg)
+            if cmd in _SUBSHELL_COMMANDS:
+                for inner in extract_subshell_scripts(cmd, args):
+                    out.extend(iter_shell_segments_recursive(inner, _depth=_depth + 1))
+    return out
 
 
 def _inline_env_overrides(tokens: list[str]) -> dict[str, str]:
@@ -916,12 +1002,46 @@ def check_external_cli_substitution(
 
 
 
+def _extract_unquoted_comments(command_line: str) -> str:
+    """Collect shell # comments that appear outside single/double quotes."""
+    parts: list[str] = []
+    i = 0
+    n = len(command_line)
+    in_sq = False
+    in_dq = False
+    while i < n:
+        ch = command_line[i]
+        if ch == "\\" and not in_sq and i + 1 < n:
+            i += 2
+            continue
+        if ch == "'" and not in_dq:
+            in_sq = not in_sq
+            i += 1
+            continue
+        if ch == '"' and not in_sq:
+            in_dq = not in_dq
+            i += 1
+            continue
+        if ch == "#" and not in_sq and not in_dq and (i == 0 or command_line[i - 1].isspace()):
+            end = command_line.find("\n", i)
+            if end == -1:
+                parts.append(command_line[i:])
+                break
+            parts.append(command_line[i:end])
+            i = end + 1
+            continue
+        i += 1
+    return "\n".join(parts)
+
+
 def check_all_command_guards(
     command_line: str,
     *,
     cwd: str | Path | None = None,
     env: Mapping[str, str] | None = None,
     parsed_segments: list[tuple[str, list[str], list[str]]] | None = None,
+    _depth: int = 0,
+    _outer_bypass: str = "",
 ) -> str | None:
     """Run all hard safety guards (config-driven CLI redirects, external substitution, destructive actions, unsafe git commits)."""
     if not isinstance(command_line, str) or not command_line.strip():
@@ -938,13 +1058,41 @@ def check_all_command_guards(
     if not parsed_segments:
         return None
     policy = load_guard_policy(active_env)
-    err = check_cli_redirects(command_line, parsed_segments, policy=policy, env=active_env)
+    effective_cmd = f"{command_line}\n{_outer_bypass}" if _outer_bypass else command_line
+    err = check_cli_redirects(effective_cmd, parsed_segments, policy=policy, env=active_env)
     if err:
         return err
-    err = check_external_cli_substitution(command_line, parsed_segments, active_env, policy=policy)
+    err = check_external_cli_substitution(effective_cmd, parsed_segments, active_env, policy=policy)
     if err:
         return err
-    err = check_destructive_command(command_line, parsed_segments, cwd=work_dir, policy=policy, env=active_env)
+    err = check_destructive_command(effective_cmd, parsed_segments, cwd=work_dir, policy=policy, env=active_env)
     if err:
         return err
-    return check_unsafe_git_commit(command_line, parsed_segments, cwd=work_dir, policy=policy, env=active_env)
+    err = check_unsafe_git_commit(effective_cmd, parsed_segments, cwd=work_dir, policy=policy, env=active_env)
+    if err:
+        return err
+    if _depth >= _MAX_SUBSHELL_DEPTH:
+        return None
+    home = _home_dir(active_env)
+    cur_dir = work_dir
+    outer_comments = _extract_unquoted_comments(effective_cmd)
+    for cmd, args, raw_seg in parsed_segments:
+        cur_dir = _advance_cwd(cur_dir, cmd, args, home)
+        if cmd not in _SUBSHELL_COMMANDS:
+            continue
+        inner_scripts = extract_subshell_scripts(cmd, args)
+        if not inner_scripts:
+            continue
+        inline_env = _inline_env_overrides(raw_seg)
+        sub_env = {**active_env, **inline_env} if inline_env else active_env
+        for inner in inner_scripts:
+            sub_err = check_all_command_guards(
+                inner,
+                cwd=cur_dir,
+                env=sub_env,
+                _depth=_depth + 1,
+                _outer_bypass=outer_comments,
+            )
+            if sub_err:
+                return sub_err
+    return None

@@ -8,7 +8,7 @@ import re
 from pathlib import Path
 from typing import Sequence
 
-from .shell import split_shell_segments, unwrap_segment
+from .shell import iter_shell_segments_recursive, unwrap_segment
 
 _FRONTMATTER_RE = re.compile(r"^---\r?\n(.*?)\r?\n---(?:\r?\n|$)", re.DOTALL)
 _NAME_FIELD_RE = re.compile(r'^name:\s*(["\']?)([A-Za-z0-9][A-Za-z0-9_-]*)\1\s*$', re.MULTILINE)
@@ -106,7 +106,7 @@ def detect_pyskill_cli_invocation(command: str, skill_commands: dict[str, str]) 
     """Return (cli_name, import_name) if any shell segment invokes a discovered pyskill CLI."""
     if not command or not command.strip() or not skill_commands:
         return None
-    for seg in split_shell_segments(command):
+    for seg in iter_shell_segments_recursive(command):
         base, _args = unwrap_shell_segment(seg)
         if base and base in skill_commands:
             return base, skill_commands[base]
