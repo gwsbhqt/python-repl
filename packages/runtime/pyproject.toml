@@ -4,7 +4,7 @@ version = "0.3.0"
 description = "Persistent Python REPL workbench, guards, and MCP server for AI coding agents."
 readme = "README.md"
 requires-python = ">=3.11,<3.15"
-license = { text = "MIT" }
+license = { text = "LicenseRef-MITNC-1.0" }
 dependencies = [
     "python-repl-core",
     "mcp>=1.2.0,<2",

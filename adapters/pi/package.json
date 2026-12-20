@@ -2,7 +2,7 @@
   "name": "python-repl-pi-extension",
   "version": "0.1.0",
   "description": "Persistent Python REPL extension for Pi Coding Agent",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "engines": {
     "node": ">=22.0.0"

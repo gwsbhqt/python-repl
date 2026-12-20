@@ -3,7 +3,7 @@
   "displayName": "Python REPL",
   "version": "0.3.0",
   "description": "Persistent Prime Python kernel for stateful data analysis, snapshot recovery, and trusted Python skill execution.",
-  "license": "MIT",
+  "license": "LicenseRef-MITNC-1.0",
   "suggestedPrompts": [
     "Analyze a large log or JSON file in Python and keep only the summary in chat",
     "List available Python skills with await skills.list() and inspect their docs",

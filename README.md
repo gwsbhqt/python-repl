@@ -33,4 +33,4 @@ uv run python-repl install pi
 
 ## 许可证
 
-MIT License（见 [LICENSE](LICENSE) 与 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)）。
+MIT + NO CLAUDE License（`MITNC-1.0` / `LicenseRef-MITNC-1.0`，见 [LICENSE](LICENSE) 与 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)）。
