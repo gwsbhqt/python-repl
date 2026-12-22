@@ -174,6 +174,7 @@ class ManagedKernel:
     pending_state_loss: bool = False
     snapshot_protected: bool = False
     snapshot_warning_sent: bool = False
+    snapshot_reminder_count: int = 0
     last_skipped_digest: bytes | None = None
     reported_skip_reasons: set[str] = field(default_factory=set)
     last_snapshot_bytes: int = 0

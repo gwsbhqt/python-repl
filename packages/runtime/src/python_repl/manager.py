@@ -462,8 +462,11 @@ class KernelManager:
                 if not managed.snapshot_warning_sent:
                     out["snapshot_warning"] = _SNAPSHOT_PROTECTION_MESSAGE
                     managed.snapshot_warning_sent = True
+                    managed.snapshot_reminder_count = 0
                 else:
-                    out["snapshot_warning"] = _SNAPSHOT_PROTECTION_REMINDER
+                    managed.snapshot_reminder_count += 1
+                    if managed.snapshot_reminder_count <= 3 or (managed.snapshot_reminder_count - 3) % 20 == 0:
+                        out["snapshot_warning"] = _SNAPSHOT_PROTECTION_REMINDER
             elif self.auto_snapshot and not res.timed_out:
                 self._cancel_debounce(managed)
                 heavy = (
@@ -785,14 +788,17 @@ class KernelManager:
                     status = "error"
                     if not was_protected:
                         managed.snapshot_warning_sent = False
+                        managed.snapshot_reminder_count = 0
                 elif done.get("failed"):
                     status = "partial"
                     if not was_protected:
                         managed.snapshot_warning_sent = False
+                        managed.snapshot_reminder_count = 0
                 else:
                     status = "ok"
                     managed.snapshot_protected = False
                     managed.snapshot_warning_sent = False
+                    managed.snapshot_reminder_count = 0
                     managed.snapshot_dirty = False
                     managed.last_snapshot_bytes = 0
                     managed.last_snapshot_ms = 0.0

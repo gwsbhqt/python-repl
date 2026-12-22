@@ -366,6 +366,11 @@ class LiveKernelSessionStressTests(unittest.IsolatedAsyncioTestCase):
         for _ in range(3):
             nxt = await self.manager.run_code("counter + 1", cwd=self.ws)
             self.assertEqual(nxt["snapshot_warning"], _SNAPSHOT_PROTECTION_REMINDER)
+        for _ in range(19):
+            quiet = await self.manager.run_code("counter + 1", cwd=self.ws)
+            self.assertNotIn("snapshot_warning", quiet)
+        periodic = await self.manager.run_code("counter + 1", cwd=self.ws)
+        self.assertEqual(periodic["snapshot_warning"], _SNAPSHOT_PROTECTION_REMINDER)
 
         mod.write_text("class Item:\n    v = 9\n", encoding="utf-8")
         restored = await self.manager.kernel_state("restore")
