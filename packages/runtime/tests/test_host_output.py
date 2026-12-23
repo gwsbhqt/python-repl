@@ -778,3 +778,8 @@ class HostOutputTests(unittest.IsolatedAsyncioTestCase):
             self.assertIn("Diagnostics truncated.", text)
             self.assertIn("_deep_fail", text)
             self.assertIn("RuntimeError:", text)
+
+    def test_timeout_hint_clarifies_non_python_host_shell(self) -> None:
+        text = render_run_code({"status": "timeout", "timeout_seconds": 150.0, "code_started": True})
+        self.assertIn("non-Python scripts only", text)
+

@@ -193,7 +193,7 @@ def render_run_code(receipt: dict[str, Any]) -> str:
         budget = f" The {limit:g}s cell limit was reached." if type(limit) in (int, float) else ""
         timing = "The limit expired before the code started." if receipt.get("code_started") is False else "Execution timed out."
         if (type(limit) in (int, float) and float(limit) >= 150.0) or type(clamped_from) in (int, float):
-            hint = " This is near the ~180s MCP cap; run >150s tasks via a background monitor or # host-shell."
+            hint = " This is near the ~180s MCP cap; run >150s tasks via a background monitor or # host-shell (non-Python scripts only)."
         else:
             hint = " For a longer cell, pass `timeout_seconds` (<=150s) alongside `code` on the `run` tool call (use a background monitor for >150s runs)."
         if type(clamped_from) in (int, float):
