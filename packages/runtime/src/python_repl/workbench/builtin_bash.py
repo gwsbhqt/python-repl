@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import atexit
 import hashlib
 import math
 import os
@@ -22,7 +23,39 @@ from .builtin_results import (
     _NestedResult,
     _bt_attr,
 )
+import threading
 from python_repl.guards.shell import check_all_command_guards
+
+_ACTIVE_BASH_PGIDS: set[int] = set()
+_BASH_CLEANUP_REGISTERED = False
+
+
+def _cleanup_active_bash_pgids() -> None:
+    for pgid in list(_ACTIVE_BASH_PGIDS):
+        try:
+            os.killpg(pgid, signal.SIGKILL)
+        except OSError:
+            pass
+        _ACTIVE_BASH_PGIDS.discard(pgid)
+
+
+def _register_bash_cleanup() -> None:
+    global _BASH_CLEANUP_REGISTERED
+    if _BASH_CLEANUP_REGISTERED:
+        return
+    _BASH_CLEANUP_REGISTERED = True
+    atexit.register(_cleanup_active_bash_pgids)
+    if threading.current_thread() is threading.main_thread():
+        prev_handler = signal.getsignal(signal.SIGTERM)
+        if prev_handler is not signal.SIG_IGN:
+            def _sigterm_cleanup(signum: int, frame: Any) -> None:
+                _cleanup_active_bash_pgids()
+                if callable(prev_handler):
+                    prev_handler(signum, frame)
+                else:
+                    signal.signal(signal.SIGTERM, signal.SIG_DFL)
+                    os.kill(os.getpid(), signal.SIGTERM)
+            signal.signal(signal.SIGTERM, _sigterm_cleanup)
 
 
 def _ensure_default_tool_path(env: dict[str, str]) -> None:
@@ -314,24 +347,36 @@ async def _bash_impl(
     with tempfile.TemporaryFile() as stdout, tempfile.TemporaryFile() as stderr:
         try:
             stdin_bytes = stdin_text.encode("utf-8") if stdin_text is not None else None
+            _register_bash_cleanup()
             proc = await asyncio.create_subprocess_exec(
                 shell, "-c", command, cwd=work_dir, env=env, start_new_session=True,
                 stdin=asyncio.subprocess.PIPE if stdin_bytes is not None else asyncio.subprocess.DEVNULL,
                 stdout=stdout, stderr=stderr,
             )
+            _ACTIVE_BASH_PGIDS.add(proc.pid)
         except (OSError, ValueError) as exc:
             raise ToolCallError("bash", f"Cannot start bash: {exc}") from None
         try:
             await asyncio.wait_for(proc.communicate(stdin_bytes), None if timeout_ms is None else timeout_ms / 1000)
-        except (asyncio.TimeoutError, asyncio.CancelledError) as exc:
+        except asyncio.TimeoutError:
             try:
                 os.killpg(proc.pid, signal.SIGKILL)
-            except ProcessLookupError:
+            except OSError:
                 pass
             await proc.wait()
-            if isinstance(exc, asyncio.CancelledError):
-                raise
             timed_out = True
+        except BaseException:
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except OSError:
+                pass
+            try:
+                await asyncio.wait_for(proc.wait(), timeout=2.0)
+            except BaseException:
+                pass
+            raise
+        finally:
+            _ACTIVE_BASH_PGIDS.discard(proc.pid)
         streams = {}
         with ExitStack() as unfinished:
             for label, source in (("stdout", stdout), ("stderr", stderr)):
