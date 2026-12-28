@@ -11,7 +11,7 @@ Route Python, paths, multi-file ops, data, git, tests, builds to `mcp_repl_py_ru
 ## Skills & Output
 
 - Python skills (`await skills.list()`): `run(cwd=<repo>)` (or `os.chdir(<repo>)` before `skills.list()`/`ensure()`) dynamically loads project `.agents/skills`. Read `await skills.describe("<name>")` or `SKILL.md`, call `await skills.<underscore_name>.<fn>(...)`—never `import skills.<name>` or CLI (`allow_skill_cli=True`/`AGY_HOST_SHELL=1` for CLI tests). After edits, call `await skills.reload("<name>")`.
-- Keep data/helpers in kernel vars (`Rule of Two`: extract helper on repeat); never re-read unchanged files, end a cell with an unsliced `read`/`read_many`/`grep`/large dict expression (`; None` first), rewrite whole files from large strings, or run temp `.py` via `bash("python3 ...")`.
+- Keep data/helpers in kernel vars (`Rule of Two`: extract helper on repeat); never re-read unchanged files, end a cell with an unsliced `read`/`read_many`/`grep`/large dict expression (same-line `x = ...; None`), rewrite whole files from large strings, or run temp `.py` via `bash("python3 ...")`.
 - Assign `r = await bash(...)` silently; stdout `<=30` lines/`<=2` KB (never print whole files/JSON/diffs). Omit `-v`, `timeout_seconds=150` (`# host-shell` if >150s), print `"ok"` or `r.summary()`/`r.errors()`, and `await repl.require_complete(r)` if spilled.
 - **Cache & image hygiene**: Keep tool phases `<60s` in long sessions to preserve prompt cache TTL (delegate `>60s` builds/tests or bulk/`>150k` image reads to subagents returning text).
 - Omit `#` comments and blank lines; prefix unpicklable handles with `_`; see `repl.help("recovery"|"skills"|"install")`.
