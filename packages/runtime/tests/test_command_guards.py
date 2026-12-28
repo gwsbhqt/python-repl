@@ -403,6 +403,65 @@ class CommandGuardsTests(unittest.TestCase):
         self.assertIsNotNone(still_blocked)
         self.assertIn("malformed guard policy", stderr_buf.getvalue())
 
+    def test_multilevel_subcommand_map_matches_longest_prefix_and_skips_global_opts(self) -> None:
+        policy_data = json.loads(self.policy_path.read_text(encoding="utf-8"))
+        policy_data["cli_to_skill_redirects"].append(
+            {
+                "commands": ["mycli"],
+                "skill_name": "api-helper",
+                "mode": "subcommand_map",
+                "global_value_opts": ["-p", "--profile", "--env"],
+                "subcommand_replacements": {
+                    "api item": "skills.api_helper.item(...)",
+                    "api item reply": "skills.api_helper.item_reply(...)",
+                    "api item resolve": "skills.api_helper.item_resolve(...)",
+                    "svc v2 record publish": "skills.api_helper.publish(...)",
+                },
+                "bypass_comment": "allow-raw-mycli",
+                "bypass_env": "MYCLI_ALLOW_RAW",
+                "message": "Blocked '{cmd} {subcommand}'. Use {replacement} or # allow-raw-mycli.",
+            }
+        )
+        self.policy_path.write_text(json.dumps(policy_data), encoding="utf-8")
+        st = self.policy_path.stat()
+        os.utime(self.policy_path, ns=(st.st_atime_ns, st.st_mtime_ns + 2_000_000_000))
+
+        # Longest prefix match wins over shorter 2-token prefix.
+        msg = check_all_command_guards("mycli api item reply 42 --body ok", cwd=self.repo, env=self.env)
+        self.assertIsNotNone(msg)
+        self.assertIn("mycli api item reply", msg)
+        self.assertIn("skills.api_helper.item_reply(...)", msg)
+
+        # Global boolean flags and value options before the subcommand are skipped.
+        for cmd, expected in (
+            ("mycli --json api item resolve --id 7", "skills.api_helper.item_resolve(...)"),
+            ("mycli -p work --env prod svc v2 record publish 9", "skills.api_helper.publish(...)"),
+            ("mycli --profile=work api item reply 42", "skills.api_helper.item_reply(...)"),
+            ("mycli api item list", "skills.api_helper.item(...)"),
+        ):
+            with self.subTest(cmd=cmd):
+                err = check_all_command_guards(cmd, cwd=self.repo, env=self.env)
+                self.assertIsNotNone(err)
+                self.assertIn(expected, err)
+
+        # Help, bypass comment, bypass env, and unrelated subcommands are allowed.
+        for cmd in (
+            "mycli api item reply --help",
+            "mycli api item reply 42 # allow-raw-mycli",
+            "MYCLI_ALLOW_RAW=1 mycli api item resolve 42",
+            "mycli other subcmd run",
+        ):
+            with self.subTest(allowed=cmd):
+                self.assertIsNone(check_all_command_guards(cmd, cwd=self.repo, env=self.env))
+
+        # Remove shorter prefix so sibling actions (e.g. list) remain allowed while writes stay blocked.
+        policy_data["cli_to_skill_redirects"][-1]["subcommand_replacements"].pop("api item")
+        self.policy_path.write_text(json.dumps(policy_data), encoding="utf-8")
+        st2 = self.policy_path.stat()
+        os.utime(self.policy_path, ns=(st2.st_atime_ns, st2.st_mtime_ns + 4_000_000_000))
+        self.assertIsNone(check_all_command_guards("mycli --json api item list 42", cwd=self.repo, env=self.env))
+        self.assertIsNotNone(check_all_command_guards("mycli --json api item reply 42", cwd=self.repo, env=self.env))
+
 
 if __name__ == "__main__":
     unittest.main()

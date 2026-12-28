@@ -358,7 +358,13 @@ def _bypass_matched(rule: CliRedirectRule, command_line: str, env: Mapping[str, 
     return False
 
 
-def _extract_subcommand_pair(args: list[str], global_value_opts: frozenset[str], replacements: dict[tuple[str, str], str]) -> tuple[str, str] | None:
+def _extract_subcommand_match(
+    args: list[str],
+    global_value_opts: frozenset[str],
+    replacements: dict[tuple[str, ...], str],
+) -> tuple[str, ...] | None:
+    if not replacements:
+        return None
     pos: list[str] = []
     i = 0
     n = len(args)
@@ -375,10 +381,12 @@ def _extract_subcommand_pair(args: list[str], global_value_opts: frozenset[str],
         if not tok.startswith("-"):
             pos.append(tok)
         i += 1
-    if len(pos) < 2:
-        return None
-    pair = (pos[0], pos[1])
-    return pair if pair in replacements else None
+    max_len = min(len(pos), max(len(k) for k in replacements))
+    for k in range(max_len, 0, -1):
+        candidate = tuple(pos[:k])
+        if candidate in replacements:
+            return candidate
+    return None
 
 
 def check_cli_redirects(
@@ -408,16 +416,26 @@ def check_cli_redirects(
                 hint = f" Add # {rule.bypass_comment} or set {envs[0]}=1 to bypass." if rule.bypass_comment or envs else ""
                 return f"Blocked by python-repl guard: raw {cmd} is blocked. Read {rule.skill_name} and use {repl} instead.{hint}"
             if rule.mode == "subcommand_map":
-                hit = _extract_subcommand_pair(args, rule.global_value_opts, sub_map)
+                hit = _extract_subcommand_match(args, rule.global_value_opts, sub_map)
                 if hit is None:
                     continue
-                group, action = hit
+                group = hit[0]
+                action = " ".join(hit[1:])
+                subcommand = " ".join(hit)
                 replacement = sub_map[hit]
                 if rule.message:
-                    return _format_guard_message(rule.message, cmd=cmd, group=group, action=action, replacement=replacement, skill_name=rule.skill_name)
+                    return _format_guard_message(
+                        rule.message,
+                        cmd=cmd,
+                        group=group,
+                        action=action,
+                        subcommand=subcommand,
+                        replacement=replacement,
+                        skill_name=rule.skill_name,
+                    )
                 envs = _rule_bypass_envs(rule)
                 hint = f" Add # {rule.bypass_comment} or set {envs[0]}=1 to bypass." if rule.bypass_comment or envs else ""
-                return f"Blocked by python-repl guard: raw '{cmd} {group} {action}' is blocked. Read {rule.skill_name} and use {replacement} instead.{hint}"
+                return f"Blocked by python-repl guard: raw '{cmd} {subcommand}' is blocked. Read {rule.skill_name} and use {replacement} instead.{hint}"
             if rule.message:
                 return _format_guard_message(rule.message, cmd=cmd, replacement=rule.default_replacement, skill_name=rule.skill_name)
             repl = rule.default_replacement or f"skills.{rule.skill_name.replace('-', '_')}"

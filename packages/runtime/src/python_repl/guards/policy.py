@@ -27,7 +27,7 @@ class CliRedirectRule:
     commands: tuple[str, ...]
     skill_name: str
     mode: str = "command"
-    subcommand_replacements: tuple[tuple[tuple[str, str], str], ...] = ()
+    subcommand_replacements: tuple[tuple[tuple[str, ...], str], ...] = ()
     global_value_opts: frozenset[str] = frozenset()
     default_replacement: str = ""
     bypass_comment: str = ""
@@ -150,15 +150,15 @@ def _parse_redirect_rules(raw_rules: object) -> tuple[CliRedirectRule, ...]:
         if not commands or not skill_name:
             continue
         mode = str(item.get("mode") or "command").strip() or "command"
-        sub_pairs: list[tuple[tuple[str, str], str]] = []
+        sub_pairs: list[tuple[tuple[str, ...], str]] = []
         raw_subs = item.get("subcommand_replacements")
         if isinstance(raw_subs, dict):
             for key, repl in raw_subs.items():
                 if not isinstance(key, str) or not isinstance(repl, str):
                     continue
-                parts = key.strip().split()
-                if len(parts) == 2:
-                    sub_pairs.append(((parts[0], parts[1]), repl))
+                parts = tuple(key.strip().split())
+                if len(parts) >= 2:
+                    sub_pairs.append((parts, repl))
         global_opts = frozenset(
             o.strip() for o in item.get("global_value_opts", []) if isinstance(o, str) and o.strip()
         )
