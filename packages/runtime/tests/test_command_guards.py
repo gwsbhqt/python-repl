@@ -169,6 +169,25 @@ class CommandGuardsTests(unittest.TestCase):
             with self.subTest(cmd=cmd, cwd=cwd):
                 self.assertIsNone(check_all_command_guards(cmd, cwd=cwd, env=self.env))
 
+    def test_git_commit_and_add_allow_submodule_gitlink_in_scoped_repo(self) -> None:
+        import subprocess
+        sub = self.repo / "submod"
+        sub.mkdir()
+        policy = self.policy_path
+        data = json.loads(policy.read_text(encoding="utf-8"))
+        data["scoped_commit_repos"] = [str(self.repo), str(sub)]
+        policy.write_text(json.dumps(data), encoding="utf-8")
+        subprocess.run(["git", "init", "-q", str(self.repo)], check=True)
+        fake_sha = "1111111111111111111111111111111111111111"
+        subprocess.run(
+            ["git", "-C", str(self.repo), "update-index", "--add", "--cacheinfo", f"160000,{fake_sha},submod"],
+            check=True,
+        )
+        self.assertIsNone(check_all_command_guards("git commit --only -m 'bump submod' -- submod", cwd=self.repo, env=self.env))
+        self.assertIsNone(check_all_command_guards("git add submod", cwd=self.repo, env=self.env))
+        self.assertIsNotNone(check_all_command_guards("git commit --only -m 'root' -- .", cwd=self.repo, env=self.env))
+        self.assertIsNotNone(check_all_command_guards(f"git commit --only -m 'sub root' -- {sub}", cwd=sub, env=self.env))
+
 
 
     def test_external_cli_substitution_blocks_leaky_writes_and_allows_safe_quotes(self) -> None:

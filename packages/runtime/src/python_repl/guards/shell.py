@@ -6,6 +6,7 @@ import fnmatch
 import os
 import re
 import shlex
+import subprocess
 from collections.abc import Mapping
 from pathlib import Path
 
@@ -762,6 +763,31 @@ def _parse_git_commit_args(commit_args: list[str]) -> tuple[bool, bool, bool, li
     return has_all, has_pathspecs, is_state_continue, pathspecs
 
 
+def _is_gitlink_path(repo_dir: Path, target: PathTarget, repo_target: PathTarget) -> bool:
+    if target.resolved == repo_target.resolved:
+        return False
+    try:
+        rel = os.path.relpath(str(target.resolved), str(repo_target.resolved))
+    except ValueError:
+        return False
+    if rel in (".", "..") or rel.startswith(f"..{os.sep}"):
+        return False
+    try:
+        res = subprocess.run(
+            ["git", "-C", str(repo_dir), "ls-files", "--stage", "--", rel],
+            capture_output=True,
+            text=True,
+            timeout=2,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return False
+    if res.returncode != 0:
+        return False
+    lines = [line.strip() for line in res.stdout.splitlines() if line.strip()]
+    return bool(lines) and all(line.startswith("160000 ") for line in lines)
+
+
 def check_unsafe_git_commit(
     command_line: str,
     parsed_segments: list[tuple[str, list[str], list[str]]],
@@ -809,7 +835,11 @@ def check_unsafe_git_commit(
                             "Pass explicit file paths instead (or add # unsafe-commit if intentional)."
                         )
                     t = _to_path_target(p, repo_dir, home)
-                    if t is not None and _matches_any_path(t, policy.scoped_commit_repos):
+                    if (
+                        t is not None
+                        and _matches_any_path(t, policy.scoped_commit_repos)
+                        and not _is_gitlink_path(repo_dir, t, repo_target)
+                    ):
                         return (
                             f"Blocked by python-repl guard: 'git commit ... {p}' targets the whole shared repo root. "
                             "Pass explicit file paths instead."
@@ -828,7 +858,11 @@ def check_unsafe_git_commit(
                         "Stage explicit file paths instead (or add # unsafe-commit if intentional)."
                     )
                 t = _to_path_target(p, repo_dir, home)
-                if t is not None and _matches_any_path(t, policy.scoped_commit_repos):
+                if (
+                    t is not None
+                    and _matches_any_path(t, policy.scoped_commit_repos)
+                    and not _is_gitlink_path(repo_dir, t, repo_target)
+                ):
                     return (
                         f"Blocked by python-repl guard: 'git add {p}' targets the whole shared repo root. "
                         "Stage explicit file paths instead."
