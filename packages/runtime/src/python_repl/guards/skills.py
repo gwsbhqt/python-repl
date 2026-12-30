@@ -34,8 +34,8 @@ def _has_python_package(skill_dir: Path, import_name: str) -> bool:
     return (src_dir / import_name / "__init__.py").is_file() or (src_dir / f"{import_name}.py").is_file()
 
 
-def default_skill_roots(workspace: str | Path | None = None) -> list[Path]:
-    """Return default skill search roots matching KernelManager discovery."""
+def configured_skill_roots() -> list[Path]:
+    """Return global skill search roots from environment variables or the default user directory."""
     env_roots = (
         os.environ.get("PYTHON_REPL_SKILL_ROOTS")
         or os.environ.get("AGY_PYTHON_REPL_SKILL_ROOTS")
@@ -43,11 +43,25 @@ def default_skill_roots(workspace: str | Path | None = None) -> list[Path]:
     ).strip()
     if env_roots:
         return [Path(p).expanduser() for p in env_roots.split(os.pathsep) if p.strip()]
-    roots = [
-        Path.home() / ".agents" / "skills",
-    ]
+    return [Path.home() / ".agents" / "skills"]
+
+
+def _find_repo_root(start: Path) -> Path:
+    try:
+        cur = start.expanduser().resolve()
+    except OSError:
+        cur = start.expanduser()
+    for parent in (cur, *cur.parents):
+        if (parent / ".git").exists():
+            return parent
+    return cur
+
+
+def default_skill_roots(workspace: str | Path | None = None) -> list[Path]:
+    """Return default skill search roots matching KernelManager discovery."""
+    roots = configured_skill_roots()
     if workspace:
-        ws_skills = Path(workspace).expanduser() / ".agents" / "skills"
+        ws_skills = _find_repo_root(Path(workspace)) / ".agents" / "skills"
         if ws_skills not in roots:
             roots.append(ws_skills)
     return roots

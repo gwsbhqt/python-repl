@@ -377,3 +377,59 @@ class KernelRestartTests(unittest.IsolatedAsyncioTestCase):
         values, reopened = await self.cell("(first, second, 'Sensor' in globals())", cwd=self.project)
         self.assertEqual(values, (7, 11, False))
         self.assertEqual(reopened["restored"]["status"], "ok")
+
+    async def test_worktree_switch_overrides_skill_and_restart_retains_dynamic_skills(self):
+        global_root = self.root / "global-skills"
+        global_root.mkdir()
+        wt_a = self.root / "wt-a"
+        wt_b = self.root / "wt-b"
+        wt_c = self.root / "wt-c"
+        for wt in (wt_a, wt_b, wt_c):
+            (wt / ".git").mkdir(parents=True)
+
+        def _make_skill(base: Path, name: str, tag: str) -> Path:
+            sk = base / name
+            pkg = sk / "src" / name.replace("-", "_")
+            pkg.mkdir(parents=True)
+            (sk / "SKILL.md").write_text(f"---\nname: {name}\ndescription: {tag}\n---\n# {tag}\n", encoding="utf-8")
+            init = pkg / "__init__.py"
+            init.write_text(f"def who(): return {tag!r}\n", encoding="utf-8")
+            return init
+
+        _make_skill(wt_a / "skills", "shared-tool", "wt-a")
+        wt_b_init = _make_skill(wt_b / "skills", "shared-tool", "wt-b")
+        _make_skill(wt_c / "skills", "late-proj", "wt-c")
+
+        mgr = KernelManager(
+            data_dir=self.root / "data-wt",
+            skill_roots=[global_root],
+            project_skill_roots=[Path("skills")],
+        )
+        self.addAsyncCleanup(mgr.shutdown_all)
+
+        r_a = await mgr.run_code("skills.shared_tool.who()", kernel="wt", cwd=wt_a)
+        self.assertEqual(r_a["result"], "'wt-a'")
+
+        r_b = await mgr.run_code("skills.shared_tool.who()", kernel="wt", cwd=wt_b)
+        self.assertEqual(r_b["result"], "'wt-b'")
+
+        wt_b_init.write_text("def who(): return 'wt-b-reloaded'\n", encoding="utf-8")
+        r_rel = await mgr.run_code("await skills.reload('shared-tool')\nskills.shared_tool.who()", kernel="wt", cwd=wt_b)
+        self.assertEqual(r_rel["result"], "'wt-b-reloaded'")
+
+        # Dynamically add a global skill and chdir into wt_c to discover late-proj inside the live kernel.
+        _make_skill(global_root, "late-global", "late-global")
+        r_dyn = await mgr.run_code(
+            f"os.chdir({str(wt_c)!r})\nawait skills.list()\n(skills.late_global.who(), skills.late_proj.who())",
+            kernel="wt",
+        )
+        self.assertEqual(r_dyn["result"], "('late-global', 'wt-c')")
+
+        # Restart must retain both dynamically discovered skills and the worktree skill.
+        restarted = await mgr.kernel_state("restart", kernel="wt")
+        self.assertEqual(restarted["status"], "ok", restarted)
+        after = await mgr.run_code(
+            "(skills.shared_tool.who(), skills.late_global.who(), skills.late_proj.who())",
+            kernel="wt",
+        )
+        self.assertEqual(after["result"], "('wt-b-reloaded', 'late-global', 'wt-c')")

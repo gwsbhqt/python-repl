@@ -678,15 +678,36 @@ class StdioMcpProxy:
             self._retried_ids.discard(req_id)
             await self._send_error_response(req_id, message)
 
+    def _take_in_flight(self) -> tuple[list[tuple[Any, bytes]], list[Any]]:
+        """Atomically drain in-flight requests into (retryable, non_retryable)."""
+        pending = list(self._in_flight.items())
+        self._in_flight.clear()
+        retryable: list[tuple[Any, bytes]] = []
+        non_retryable: list[Any] = []
+        for req_id, raw_req in pending:
+            if req_id != self._client_init_id and req_id not in self._retried_ids:
+                self._retried_ids.add(req_id)
+                retryable.append((req_id, raw_req))
+            else:
+                self._retried_ids.discard(req_id)
+                non_retryable.append(req_id)
+        return retryable, non_retryable
+
     def _spawn_recovery(
         self,
         items: list[tuple[Any, bytes]],
         *,
         fallback_responses: dict[Any, bytes] | None = None,
         fallback_error: str | None = None,
+        origin_worker: asyncio.subprocess.Process | None = None,
     ) -> None:
         task = asyncio.create_task(
-            self._heal_and_replay(items, fallback_responses=fallback_responses, fallback_error=fallback_error)
+            self._heal_and_replay(
+                items,
+                fallback_responses=fallback_responses,
+                fallback_error=fallback_error,
+                origin_worker=origin_worker,
+            )
         )
         self._recovery_tasks.add(task)
         task.add_done_callback(self._recovery_tasks.discard)
@@ -697,6 +718,7 @@ class StdioMcpProxy:
         *,
         fallback_responses: dict[Any, bytes] | None = None,
         fallback_error: str | None = None,
+        origin_worker: asyncio.subprocess.Process | None = None,
     ) -> None:
         async def _deliver_fallback(req_id: Any, reason: str) -> None:
             self._retried_ids.discard(req_id)
@@ -709,17 +731,38 @@ class StdioMcpProxy:
             if self._stopping:
                 for req_id, _ in items:
                     await _deliver_fallback(req_id, "Proxy shutting down")
+                await self._fail_in_flight("Proxy shutting down")
                 return
-            try:
-                await self._sync_env_if_needed(force=True)
-                proc = await self._restart_worker(emit_tools_changed=False)
-            except Exception as exc:
-                await self._stop_worker()
-                self._write_proxy_error_health(f"MCP worker recovery failed: {exc}{self._stderr_suffix()}")
-                for req_id, _ in items:
-                    await _deliver_fallback(req_id, f"MCP worker recovery failed: {exc}")
-                return
-            for req_id, raw_req in items:
+            worker_already_replaced = (
+                origin_worker is not None
+                and self._worker is not None
+                and self._worker is not origin_worker
+                and self._worker.returncode is None
+            )
+            if worker_already_replaced:
+                proc = self._worker
+                assert proc is not None
+                replay_items = list(items)
+            else:
+                # Atomically drain concurrent in-flight requests before detaching the old worker.
+                extra_retryable, non_retryable = self._take_in_flight()
+                replay_items = [*items, *extra_retryable]
+                try:
+                    await self._stop_worker()
+                    for req_id in non_retryable:
+                        await self._send_error_response(
+                            req_id,
+                            f"MCP worker restarted during recovery{self._stderr_suffix()}",
+                        )
+                    await self._sync_env_if_needed(force=True)
+                    proc = await self._restart_worker(emit_tools_changed=False)
+                except Exception as exc:
+                    await self._stop_worker()
+                    self._write_proxy_error_health(f"MCP worker recovery failed: {exc}{self._stderr_suffix()}")
+                    for req_id, _ in replay_items:
+                        await _deliver_fallback(req_id, f"MCP worker recovery failed: {exc}")
+                    return
+            for req_id, raw_req in replay_items:
                 self._in_flight[req_id] = raw_req
                 try:
                     await self._write_worker_line(proc, raw_req)
@@ -734,6 +777,8 @@ class StdioMcpProxy:
                 line = await proc.stdout.readline()
                 if not line:
                     break
+                if proc is not self._worker:
+                    continue
                 stripped = line.rstrip(b"\r\n")
                 if not stripped:
                     continue
@@ -768,7 +813,11 @@ class StdioMcpProxy:
                     ):
                         self._in_flight.pop(msg_id, None)
                         self._retried_ids.add(msg_id)
-                        self._spawn_recovery([(msg_id, raw_req)], fallback_responses={msg_id: stripped})
+                        self._spawn_recovery(
+                            [(msg_id, raw_req)],
+                            fallback_responses={msg_id: stripped},
+                            origin_worker=proc,
+                        )
                         continue
                     self._in_flight.pop(msg_id, None)
                     self._retried_ids.discard(msg_id)
@@ -780,20 +829,18 @@ class StdioMcpProxy:
                 if fut is not None and not fut.done():
                     fut.set_exception(RuntimeError(f"Worker exited during handshake{self._stderr_suffix()}"))
                 if self._in_flight:
-                    pending = list(self._in_flight.items())
-                    self._in_flight.clear()
-                    retryable: list[tuple[Any, bytes]] = []
-                    for req_id, raw_req in pending:
-                        if req_id != self._client_init_id and req_id not in self._retried_ids:
-                            self._retried_ids.add(req_id)
-                            retryable.append((req_id, raw_req))
-                        else:
-                            self._retried_ids.discard(req_id)
-                            await self._send_error_response(req_id, f"MCP worker exited unexpectedly{self._stderr_suffix()}")
+                    retryable, non_retryable = self._take_in_flight()
+                    for req_id in non_retryable:
+                        await self._send_error_response(req_id, f"MCP worker exited unexpectedly{self._stderr_suffix()}")
                     if retryable:
-                        self._spawn_recovery(retryable, fallback_error="MCP worker exited unexpectedly")
+                        self._spawn_recovery(
+                            retryable,
+                            fallback_error="MCP worker exited unexpectedly",
+                            origin_worker=proc,
+                        )
 
     async def _ensure_worker_and_send(self, req_id: Any, stripped: bytes, *, emit_tools_changed: bool) -> None:
+        reclaimed: list[tuple[Any, bytes]] = []
         for attempt in range(2):
             try:
                 proc = self._worker
@@ -801,29 +848,61 @@ class StdioMcpProxy:
                 changed = self._source_changed()
                 errored = not self._in_flight and self._worker_health_errored()
                 if dead or errored:
+                    if self._in_flight:
+                        extra_retryable, non_retryable = self._take_in_flight()
+                        reclaimed.extend(extra_retryable)
+                        await self._stop_worker()
+                        for other_id in non_retryable:
+                            await self._send_error_response(
+                                other_id,
+                                f"MCP worker exited unexpectedly{self._stderr_suffix()}",
+                            )
                     if attempt > 0:
                         await self._sync_env_if_needed(force=True)
                     proc = await self._restart_worker(emit_tools_changed=False)
                 elif changed and not self._in_flight:
                     proc = await self._restart_worker(emit_tools_changed=emit_tools_changed)
                 assert proc is not None
-                self._in_flight[req_id] = stripped
-                try:
-                    await self._write_worker_line(proc, stripped)
-                except BrokenPipeError:
-                    self._in_flight.pop(req_id, None)
-                    proc = await self._restart_worker(emit_tools_changed=False)
-                    self._in_flight[req_id] = stripped
-                    await self._write_worker_line(proc, stripped)
+                pending_to_send = [*reclaimed, (req_id, stripped)]
+                reclaimed = []
+                for idx, (send_id, send_raw) in enumerate(pending_to_send):
+                    self._in_flight[send_id] = send_raw
+                    try:
+                        await self._write_worker_line(proc, send_raw)
+                    except BrokenPipeError:
+                        self._in_flight.pop(send_id, None)
+                        extra_retryable, non_retryable = self._take_in_flight()
+                        await self._stop_worker()
+                        for other_id in non_retryable:
+                            await self._send_error_response(
+                                other_id,
+                                f"MCP worker exited unexpectedly{self._stderr_suffix()}",
+                            )
+                        proc = await self._restart_worker(emit_tools_changed=False)
+                        retry_batch = [*extra_retryable, *pending_to_send[idx:]]
+                        for r_id, r_raw in retry_batch:
+                            self._in_flight[r_id] = r_raw
+                            await self._write_worker_line(proc, r_raw)
+                        return
                 return
             except Exception as exc:
                 self._in_flight.pop(req_id, None)
+                extra_retryable, non_retryable = self._take_in_flight()
+                reclaimed.extend(extra_retryable)
                 await self._stop_worker()
+                for other_id in non_retryable:
+                    await self._send_error_response(
+                        other_id,
+                        f"MCP worker failed to start: {exc}{self._stderr_suffix()}",
+                    )
                 if attempt == 0:
                     await self._sync_env_if_needed(force=True)
                     continue
                 err_msg = f"MCP worker failed to start: {exc}{self._stderr_suffix()}"
                 self._write_proxy_error_health(err_msg)
+                for other_id, _ in reclaimed:
+                    self._retried_ids.discard(other_id)
+                    await self._send_error_response(other_id, err_msg)
                 await self._send_error_response(req_id, err_msg)
                 return
 

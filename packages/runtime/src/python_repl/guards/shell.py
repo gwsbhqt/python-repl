@@ -7,7 +7,7 @@ import os
 import re
 import shlex
 import subprocess
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from pathlib import Path
 
 from .policy import (
@@ -25,6 +25,25 @@ from .policy import (
 )
 
 WRAPPER_COMMANDS = frozenset({"builtin", "command", "env", "exec", "nice", "nohup", "time", "timeout"})
+_PRIVILEGE_WRAPPERS = frozenset({"sudo", "doas"})
+_SUDO_VALUE_OPTS = frozenset({
+    "-u", "--user",
+    "-g", "--group",
+    "-C", "--close-from",
+    "-D", "--chdir",
+    "-R", "--chroot",
+    "-p", "--prompt",
+    "-T", "--command-timeout",
+    "-U", "--other-user",
+    "-h", "--host",
+    "-r", "--role",
+    "-t", "--type",
+    "-a", "--auth-type",
+    "-c", "--login-class",
+})
+_SUDO_SHORT_VAL_CHARS = frozenset("ugCDRpTUhrtac")
+_DOAS_VALUE_OPTS = frozenset({"-u", "-C"})
+_DOAS_SHORT_VAL_CHARS = frozenset("uC")
 _SUBSHELL_COMMANDS = frozenset({"sh", "bash", "zsh", "fish", "dash", "ksh", "ash", "mksh"})
 _POSIX_SHELL_VALUE_OPTS = frozenset({"-o", "+o", "--rcfile", "--init-file"})
 _FISH_VALUE_OPTS = frozenset({"-d", "--debug", "-o", "--debug-output", "-f", "--features", "-p", "--profile", "--profile-startup"})
@@ -35,9 +54,9 @@ _NON_COMMAND_LEADERS = frozenset({"for", "case", "select", "done", "fi", "esac",
 _ENV_ASSIGN_RE = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*)=(.*)$")
 _SSH_ARG_OPTS = frozenset({"-b", "-c", "-D", "-E", "-e", "-F", "-I", "-i", "-J", "-L", "-l", "-m", "-O", "-o", "-p", "-Q", "-R", "-S", "-w"})
 _GH_GLOBAL_VAL_OPTS = frozenset({"-R", "--repo", "-H", "--hostname", "-q", "--jq", "-t", "--template"})
-_DESTRUCTIVE_OPT_OUT_RE = re.compile(r"(?:^|\s)#\s*allow-destructive\b|(?:^|[;&|\s])(?:PYTHON_REPL_ALLOW_DESTRUCTIVE|AGY_ALLOW_DESTRUCTIVE)=1(?:\s|$)")
-_UNSAFE_COMMIT_OPT_OUT_RE = re.compile(r"(?:^|\s)#\s*unsafe-commit\b|(?:^|[;&|\s])(?:PYTHON_REPL_ALLOW_UNSAFE_COMMIT|AGY_ALLOW_UNSAFE_COMMIT)=1(?:\s|$)")
-_UNSAFE_SUBST_OPT_OUT_RE = re.compile(r"(?:^|\s)#\s*allow-unsafe-substitution\b|(?:^|[;&|\s])(?:PYTHON_REPL_ALLOW_UNSAFE_SUBSTITUTION|AGY_ALLOW_UNSAFE_SUBSTITUTION)=1(?:\s|$)")
+_DESTRUCTIVE_OPT_OUT_ENVS = ("PYTHON_REPL_ALLOW_DESTRUCTIVE", "AGY_ALLOW_DESTRUCTIVE")
+_UNSAFE_COMMIT_OPT_OUT_ENVS = ("PYTHON_REPL_ALLOW_UNSAFE_COMMIT", "AGY_ALLOW_UNSAFE_COMMIT")
+_UNSAFE_SUBST_OPT_OUT_ENVS = ("PYTHON_REPL_ALLOW_UNSAFE_SUBSTITUTION", "AGY_ALLOW_UNSAFE_SUBSTITUTION")
 _GH_WRITE_ACTIONS = {"pr": frozenset({"comment", "create", "edit", "review"}), "issue": frozenset({"comment", "create", "edit"})}
 _GH_API_WRITE_FLAGS = frozenset({"-f", "--field", "-F", "--raw-field", "--input"})
 _CURL_BODY_FLAGS = frozenset({"-d", "--data", "--data-raw", "--data-binary", "--data-urlencode", "-F", "--form", "--json", "-T", "--upload-file"})
@@ -152,8 +171,43 @@ def split_shell_segments(command_line: str) -> list[list[str]]:
     return segments
 
 
-def unwrap_segment(tokens: list[str]) -> tuple[str, list[str]]:
+def _short_opt_consumes_next(opt: str, val_chars: frozenset[str]) -> bool:
+    if not opt.startswith("-") or opt.startswith("--") or len(opt) < 2:
+        return False
+    body = opt[1:]
+    for idx, ch in enumerate(body):
+        if ch in val_chars:
+            # Attached values (e.g. -uroot) do not consume the following argv token.
+            return idx == len(body) - 1
+    return False
+
+
+def _skip_wrapper_and_opts(base: str, tokens: list[str], idx: int) -> int:
+    n = len(tokens)
+    i = idx + 1
+    while i < n and tokens[i].startswith("-"):
+        opt = tokens[i]
+        i += 1
+        if opt == "--":
+            break
+        if base == "env" and opt in ("-u", "-C", "-S", "--unset", "--chdir") and i < n:
+            i += 1
+        elif base == "timeout" and opt in ("-k", "-s", "--kill-after", "--signal") and i < n:
+            i += 1
+        elif base == "nice" and opt == "-n" and i < n:
+            i += 1
+        elif base == "sudo" and (opt in _SUDO_VALUE_OPTS or _short_opt_consumes_next(opt, _SUDO_SHORT_VAL_CHARS)) and i < n:
+            i += 1
+        elif base == "doas" and (opt in _DOAS_VALUE_OPTS or _short_opt_consumes_next(opt, _DOAS_SHORT_VAL_CHARS)) and i < n:
+            i += 1
+    if base == "timeout" and i < n and re.fullmatch(r"\d+(?:\.\d+)?[smhd]?", tokens[i]):
+        i += 1
+    return i
+
+
+def unwrap_segment(tokens: list[str], *, strip_privilege: bool = True) -> tuple[str, list[str]]:
     """Return (command_basename, remaining_args) after stripping keywords, env vars, and wrappers."""
+    wrappers = WRAPPER_COMMANDS | _PRIVILEGE_WRAPPERS if strip_privilege else WRAPPER_COMMANDS
     i = 0
     n = len(tokens)
     while i < n:
@@ -164,19 +218,8 @@ def unwrap_segment(tokens: list[str]) -> tuple[str, list[str]]:
             i += 1
             continue
         base = Path(tok).name
-        if base in WRAPPER_COMMANDS:
-            i += 1
-            while i < n and tokens[i].startswith("-"):
-                opt = tokens[i]
-                i += 1
-                if base == "env" and opt in ("-u", "-C", "-S", "--unset", "--chdir") and i < n:
-                    i += 1
-                elif base == "timeout" and opt in ("-k", "-s", "--kill-after", "--signal") and i < n:
-                    i += 1
-                elif base == "nice" and opt == "-n" and i < n:
-                    i += 1
-            if base == "timeout" and i < n and re.fullmatch(r"\d+(?:\.\d+)?[smhd]?", tokens[i]):
-                i += 1
+        if base in wrappers:
+            i = _skip_wrapper_and_opts(base, tokens, i)
             continue
         return base, tokens[i + 1 :]
     return "", []
@@ -264,15 +307,77 @@ def iter_shell_segments_recursive(command_line: str, *, _depth: int = 0) -> list
     return out
 
 
-def _inline_env_overrides(tokens: list[str]) -> dict[str, str]:
+def segment_env_assignments(tokens: list[str]) -> tuple[dict[str, str], bool]:
+    """Extract leading/wrapper/export VAR=VALUE assignments from a parsed shell segment.
+
+    Returns (assignments, persists_in_shell), where persists_in_shell is True for pure
+    assignment segments (`FOO=1; cmd`) and `export FOO=1` declarations.
+    """
     out: dict[str, str] = {}
-    for tok in tokens:
+    i = 0
+    n = len(tokens)
+    saw_wrapper = False
+    wrappers = WRAPPER_COMMANDS | _PRIVILEGE_WRAPPERS
+    while i < n:
+        tok = tokens[i]
+        if tok in _NON_COMMAND_LEADERS:
+            return {}, False
+        if tok in _SHELL_PREFIX_KEYWORDS:
+            i += 1
+            continue
         m = _ENV_ASSIGN_RE.match(tok)
         if m:
             out[m.group(1)] = m.group(2)
-        elif Path(tok).name not in WRAPPER_COMMANDS:
-            break
-    return out
+            i += 1
+            continue
+        base = Path(tok).name
+        if base == "export" and not saw_wrapper:
+            i += 1
+            while i < n and tokens[i].startswith("-"):
+                opt = tokens[i]
+                i += 1
+                if opt == "--":
+                    break
+            while i < n:
+                em = _ENV_ASSIGN_RE.match(tokens[i])
+                if em:
+                    out[em.group(1)] = em.group(2)
+                i += 1
+            return out, bool(out)
+        if base in wrappers:
+            saw_wrapper = True
+            i = _skip_wrapper_and_opts(base, tokens, i)
+            continue
+        return out, False
+    return out, (bool(out) and not saw_wrapper)
+
+
+def _inline_env_overrides(tokens: list[str]) -> dict[str, str]:
+    assignments, _ = segment_env_assignments(tokens)
+    return assignments
+
+
+def has_unquoted_comment_marker(command_line: str, marker: str) -> bool:
+    """Return True if `# <marker>` appears in an unquoted shell comment outside heredocs."""
+    if not marker or "#" not in command_line:
+        return False
+    comments = _extract_unquoted_comments(command_line)
+    if not comments:
+        return False
+    return bool(re.search(rf"(?:^|\s)#\s*{re.escape(marker)}\b", comments))
+
+
+def has_lexical_env_assignment(
+    command_line: str,
+    predicate: Callable[[str, str], bool],
+) -> bool:
+    """Return True if any shell segment performs a lexical env assignment matching predicate(key, value)."""
+    for seg in split_shell_segments(command_line):
+        assignments, _ = segment_env_assignments(seg)
+        for key, value in assignments.items():
+            if predicate(key, value):
+                return True
+    return False
 
 
 def _advance_cwd(cur_dir: Path, cmd: str, args: list[str], home: Path) -> Path:
@@ -345,16 +450,35 @@ def _format_guard_message(template: str, **values: str) -> str:
         return out
 
 
-def _bypass_matched(rule: CliRedirectRule, command_line: str, env: Mapping[str, str], raw_seg: list[str] | None = None) -> bool:
+def _env_flag_enabled(
+    var_names: tuple[str, ...],
+    env: Mapping[str, str],
+    shell_env: Mapping[str, str] | None = None,
+    seg_env: Mapping[str, str] | None = None,
+) -> bool:
+    for var in var_names:
+        if env.get(var) == "1":
+            return True
+        if shell_env and shell_env.get(var) == "1":
+            return True
+        if seg_env and seg_env.get(var) == "1":
+            return True
+    return False
+
+
+def _bypass_matched(
+    rule: CliRedirectRule,
+    command_line: str,
+    env: Mapping[str, str],
+    raw_seg: list[str] | None = None,
+    shell_env: Mapping[str, str] | None = None,
+) -> bool:
     bypass_envs = _rule_bypass_envs(rule)
     if bypass_envs:
-        inline = _inline_env_overrides(raw_seg) if raw_seg is not None else {}
-        for var in bypass_envs:
-            if env.get(var) == "1" or inline.get(var) == "1":
-                return True
-            if re.search(rf"(?:^|[;&|\s]){re.escape(var)}=1(?:\s|$)", command_line):
-                return True
-    if rule.bypass_comment and re.search(rf"(?:^|\s)#\s*{re.escape(rule.bypass_comment)}\b", command_line):
+        seg_env = _inline_env_overrides(raw_seg) if raw_seg is not None else None
+        if _env_flag_enabled(bypass_envs, env, shell_env, seg_env):
+            return True
+    if rule.bypass_comment and has_unquoted_comment_marker(command_line, rule.bypass_comment):
         return True
     return False
 
@@ -402,10 +526,14 @@ def check_cli_redirects(
         if _bypass_matched(rule, command_line, env):
             continue
         sub_map = dict(rule.subcommand_replacements)
+        shell_env: dict[str, str] = {}
         for cmd, args, raw_seg in parsed_segments:
-            if cmd not in rule.commands:
+            seg_env, persists = segment_env_assignments(raw_seg)
+            if persists:
+                shell_env.update(seg_env)
+            if not cmd or cmd not in rule.commands:
                 continue
-            if _bypass_matched(rule, command_line, env, raw_seg):
+            if _bypass_matched(rule, command_line, env, raw_seg, shell_env):
                 continue
             if rule.mode == "ssh_remote":
                 if not _is_raw_remote_ssh_segment(cmd, args):
@@ -658,15 +786,20 @@ def check_destructive_command(
     env: Mapping[str, str],
 ) -> str | None:
     """Block whole-dir deletion, protected-file deletion, and core package/service uninstall."""
-    if (env.get("PYTHON_REPL_ALLOW_DESTRUCTIVE") == "1" or env.get("AGY_ALLOW_DESTRUCTIVE") == "1") or _DESTRUCTIVE_OPT_OUT_RE.search(command_line):
+    if _env_flag_enabled(_DESTRUCTIVE_OPT_OUT_ENVS, env) or has_unquoted_comment_marker(command_line, "allow-destructive"):
         return None
     if not (policy.protected_paths or policy.protected_file_names or policy.protected_file_targets or policy.protected_packages):
         return None
     home = _home_dir(env)
     cur_dir = cwd
+    shell_env: dict[str, str] = {}
     for cmd, args, raw_seg in parsed_segments:
-        seg_env = _inline_env_overrides(raw_seg)
-        if (seg_env.get("PYTHON_REPL_ALLOW_DESTRUCTIVE") == "1" or seg_env.get("AGY_ALLOW_DESTRUCTIVE") == "1"):
+        seg_env, persists = segment_env_assignments(raw_seg)
+        if persists:
+            shell_env.update(seg_env)
+        if not cmd:
+            continue
+        if _env_flag_enabled(_DESTRUCTIVE_OPT_OUT_ENVS, env, shell_env, seg_env):
             cur_dir = _advance_cwd(cur_dir, cmd, args, home)
             continue
         if cmd in ("cd", "pushd"):
@@ -797,18 +930,23 @@ def check_unsafe_git_commit(
     env: Mapping[str, str],
 ) -> str | None:
     """Block 'git commit -a/--all' everywhere and unscoped commits/adds in shared repos."""
-    if (env.get("PYTHON_REPL_ALLOW_UNSAFE_COMMIT") == "1" or env.get("AGY_ALLOW_UNSAFE_COMMIT") == "1") or _UNSAFE_COMMIT_OPT_OUT_RE.search(command_line):
+    if _env_flag_enabled(_UNSAFE_COMMIT_OPT_OUT_ENVS, env) or has_unquoted_comment_marker(command_line, "unsafe-commit"):
         return None
     if not any(cmd == "git" for cmd, _args, _raw in parsed_segments):
         return None
     home = _home_dir(env)
     cur_dir = cwd
+    shell_env: dict[str, str] = {}
     for cmd, args, raw_seg in parsed_segments:
-        seg_env = _inline_env_overrides(raw_seg)
+        seg_env, persists = segment_env_assignments(raw_seg)
+        if persists:
+            shell_env.update(seg_env)
+        if not cmd:
+            continue
         if cmd in ("cd", "pushd"):
             cur_dir = _advance_cwd(cur_dir, cmd, args, home)
             continue
-        if cmd != "git" or (seg_env.get("PYTHON_REPL_ALLOW_UNSAFE_COMMIT") == "1" or seg_env.get("AGY_ALLOW_UNSAFE_COMMIT") == "1"):
+        if cmd != "git" or _env_flag_enabled(_UNSAFE_COMMIT_OPT_OUT_ENVS, env, shell_env, seg_env):
             continue
         repo_dir, subcmd, subargs = _parse_git_invocation(args, cur_dir, home)
         repo_target = PathTarget(repo_dir, repo_dir.resolve(strict=False))
@@ -1033,14 +1171,20 @@ def check_external_cli_substitution(
         return None
     if not any(cmd in write_cmds for cmd, _args, _raw in parsed_segments):
         return None
-    if (env.get("PYTHON_REPL_ALLOW_UNSAFE_SUBSTITUTION") == "1" or env.get("AGY_ALLOW_UNSAFE_SUBSTITUTION") == "1") or _UNSAFE_SUBST_OPT_OUT_RE.search(command_line):
+    if _env_flag_enabled(_UNSAFE_SUBST_OPT_OUT_ENVS, env) or has_unquoted_comment_marker(command_line, "allow-unsafe-substitution"):
         return None
     if not any(_is_external_write_segment(cmd, args, write_cmds) for cmd, args, _raw in parsed_segments):
         return None
+    shell_env: dict[str, str] = {}
     for chunk, has_subst in _scan_shell_chunks(command_line):
-        if not has_subst:
-            continue
         for seg in split_shell_segments(chunk):
+            seg_env, persists = segment_env_assignments(seg)
+            if persists:
+                shell_env.update(seg_env)
+            if not has_subst:
+                continue
+            if _env_flag_enabled(_UNSAFE_SUBST_OPT_OUT_ENVS, env, shell_env, seg_env):
+                continue
             cmd, args = unwrap_segment(seg)
             if cmd and _is_external_write_segment(cmd, args, write_cmds):
                 return (
@@ -1055,32 +1199,64 @@ def check_external_cli_substitution(
 
 
 def _extract_unquoted_comments(command_line: str) -> str:
-    """Collect shell # comments that appear outside single/double quotes."""
+    """Collect shell # comments that appear outside single/double quotes and heredoc bodies."""
     parts: list[str] = []
     i = 0
     n = len(command_line)
     in_sq = False
     in_dq = False
+    heredocs: list[tuple[str, bool, bool]] = []
     while i < n:
         ch = command_line[i]
-        if ch == "\\" and not in_sq and i + 1 < n:
+        if in_sq:
+            if ch == "'":
+                in_sq = False
+            i += 1
+            continue
+        if in_dq:
+            if ch == "\\" and i + 1 < n:
+                i += 2
+                continue
+            if ch == '"':
+                in_dq = False
+            i += 1
+            continue
+        if ch == "\\" and i + 1 < n:
             i += 2
             continue
-        if ch == "'" and not in_dq:
-            in_sq = not in_sq
+        if ch == "'":
+            in_sq = True
             i += 1
             continue
-        if ch == '"' and not in_sq:
-            in_dq = not in_dq
+        if ch == '"':
+            in_dq = True
             i += 1
             continue
-        if ch == "#" and not in_sq and not in_dq and (i == 0 or command_line[i - 1].isspace()):
+        if ch == "#" and (i == 0 or command_line[i - 1] in " \t\r\n;|&({"):
             end = command_line.find("\n", i)
             if end == -1:
                 parts.append(command_line[i:])
                 break
             parts.append(command_line[i:end])
-            i = end + 1
+            i = end
+            continue
+        hd = _parse_heredoc_marker(command_line, i)
+        if hd is not None:
+            heredocs.append(hd[:3])
+            i = hd[3]
+            continue
+        if ch == "\n" and heredocs:
+            i += 1
+            for delim, _, hd_strip in heredocs:
+                while i < n:
+                    line_end = command_line.find("\n", i)
+                    line = command_line[i:] if line_end == -1 else command_line[i:line_end]
+                    candidate = line.rstrip("\r")
+                    if (candidate.lstrip("\t") if hd_strip else candidate) == delim:
+                        i = n if line_end == -1 else line_end + 1
+                        break
+                    i = n if line_end == -1 else line_end + 1
+            heredocs.clear()
             continue
         i += 1
     return "\n".join(parts)
@@ -1105,7 +1281,7 @@ def check_all_command_guards(
         parsed_segments = []
         for seg in raw_segs:
             cmd, args = unwrap_segment(seg)
-            if cmd:
+            if cmd or segment_env_assignments(seg)[1]:
                 parsed_segments.append((cmd, args, seg))
     if not parsed_segments:
         return None
@@ -1128,15 +1304,21 @@ def check_all_command_guards(
     home = _home_dir(active_env)
     cur_dir = work_dir
     outer_comments = _extract_unquoted_comments(effective_cmd)
+    shell_env: dict[str, str] = {}
     for cmd, args, raw_seg in parsed_segments:
+        inline_env, persists = segment_env_assignments(raw_seg)
+        if persists:
+            shell_env.update(inline_env)
+        if not cmd:
+            continue
         cur_dir = _advance_cwd(cur_dir, cmd, args, home)
         if cmd not in _SUBSHELL_COMMANDS:
             continue
         inner_scripts = extract_subshell_scripts(cmd, args)
         if not inner_scripts:
             continue
-        inline_env = _inline_env_overrides(raw_seg)
-        sub_env = {**active_env, **inline_env} if inline_env else active_env
+        merged_overrides = {**shell_env, **inline_env}
+        sub_env = {**active_env, **merged_overrides} if merged_overrides else active_env
         for inner in inner_scripts:
             sub_err = check_all_command_guards(
                 inner,

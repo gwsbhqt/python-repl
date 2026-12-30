@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import sqlite3
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
@@ -104,6 +106,37 @@ def _matches_call(row: sqlite3.Row | None, tool: str, args: dict[str, Any]) -> b
     return named is None or scope_kernel(named, row["conversation"]) == row["kernel"]
 
 
+class ExecutionContext(tuple[Any, ...]):
+    """Resolved execution context that unpacks as (kernel, cwd) while carrying session env."""
+
+    kernel: str
+    cwd: Path | None
+    extra_env: dict[str, str]
+
+    def __new__(
+        cls,
+        kernel: str,
+        cwd: Path | None,
+        extra_env: Mapping[str, str] | None = None,
+    ) -> ExecutionContext:
+        obj = super().__new__(cls, (kernel, cwd))
+        obj.kernel = kernel
+        obj.cwd = cwd
+        obj.extra_env = dict(extra_env) if extra_env else {}
+        return obj
+
+
+def _anchor_work_dir(cwd: str | None, base_workspace: str | None) -> str | None:
+    if not cwd:
+        return base_workspace
+    cwd_path = Path(cwd).expanduser()
+    if cwd_path.is_absolute():
+        return str(cwd_path)
+    anchor_raw = Path(base_workspace).expanduser() if base_workspace else Path.home()
+    anchor = anchor_raw if anchor_raw.is_absolute() else Path.home()
+    return os.path.normpath(str(anchor / cwd_path))
+
+
 def register_call(
     data_dir: Path,
     tool: str,
@@ -124,7 +157,8 @@ def register_call(
         raise SessionRoutingError("Use the exact name of the Python kernel to recover.")
     kernel = scope_kernel(requested_kernel, conversation)
     record_workspace(data_dir, conversation, workspace)
-    work_dir = cwd or workspace or lookup_workspace(data_dir, conversation)
+    base_workspace = workspace or lookup_workspace(data_dir, conversation)
+    work_dir = _anchor_work_dir(cwd, base_workspace)
     signature = call_key(tool, args)
     return insert_call_route(
         data_dir,
@@ -170,14 +204,14 @@ def require_standalone_directory(data_dir: Path) -> None:
     )
 
 
-def resolve_execution_context(data_dir: Path, tool: str, args: dict[str, Any], *, managed: bool) -> tuple[str, Path | None]:
+def resolve_execution_context(data_dir: Path, tool: str, args: dict[str, Any], *, managed: bool) -> ExecutionContext:
     cwd, named = args.get("cwd"), args.get("kernel")
     try:
         if not managed:
             require_standalone_directory(data_dir)
             if named is not None and (not isinstance(named, str) or not named.strip()):
                 raise SessionRoutingError("Use the exact name of the Python kernel to recover.")
-            return named or "default", Path(cwd).expanduser() if cwd else None
+            return ExecutionContext(named or "default", Path(cwd).expanduser() if cwd else None)
         row = claim_call_route(
             data_dir,
             label="Python REPL",
@@ -187,6 +221,9 @@ def resolve_execution_context(data_dir: Path, tool: str, args: dict[str, Any], *
             matches_fn=lambda r: _matches_call(r, tool, args),
             include_kernel_col=True,
         )
-        return row["kernel"], Path(row["work_dir"]).expanduser() if row["work_dir"] else None
+        work_dir = Path(row["work_dir"]).expanduser() if row["work_dir"] else Path.home()
+        conv_id = row["conversation"]
+        extra_env = {"ANTIGRAVITY_CONVERSATION_ID": conv_id} if isinstance(conv_id, str) and conv_id else {}
+        return ExecutionContext(row["kernel"], work_dir, extra_env=extra_env)
     except OSError as exc:
         raise SessionRoutingError("The Python REPL could not access the conversation route before execution.") from exc

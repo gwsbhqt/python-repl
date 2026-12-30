@@ -481,6 +481,61 @@ class CommandGuardsTests(unittest.TestCase):
         self.assertIsNone(check_all_command_guards("mycli --json api item list 42", cwd=self.repo, env=self.env))
         self.assertIsNotNone(check_all_command_guards("mycli --json api item reply 42", cwd=self.repo, env=self.env))
 
+    def test_sudo_and_doas_wrappers_cannot_bypass_safety_guards(self) -> None:
+        blocked = [
+            (f"sudo rm -rf {self.core_dir}", self.home),
+            (f"sudo -u root -g wheel -C 3 -D /tmp -p 'pw:' -T 10 -U admin rm -rf {self.core_dir}", self.home),
+            (f"sudo -Eu root rm -rf {self.core_dir}", self.home),
+            (f"sudo -- rm -rf {self.core_dir}", self.home),
+            (f"doas -u root -C /etc/doas.conf rm -rf {self.core_dir}", self.home),
+            ("sudo git commit -a -m 'msg'", self.home),
+            (f"sudo -u root git -C {self.repo} commit -m 'bare'", self.home),
+            (f"doas git -C {self.repo} add -A", self.home),
+            ("sudo gh pr view 12", self.repo),
+            ("sudo -u root ssh buildbox ls", self.home),
+            ("doas scp a.txt buildbox:/tmp/", self.home),
+            (f"sudo -u root bash -c 'rm -rf {self.core_dir}'", self.home),
+            ("sudo brew uninstall alpha-pkg", self.home),
+        ]
+        for cmd, cwd in blocked:
+            with self.subTest(blocked=cmd):
+                self.assertIsNotNone(check_all_command_guards(cmd, cwd=cwd, env=self.env), cmd)
+
+        allowed = [
+            ("sudo launchctl list", self.home),
+            (f"sudo rm {self.core_dir}/scratch.txt", self.home),
+            (f"sudo -u root git -C {self.repo} commit --only -m 'ok' -- README.md", self.home),
+            (f"sudo PYTHON_REPL_ALLOW_DESTRUCTIVE=1 rm -rf {self.core_dir}", self.home),
+        ]
+        for cmd, cwd in allowed:
+            with self.subTest(allowed=cmd):
+                self.assertIsNone(check_all_command_guards(cmd, cwd=cwd, env=self.env), cmd)
+
+    def test_lexical_bypass_rejects_quoted_comments_and_command_args_while_allowing_shell_assignments(self) -> None:
+        blocked = [
+            (f"rg PYTHON_REPL_ALLOW_DESTRUCTIVE=1 && rm -rf {self.core_dir}", self.home),
+            (f'echo "# allow-destructive" && rm -rf {self.core_dir}', self.home),
+            (f"PYTHON_REPL_ALLOW_DESTRUCTIVE=1 echo ok && rm -rf {self.core_dir}", self.home),
+            ('git commit -m "# unsafe-commit"', self.repo),
+            ('git commit -m "PYTHON_REPL_ALLOW_UNSAFE_COMMIT=1"', self.repo),
+            ('gh pr comment 1 --body "# raw-gh"', self.repo),
+            (f"cat <<'EOF'\n# allow-destructive\nEOF\nrm -rf {self.core_dir}", self.home),
+        ]
+        for cmd, cwd in blocked:
+            with self.subTest(blocked=cmd):
+                self.assertIsNotNone(check_all_command_guards(cmd, cwd=cwd, env=self.env), cmd)
+
+        allowed = [
+            (f"PYTHON_REPL_ALLOW_DESTRUCTIVE=1; rm -rf {self.core_dir}", self.home),
+            (f"export PYTHON_REPL_ALLOW_DESTRUCTIVE=1 && rm -rf {self.core_dir}", self.home),
+            ("PYTHON_REPL_ALLOW_UNSAFE_COMMIT=1; git commit -m 'ok'", self.repo),
+            ("PYTHON_REPL_ALLOW_RAW_GH=1; gh pr view 12", self.repo),
+            ("export PYTHON_REPL_ALLOW_RAW_GH=1 && bash -c 'gh pr view 12'", self.repo),
+        ]
+        for cmd, cwd in allowed:
+            with self.subTest(allowed=cmd):
+                self.assertIsNone(check_all_command_guards(cmd, cwd=cwd, env=self.env), cmd)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -167,6 +167,7 @@ class ManagedKernel:
     client: KernelClient
     cwd: Path | None
     skill_entries: list[SkillEntry]
+    extra_env: dict[str, str] = field(default_factory=dict)
     created_at: float = field(default_factory=time.time)
     last_used_at: float = field(default_factory=time.time)
     skill_report: dict[str, Any] = field(default_factory=dict)

@@ -8,7 +8,7 @@ import os
 import signal
 import stat
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -48,6 +48,7 @@ class KernelClient:
         compat_dir: Path,
         cwd: Path | None = None,
         extra_pythonpath: list[Path] | None = None,
+        extra_env: Mapping[str, str] | None = None,
         pass_fds: tuple[int, ...] = (),
         startup_timeout_s: float = 30.0,
         max_frame_bytes: int = DEFAULT_MAX_FRAME_BYTES,
@@ -57,6 +58,7 @@ class KernelClient:
         self.compat_dir = compat_dir
         self.cwd = cwd or Path.cwd()
         self.extra_pythonpath = extra_pythonpath or []
+        self.extra_env: dict[str, str] = dict(extra_env) if extra_env else {}
         self.pass_fds = pass_fds
         self.startup_timeout_s = startup_timeout_s
         self.max_frame_bytes = max_frame_bytes
@@ -76,7 +78,9 @@ class KernelClient:
         self.alive = False
         self.on_display: Callable[[dict[str, Any]], None] | None = None
 
-    async def start(self) -> None:
+    async def start(self, *, extra_env: Mapping[str, str] | None = None) -> None:
+        if extra_env:
+            self.extra_env.update(extra_env)
         if self.alive:
             return
         self._started = True
@@ -86,6 +90,8 @@ class KernelClient:
             pp_parts.append(existing_pp)
 
         env = os.environ.copy()
+        if self.extra_env:
+            env.update(self.extra_env)
         env["PYTHONPATH"] = os.pathsep.join(pp_parts)
         env["PYTHONUNBUFFERED"] = "1"
         env["PYTHONDONTWRITEBYTECODE"] = "1"

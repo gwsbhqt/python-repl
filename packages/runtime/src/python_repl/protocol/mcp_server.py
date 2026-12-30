@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated, Any, Literal
@@ -53,6 +53,18 @@ def _reply(receipt: dict[str, Any], text: str) -> CallToolResult:
     return CallToolResult(content=[TextContent(type="text", text=text)], structuredContent=receipt)
 
 
+def _unpack_execution_context(resolved: Any) -> tuple[str, Path | None, Mapping[str, str] | None]:
+    extra_env = getattr(resolved, "extra_env", None)
+    if extra_env is not None:
+        kernel, work_dir = resolved
+        return kernel, work_dir, extra_env or None
+    if isinstance(resolved, tuple) and len(resolved) == 3:
+        kernel, work_dir, env_map = resolved
+        return kernel, work_dir, env_map or None
+    kernel, work_dir = resolved
+    return kernel, work_dir, None
+
+
 class ReplMcpServer:
     """Configurable FastMCP server wrapper for standalone and host-adapted deployments."""
 
@@ -63,12 +75,12 @@ class ReplMcpServer:
         manager: KernelManager | None = None,
         pane_meta: dict[str, Any] | None = None,
         app_uri: str = APP_URI,
-        resolve_context: Callable[..., tuple[str, Path | None]] | None = None,
+        resolve_context: Callable[..., Any] | None = None,
         on_startup: Callable[[Path], None] | None = None,
         on_panel_access: Callable[[Path], None] | None = None,
         managed: bool = False,
     ) -> None:
-        self.manager = manager or KernelManager()
+        self.manager = manager or KernelManager(default_cwd=Path.home() if managed else None)
         self.managed = managed
         self.resolve_context = resolve_context or default_resolve_context
         self.on_startup = on_startup
@@ -119,20 +131,24 @@ class ReplMcpServer:
             cwd: Annotated[str | None, Field(description="Optional working directory path; defaults to the workspace.")] = None,
             kernel: SkipJsonSchema[str | None] = None,
         ) -> ToolReply:
-            effective_kernel, work_dir = self.resolve_context(
-                self.manager.data_dir,
-                "run",
-                {"code": code, "timeout_seconds": timeout_seconds, "cwd": cwd, "kernel": kernel},
-                managed=self.managed,
+            effective_kernel, work_dir, extra_env = _unpack_execution_context(
+                self.resolve_context(
+                    self.manager.data_dir,
+                    "run",
+                    {"code": code, "timeout_seconds": timeout_seconds, "cwd": cwd, "kernel": kernel},
+                    managed=self.managed,
+                )
             )
             clamped_from = timeout_seconds if timeout_seconds is not None and timeout_seconds > _MAX_CELL_TIMEOUT_SECONDS else None
             effective_timeout = _MAX_CELL_TIMEOUT_SECONDS if clamped_from is not None else timeout_seconds
-            receipt = await self.manager.run_code(
-                code,
-                kernel=effective_kernel,
-                timeout_seconds=effective_timeout,
-                cwd=work_dir,
-            )
+            run_kwargs: dict[str, Any] = {
+                "kernel": effective_kernel,
+                "timeout_seconds": effective_timeout,
+                "cwd": work_dir,
+            }
+            if extra_env:
+                run_kwargs["extra_env"] = extra_env
+            receipt = await self.manager.run_code(code, **run_kwargs)
             if clamped_from is not None:
                 receipt["timeout_clamped_from"] = clamped_from
             return _reply(receipt, render_run_code(receipt))
@@ -155,13 +171,18 @@ class ReplMcpServer:
             cwd: Annotated[str | None, Field(description="Optional working directory path; defaults to the workspace.")] = None,
             kernel: SkipJsonSchema[str | None] = None,
         ) -> ToolReply:
-            effective_kernel, work_dir = self.resolve_context(
-                self.manager.data_dir,
-                "kernel_state",
-                {"action": action, "cwd": cwd, "kernel": kernel},
-                managed=self.managed,
+            effective_kernel, work_dir, extra_env = _unpack_execution_context(
+                self.resolve_context(
+                    self.manager.data_dir,
+                    "kernel_state",
+                    {"action": action, "cwd": cwd, "kernel": kernel},
+                    managed=self.managed,
+                )
             )
-            receipt = await self.manager.kernel_state(action, kernel=effective_kernel, cwd=work_dir)
+            state_kwargs: dict[str, Any] = {"kernel": effective_kernel, "cwd": work_dir}
+            if extra_env:
+                state_kwargs["extra_env"] = extra_env
+            receipt = await self.manager.kernel_state(action, **state_kwargs)
             return _reply(receipt, render_kernel_state(action, receipt))
 
         self.kernel_state = kernel_state

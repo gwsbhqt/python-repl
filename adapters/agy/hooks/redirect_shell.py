@@ -25,6 +25,8 @@ for _p in (
 
 from python_repl.guards.shell import (  # noqa: E402
     check_all_command_guards,
+    has_lexical_env_assignment as _has_lexical_env_assignment,
+    has_unquoted_comment_marker as _has_unquoted_comment_marker,
     split_shell_segments as _split_shell_segments,
     unwrap_segment as _unwrap_segment,
 )
@@ -78,8 +80,13 @@ def _is_repl_tool_call(tc: Any) -> bool:
     return server in _REPL_SERVER_NAMES
 
 _ENV_OPT_OUT = "AGY_PYTHON_REPL_ALLOW_RUN_COMMAND"
-_HOST_SHELL_MARKER_RE = re.compile(r"(?:^|\s)#\s*host-shell\b")
-_HOST_ENV_ALLOW_RE = re.compile(r"(?:^|[;&|\s])(?:AGY_HOST_SHELL=1|AGY_ACCOUNT=[^\s;&|]+)(?:\s|$)")
+
+
+def _has_host_env_allow(command_line: str) -> bool:
+    return _has_lexical_env_assignment(
+        command_line,
+        lambda key, value: (key == "AGY_HOST_SHELL" and value == "1") or (key == "AGY_ACCOUNT" and bool(value)),
+    )
 
 _PYTHON_CMD_RE = re.compile(r"^python3?(?:\.\d+)?$")
 _INLINE_PY_HEREDOC_RE = re.compile(r"(?:^|[;&|\s])(?:[^\s;&|]*/)?python3?(?:\.\d+)?\s+(?:-u\s+)?-\s*<<")
@@ -287,7 +294,7 @@ def _is_non_test_python_segment(cmd: str, args: list[str]) -> bool:
 def _classify_command(command_line: str) -> str:
     """Return 'allow', 'python', 'inspect', or 'shell'."""
     segments = _split_shell_segments(command_line)
-    parsed = [_unwrap_segment(seg) for seg in segments]
+    parsed = [_unwrap_segment(seg, strip_privilege=False) for seg in segments]
     parsed = [(cmd, args, seg) for (cmd, args), seg in zip(parsed, segments) if cmd]
 
     if any(cmd in _INTERACTIVE_COMMANDS for cmd, _args, _seg in parsed):
@@ -399,13 +406,13 @@ def handle(payload: dict) -> dict:
     command_line = args.get("CommandLine")
     if not isinstance(command_line, str) or not command_line.strip():
         return {"decision": "allow"}
-    guard_reason = check_all_command_guards(command_line, cwd=_workspace_from_payload(payload) or Path.cwd(), env=os.environ)
+    guard_reason = check_all_command_guards(command_line, cwd=_workspace_from_payload(payload) or Path.home(), env=os.environ)
     if guard_reason:
         return {"decision": "deny", "reason": guard_reason}
 
     if args.get("IsDaemon") is True:
         return {"decision": "allow"}
-    if _HOST_ENV_ALLOW_RE.search(command_line):
+    if _has_host_env_allow(command_line):
         return {"decision": "allow"}
     pyskill_hit = detect_pyskill_cli_invocation(
         command_line,
@@ -424,7 +431,7 @@ def handle(payload: dict) -> dict:
                 "Set AGY_HOST_SHELL=1 only when testing the CLI binary itself or running a >150s host-shell task."
             ),
         }
-    if _HOST_SHELL_MARKER_RE.search(command_line):
+    if _has_unquoted_comment_marker(command_line, "host-shell"):
         health = check_server_health(data_dir_from_env())
         if _repl_is_unavailable(payload, health):
             return {"decision": "allow"}

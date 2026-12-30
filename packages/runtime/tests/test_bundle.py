@@ -95,7 +95,13 @@ class StandaloneBundleTests(unittest.IsolatedAsyncioTestCase):
 
                 code = "from pathlib import Path\nunits = int(Path('units.txt').read_text())\nunits"
                 call_1 = {"id": "bundle-1", "name": f"mcp_{plugin_name}_{server_name}_run", "args": {"code": code}}
-                self.assertEqual(run_bundle_hook("PreToolUse", {"conversationId": "sample-session", "toolCall": call_1}), {"decision": "allow"})
+                self.assertEqual(
+                    run_bundle_hook(
+                        "PreToolUse",
+                        {"conversationId": "sample-session", "workspacePaths": [str(workspace)], "toolCall": call_1},
+                    ),
+                    {"decision": "allow"},
+                )
                 result = await session.call_tool("run", {"code": code})
                 self.assertFalse(result.isError, result.content)
                 self.assertEqual(result.structuredContent["result"], "42")

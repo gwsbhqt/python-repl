@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import builtins
+from dataclasses import asdict
 import os
 import sys
 import tempfile
@@ -449,6 +450,57 @@ class SkillsImportGuardTests(unittest.TestCase):
         self.assertEqual(reloaded["status"], "reloaded", reloaded)
         self.assertEqual(ns.mid_skill.VAL, "ok")
         self.assertTrue(any(p.resolve() == skill.resolve() for p in prep_calls))
+
+    def test_switching_worktrees_overrides_same_name_skill_and_updates_reload_target(self) -> None:
+        global_root = self.root / "global-skills"
+        wt_a = self.root / "wt-a"
+        wt_b = self.root / "wt-b"
+        neutral = self.root / "neutral"
+        neutral.mkdir()
+        (wt_a / ".git").mkdir(parents=True)
+        (wt_b / ".git").mkdir(parents=True)
+
+        def _make_skill(base: Path, tag: str) -> Path:
+            sk = base / "shared-tool"
+            pkg = sk / "src" / "shared_tool"
+            pkg.mkdir(parents=True)
+            (sk / "SKILL.md").write_text(f"---\nname: shared-tool\ndescription: {tag}\n---\n# {tag}\n", encoding="utf-8")
+            init = pkg / "__init__.py"
+            init.write_text(f"def who(): return {tag!r}\n", encoding="utf-8")
+            return init
+
+        _make_skill(global_root, "global")
+        _make_skill(wt_a / ".agents" / "skills", "wt-a")
+        wt_b_init = _make_skill(wt_b / ".agents" / "skills", "wt-b")
+
+        orig_cwd = Path.cwd()
+        self.addCleanup(os.chdir, orig_cwd)
+        os.chdir(neutral)
+
+        initial = discover_python_skills(skill_roots=[global_root], project_roots=[Path(".agents") / "skills"], cwd=neutral)
+        ns = _SkillsNamespace(skill_roots=[global_root], project_roots=[Path(".agents") / "skills"])
+        preload(ns, [{**asdict(e), "source_root": os.path.realpath(e.source_root)} for e in initial])
+        self.assertEqual(ns.shared_tool.who(), "global")
+
+        os.chdir(wt_a)
+        asyncio.run(ns.list())
+        self.assertEqual(ns.shared_tool.who(), "wt-a")
+        self.assertIn("# wt-a", asyncio.run(ns.describe("shared-tool"))["documentation"])
+
+        os.chdir(wt_b)
+        asyncio.run(ns.list())
+        self.assertEqual(ns.shared_tool.who(), "wt-b")
+        self.assertIn("# wt-b", asyncio.run(ns.describe("shared-tool"))["documentation"])
+
+        wt_b_init.write_text("def who(): return 'wt-b-v2'\n", encoding="utf-8")
+        reloaded = asyncio.run(ns.reload("shared-tool"))
+        self.assertEqual(reloaded["status"], "reloaded", reloaded)
+        self.assertEqual(ns.shared_tool.who(), "wt-b-v2")
+
+        # Switching back to wt_a must re-override even though wt_a's fingerprint was cached earlier.
+        os.chdir(wt_a)
+        asyncio.run(ns.list())
+        self.assertEqual(ns.shared_tool.who(), "wt-a")
 
 
 if __name__ == "__main__":

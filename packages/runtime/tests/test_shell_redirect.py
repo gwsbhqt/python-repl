@@ -413,6 +413,70 @@ class ShellRedirectHookTests(unittest.TestCase):
             with self.subTest(cmd=cmd):
                 self.assertEqual(REDIRECT.handle(_payload(cmd)), {"decision": "allow"})
 
+    def test_sudo_and_doas_block_hard_guards_while_allowing_interactive(self) -> None:
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            home = Path(tmp)
+            repo = home / "shared-repo"
+            core = repo / "core"
+            core.mkdir(parents=True)
+            policy = home / "guards.json"
+            policy.write_text(
+                json.dumps({"protected_paths": [str(core)], "scoped_commit_repos": [str(repo)]}),
+                encoding="utf-8",
+            )
+            with patch.dict(os.environ, {"HOME": str(home), "PYTHON_REPL_GUARD_POLICY": str(policy)}):
+                self.assertEqual(REDIRECT.handle(_payload("sudo launchctl list")), {"decision": "allow"})
+                self.assertEqual(REDIRECT.handle(_payload("doas -u root launchctl list")), {"decision": "allow"})
+                self.assertEqual(REDIRECT.handle(_payload(f"sudo rm -rf {core}"))["decision"], "deny")
+                self.assertEqual(REDIRECT.handle(_payload(f"doas -u root git -C {repo} commit -a -m x"))["decision"], "deny")
+
+    def test_missing_workspace_falls_back_to_home_instead_of_hook_cwd(self) -> None:
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            home = root / "home"
+            plugin_dir = root / "plugin-src"
+            home.mkdir()
+            plugin_dir.mkdir()
+            policy = home / "guards.json"
+            policy.write_text(
+                json.dumps({"scoped_commit_repos": [str(plugin_dir)]}),
+                encoding="utf-8",
+            )
+            orig_cwd = Path.cwd()
+            self.addCleanup(os.chdir, orig_cwd)
+            os.chdir(plugin_dir)
+            with patch.dict(os.environ, {"HOME": str(home), "PYTHON_REPL_GUARD_POLICY": str(policy)}):
+                # Without workspacePaths/cwd, hook must anchor guard cwd at HOME, not plugin_dir.
+                res = REDIRECT.handle(_payload("git commit -m 'solo' # host-shell"))
+                self.assertEqual(res, {"decision": "allow"})
+
+    def test_lexical_host_shell_env_and_comment_markers(self) -> None:
+        healthy = {"pid_alive": True, "status": "ready", "healthy": True, "pid": 1}
+        with patch.object(REDIRECT, "check_server_health", return_value=healthy):
+            for allowed in (
+                "AGY_HOST_SHELL=1; pytest -q",
+                "export AGY_HOST_SHELL=1 && pytest -q",
+                "AGY_ACCOUNT=work; gdrive ls",
+                "AGY_HOST_SHELL=1 pytest -q | tail -n 10",
+            ):
+                with self.subTest(allowed=allowed):
+                    self.assertEqual(REDIRECT.handle(_payload(allowed)), {"decision": "allow"})
+
+            for denied in (
+                "rg AGY_HOST_SHELL=1",
+                "rg AGY_HOST_SHELL=1 src/",
+                'echo "AGY_HOST_SHELL=1" && pytest -q',
+                "rg AGY_ACCOUNT=work src/",
+                'rg "# host-shell" src/',
+                "cat <<'EOF'\n# host-shell\nEOF\nrg foo src/",
+            ):
+                with self.subTest(denied=denied):
+                    self.assertEqual(REDIRECT.handle(_payload(denied))["decision"], "deny")
+
 
 if __name__ == "__main__":
     unittest.main()

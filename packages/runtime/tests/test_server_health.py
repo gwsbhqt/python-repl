@@ -53,29 +53,68 @@ class ServerHealthTests(unittest.TestCase):
 
 
 class KernelManagerHealthTests(unittest.IsolatedAsyncioTestCase):
-    async def test_manager_records_error_and_ready_health(self) -> None:
+    async def test_single_kernel_start_failure_does_not_poison_global_server_health(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            data_dir = Path(tmp)
+            # Server starts healthy and runs a healthy session.
+            mgr = KernelManager(data_dir=data_dir)
+            try:
+                ok = await mgr.run_code("1 + 1", kernel="healthy-session")
+                self.assertEqual(ok["status"], "ok")
+                before = check_server_health(data_dir)
+                self.assertTrue(before["healthy"])
+                self.assertEqual(before["status"], "ready")
+
+                # A single failing kernel must not flip global server-health.json to error.
+                with patch("python_repl.manager.KernelClient") as client_cls:
+                    client = client_cls.return_value
+                    client.start.side_effect = KernelProtocolError("Kernel process exited")
+
+                    async def _noop():
+                        return None
+
+                    client.shutdown = _noop
+
+                    with self.assertRaises(KernelProtocolError):
+                        await mgr.run_code("1 + 1", kernel="broken-session")
+
+                after = check_server_health(data_dir)
+                self.assertTrue(after["healthy"])
+                self.assertEqual(after["status"], "ready")
+                self.assertIsNone(after["error"])
+
+                # Healthy sibling session remains alive and usable.
+                still_ok = await mgr.run_code("2 + 3", kernel="healthy-session")
+                self.assertEqual(still_ok["status"], "ok")
+                self.assertEqual(still_ok["result"], "5")
+            finally:
+                await mgr.shutdown_all()
+
+    async def test_manager_records_ready_health_on_first_healthy_kernel_without_poisoning_on_initial_error(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             data_dir = Path(tmp)
             mgr = KernelManager(data_dir=data_dir)
             with patch("python_repl.manager.KernelClient") as client_cls:
                 client = client_cls.return_value
                 client.start.side_effect = KernelProtocolError("Kernel process exited")
+
                 async def _noop():
                     return None
+
                 client.shutdown = _noop
 
                 with self.assertRaises(KernelProtocolError):
                     await mgr.run_code("1 + 1")
 
                 health = check_server_health(data_dir)
-                self.assertFalse(health["healthy"])
-                self.assertEqual(health["status"], "error")
-                self.assertIn("Kernel process exited", health["error"])
+                self.assertEqual(health["status"], "unknown")
 
             mgr2 = KernelManager(data_dir=data_dir)
-            res = await mgr2.run_code("1 + 1")
-            self.assertEqual(res["status"], "ok")
-            health2 = check_server_health(data_dir)
-            self.assertTrue(health2["healthy"])
-            self.assertEqual(health2["status"], "ready")
-            await mgr2.shutdown_all()
+            try:
+                res = await mgr2.run_code("1 + 1")
+                self.assertEqual(res["status"], "ok")
+                health2 = check_server_health(data_dir)
+                self.assertTrue(health2["healthy"])
+                self.assertEqual(health2["status"], "ready")
+            finally:
+                await mgr2.shutdown_all()

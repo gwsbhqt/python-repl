@@ -383,4 +383,83 @@ class SessionRoutingTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("injectSteps", json.loads(proc.stdout))
         self.assertTrue((custom / "routing-guidance").is_dir())
 
+    def test_resolve_execution_context_preserves_two_tuple_unpacking_and_extra_env(self):
+        from agy_adapter.session_routing import register_call, resolve_execution_context
+
+        args = {"code": "1 + 1"}
+        overwrite = register_call(self.data, "run", args, CONV_A, "call-env", workspace=str(self.ws_a))
+        ctx = resolve_execution_context(self.data, "run", {**args, **overwrite}, managed=True)
+        kernel, work_dir = ctx
+        self.assertEqual((kernel, work_dir), (CONV_A, self.ws_a))
+        self.assertEqual(ctx.extra_env, {"ANTIGRAVITY_CONVERSATION_ID": CONV_A})
+
+    async def test_managed_server_propagates_conversation_id_to_kernel_bash_and_restart(self):
+        async with self.server() as client:
+            for idx, (conv, ws) in enumerate(((CONV_A, self.ws_a), (CONV_B, self.ws_b))):
+                code = (
+                    "r = await bash('printf %s \"$ANTIGRAVITY_CONVERSATION_ID\"')\n"
+                    "(os.environ.get('ANTIGRAVITY_CONVERSATION_ID'), r.stdout.text)"
+                )
+                _, res = await self.checked(client, self.payload(conv, idx, "run", {"code": code}, workspace=ws))
+                self.assertEqual(res["result"], repr((conv, conv)))
+
+            _, restarted = await self.checked(
+                client,
+                self.payload(CONV_A, 10, "kernel_state", {"action": "restart"}, workspace=self.ws_a),
+            )
+            self.assertEqual(restarted["status"], "ok")
+            _, after = await self.checked(
+                client,
+                self.payload(
+                    CONV_A,
+                    11,
+                    "run",
+                    {"code": "(os.environ.get('ANTIGRAVITY_CONVERSATION_ID'), (await bash('printf %s \"$ANTIGRAVITY_CONVERSATION_ID\"')).stdout.text)"},
+                    workspace=self.ws_a,
+                ),
+            )
+            self.assertEqual(after["result"], repr((CONV_A, CONV_A)))
+
+    async def test_relative_cwd_anchors_against_workspace_and_missing_workspace_falls_back_to_home(self):
+        sub = self.ws_a / "sub"
+        sub.mkdir()
+        (sub / "note.txt").write_text("from-sub", encoding="utf-8")
+        other_cwd = self.root / "server-cwd"
+        other_cwd.mkdir()
+
+        async with self.server() as client:
+            _, res_sub = await self.checked(
+                client,
+                self.payload(
+                    CONV_A,
+                    1,
+                    "run",
+                    {"code": "(str(Path.cwd()), Path('note.txt').read_text())", "cwd": "sub"},
+                    workspace=self.ws_a,
+                ),
+            )
+            self.assertEqual(res_sub["result"], repr((str(sub), "from-sub")))
+
+            _, res_dot = await self.checked(
+                client,
+                self.payload(
+                    CONV_A,
+                    2,
+                    "run",
+                    {"code": "str(Path.cwd())", "cwd": "."},
+                    workspace=self.ws_a,
+                ),
+            )
+            self.assertEqual(res_dot["result"], repr(str(self.ws_a)))
+
+            # Without workspacePaths or cwd, managed server must fall back to HOME, not server cwd.
+            conv_c = "00000000-0000-4000-8000-0000000000cc"
+            no_ws_payload = {
+                "conversationId": conv_c,
+                "stepIdx": 1,
+                "toolCall": {"name": f"mcp_{SERVER_NAME}_run", "args": {"code": "str(Path.cwd())"}},
+            }
+            _, res_home = await self.checked(client, no_ws_payload)
+            self.assertEqual(res_home["result"], repr(str(self.root)))
+
 

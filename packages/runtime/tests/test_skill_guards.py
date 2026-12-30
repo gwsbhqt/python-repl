@@ -308,6 +308,68 @@ class ReplSkillGuardsTests(unittest.IsolatedAsyncioTestCase):
             detect_pyskill_cli_invocation("exec demo-tool status", cmds),
             ("demo-tool", "demo_tool"),
         )
+        for cmd in (
+            "sudo demo-tool status",
+            "sudo -u root -g staff -p 'pw:' demo-tool ping",
+            "doas -u root demo-tool check",
+            "sudo bash -c 'demo-tool status'",
+        ):
+            with self.subTest(cmd=cmd):
+                self.assertEqual(detect_pyskill_cli_invocation(cmd, cmds), ("demo-tool", "demo_tool"))
+
+    def test_default_skill_roots_walks_up_git_root_and_manager_honors_env_roots(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            repo = root / "example-repo"
+            nested = repo / "packages" / "sub"
+            (repo / ".git").mkdir(parents=True)
+            nested.mkdir(parents=True)
+            repo_skill = repo / ".agents" / "skills" / "repo-tool"
+            (repo_skill / "src" / "repo_tool").mkdir(parents=True)
+            (repo_skill / "SKILL.md").write_text("---\nname: repo-tool\ndescription: Repo\n---\n", encoding="utf-8")
+            (repo_skill / "src" / "repo_tool" / "__init__.py").write_text("X = 1\n", encoding="utf-8")
+
+            custom_global = root / "custom-global"
+            custom_skill = custom_global / "env-tool"
+            (custom_skill / "src" / "env_tool").mkdir(parents=True)
+            (custom_skill / "SKILL.md").write_text("---\nname: env-tool\ndescription: Env\n---\n", encoding="utf-8")
+            (custom_skill / "src" / "env_tool" / "__init__.py").write_text("Y = 2\n", encoding="utf-8")
+
+            with patch.dict(
+                os.environ,
+                {"PYTHON_REPL_SKILL_ROOTS": str(custom_global), "AGY_PYTHON_REPL_SKILL_ROOTS": ""},
+                clear=False,
+            ):
+                found = discover_pyskill_commands(nested)
+                self.assertEqual(found, {"env-tool": "env_tool", "repo-tool": "repo_tool"})
+                mgr = KernelManager(data_dir=root / "data")
+                self.assertEqual(mgr.skill_roots, [custom_global])
+
+            with patch.dict(
+                os.environ,
+                {"PYTHON_REPL_SKILL_ROOTS": "", "AGY_PYTHON_REPL_SKILL_ROOTS": str(custom_global)},
+                clear=False,
+            ):
+                mgr2 = KernelManager(data_dir=root / "data2")
+                self.assertEqual(mgr2.skill_roots, [custom_global])
+
+    def test_redirect_shell_denies_sudo_wrapped_pyskill_cli(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            skills_root = root / "skills"
+            sk = skills_root / "demo-tool"
+            (sk / "src" / "demo_tool").mkdir(parents=True)
+            (sk / "SKILL.md").write_text("---\nname: demo-tool\ndescription: Demo\n---\n", encoding="utf-8")
+            (sk / "src" / "demo_tool" / "__init__.py").write_text("X = 1\n", encoding="utf-8")
+            with patch.dict(os.environ, {"PYTHON_REPL_SKILL_ROOTS": str(skills_root)}):
+                for cmd in ("sudo demo-tool status", "doas -u root demo-tool ping"):
+                    res = REDIRECT_SHELL.handle({
+                        "conversationId": "conv-sudo",
+                        "workspacePaths": [str(root)],
+                        "toolCall": {"name": "run_command", "args": {"CommandLine": cmd}},
+                    })
+                    self.assertEqual(res["decision"], "deny", cmd)
+                    self.assertIn("skills.demo_tool", res["reason"])
 
 
 if __name__ == "__main__":

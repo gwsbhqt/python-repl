@@ -706,3 +706,141 @@ class StdioProxyTests(unittest.IsolatedAsyncioTestCase):
             finally:
                 proc.stdin.close()
                 await asyncio.wait_for(proc.wait(), timeout=10.0)
+
+    async def test_concurrent_recovery_replays_sibling_in_flight_and_keeps_hot_reload_working(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            data_dir = root / "data"
+            watch_dir = root / "watch"
+            watch_dir.mkdir()
+            watched_file = watch_dir / "mod.py"
+            watched_file.write_text("VAL = 1\n", encoding="utf-8")
+            sentinel = root / "first_worker_triggered"
+            first_pid_file = root / "first_pid"
+            worker_mod = root / "fake_worker_concurrent_heal.py"
+            worker_mod.write_text(
+                "\n".join([
+                    "import json, os, sys, threading, time",
+                    f"SENTINEL = {str(sentinel)!r}",
+                    f"PID_FILE = {str(first_pid_file)!r}",
+                    "out_lock = threading.Lock()",
+                    "def emit(obj):",
+                    "    with out_lock:",
+                    "        sys.stdout.write(json.dumps(obj) + '\\n')",
+                    "        sys.stdout.flush()",
+                    "def handle_call(req_id, tag):",
+                    "    if tag == 'slow':",
+                    "        if not os.path.exists(SENTINEL):",
+                    "            time.sleep(0.5)",
+                    "        emit({'jsonrpc': '2.0', 'id': req_id, 'result': {'content': [{'type': 'text', 'text': 'slow-ok'}], 'structuredContent': {'status': 'ok', 'tag': 'slow', 'pid': os.getpid()}}})",
+                    "    elif tag == 'fail-once':",
+                    "        if not os.path.exists(SENTINEL):",
+                    "            open(SENTINEL, 'w').write('1')",
+                    "            open(PID_FILE, 'w').write(str(os.getpid()))",
+                    "            emit({'jsonrpc': '2.0', 'id': req_id, 'result': {'isError': True, 'content': [{'type': 'text', 'text': 'Error executing tool run: Kernel failed to start: Kernel process exited'}]}})",
+                    "        else:",
+                    "            emit({'jsonrpc': '2.0', 'id': req_id, 'result': {'content': [{'type': 'text', 'text': 'heal-ok'}], 'structuredContent': {'status': 'ok', 'tag': 'fail-once', 'pid': os.getpid()}}})",
+                    "    else:",
+                    "        emit({'jsonrpc': '2.0', 'id': req_id, 'result': {'content': [{'type': 'text', 'text': 'after-ok'}], 'structuredContent': {'status': 'ok', 'tag': tag, 'pid': os.getpid()}}})",
+                    "for line in sys.stdin:",
+                    "    msg = json.loads(line)",
+                    "    method = msg.get('method')",
+                    "    req_id = msg.get('id')",
+                    "    if method == 'initialize':",
+                    "        emit({'jsonrpc': '2.0', 'id': req_id, 'result': {'protocolVersion': '2024-11-05', 'capabilities': {'tools': {}}, 'serverInfo': {'name': 'fake', 'version': '1'}}})",
+                    "    elif method == 'tools/list':",
+                    "        emit({'jsonrpc': '2.0', 'id': req_id, 'result': {'tools': [{'name': 'run', 'inputSchema': {'type': 'object'}}]}})",
+                    "    elif method == 'tools/call':",
+                    "        tag = msg.get('params', {}).get('arguments', {}).get('code', '')",
+                    "        threading.Thread(target=handle_call, args=(req_id, tag), daemon=True).start()",
+                    "    elif req_id is not None:",
+                    "        emit({'jsonrpc': '2.0', 'id': req_id, 'result': {}})",
+                ]) + "\n",
+                encoding="utf-8",
+            )
+
+            params = _proxy_params(
+                root,
+                data_dir,
+                watch_dir,
+                extra_pythonpath=[root],
+                extra_env={"AGY_REPL_WORKER_MODULE": "fake_worker_concurrent_heal"},
+            )
+            async with stdio_client(params) as (r, w), ClientSession(r, w) as session:
+                await session.initialize()
+                slow_task = asyncio.create_task(session.call_tool("run", {"code": "slow"}))
+                await asyncio.sleep(0.08)
+                fail_task = asyncio.create_task(session.call_tool("run", {"code": "fail-once"}))
+                slow_res, fail_res = await asyncio.wait_for(asyncio.gather(slow_task, fail_task), timeout=15.0)
+                first_pid = int(first_pid_file.read_text(encoding="utf-8"))
+                self.assertEqual(slow_res.structuredContent["status"], "ok")
+                self.assertEqual(fail_res.structuredContent["status"], "ok")
+                healed_pid = fail_res.structuredContent["pid"]
+                self.assertNotEqual(healed_pid, first_pid)
+                self.assertEqual(slow_res.structuredContent["pid"], healed_pid)
+
+                # Hot-reload must still work afterwards (no leaked _in_flight entries).
+                watched_file.write_text("VAL = 2\n", encoding="utf-8")
+                after_res = await asyncio.wait_for(session.call_tool("run", {"code": "after"}), timeout=10.0)
+                self.assertEqual(after_res.structuredContent["status"], "ok")
+                self.assertNotEqual(after_res.structuredContent["pid"], healed_pid)
+
+    async def test_concurrent_recovery_fails_non_retryable_sibling_and_dedups_same_origin(self) -> None:
+        proxy = StdioMcpProxy()
+        sent_to_client: list[dict[str, Any]] = []
+        sent_to_worker: list[tuple[Any, bytes]] = []
+
+        class _FakeWorker:
+            def __init__(self, pid: int) -> None:
+                self.pid = pid
+                self.returncode = None
+
+        w1 = _FakeWorker(101)
+        w2 = _FakeWorker(202)
+        proxy._worker = w1  # type: ignore[assignment]
+        proxy._in_flight = {
+            2: b'{"jsonrpc":"2.0","id":2,"method":"tools/call"}',
+        }
+        proxy._retried_ids.add(2)
+
+        async def _fake_write_client(data: bytes) -> None:
+            sent_to_client.append(json.loads(data.decode("utf-8")))
+
+        async def _fake_stop() -> None:
+            proxy._worker = None
+
+        restart_calls = 0
+
+        async def _fake_restart(*, emit_tools_changed: bool) -> Any:
+            nonlocal restart_calls
+            restart_calls += 1
+            proxy._worker = w2  # type: ignore[assignment]
+            return w2
+
+        async def _fake_write_worker(proc: Any, data: bytes) -> None:
+            sent_to_worker.append((proc.pid, data))
+
+        proxy._write_client_line = _fake_write_client  # type: ignore[method-assign]
+        proxy._stop_worker = _fake_stop  # type: ignore[method-assign]
+        proxy._restart_worker = _fake_restart  # type: ignore[method-assign]
+        proxy._write_worker_line = _fake_write_worker  # type: ignore[method-assign]
+
+        async def _noop_sync(*, force: bool = False) -> None:
+            return None
+
+        proxy._sync_env_if_needed = _noop_sync  # type: ignore[method-assign]
+
+        req1 = b'{"jsonrpc":"2.0","id":1,"method":"tools/call"}'
+        req3 = b'{"jsonrpc":"2.0","id":3,"method":"tools/call"}'
+        await proxy._heal_and_replay([(1, req1)], origin_worker=w1)  # type: ignore[arg-type]
+        # Non-retryable sibling (id=2) received an explicit error and was cleared from _in_flight.
+        self.assertEqual([m["id"] for m in sent_to_client], [2])
+        self.assertIn("error", sent_to_client[0])
+        self.assertEqual(set(proxy._in_flight), {1})
+        self.assertEqual(restart_calls, 1)
+
+        # A second recovery spawned from the already-replaced w1 reuses w2 without killing it.
+        await proxy._heal_and_replay([(3, req3)], origin_worker=w1)  # type: ignore[arg-type]
+        self.assertEqual(restart_calls, 1)
+        self.assertEqual(set(proxy._in_flight), {1, 3})
+        self.assertEqual([pid for pid, _ in sent_to_worker], [202, 202])

@@ -12,6 +12,7 @@ import sys
 import tempfile
 import time
 import uuid
+from collections.abc import Mapping
 from contextlib import AsyncExitStack, suppress
 from dataclasses import asdict, replace
 from pathlib import Path
@@ -22,7 +23,7 @@ from python_repl_core.kernel_client import (
     CellResult, KernelClient, KernelProtocolError, KernelTimeoutInterruptError,
 )
 from python_repl_core.skill_dependencies import PREPARE_TIMEOUT_SECONDS
-from python_repl_core.skill_discovery import discover_python_skills
+from python_repl_core.skill_discovery import SkillEntry, discover_python_skills
 from python_repl_core.snapshot_store import (
     SnapshotPair, compact_snapshot, read_manifest, reset_snapshot, resolve_snapshot,
     try_publish_prepared_snapshot,
@@ -35,6 +36,7 @@ from python_repl_core.storage_gc import (
 )
 
 from .bootstrap import REUSE_HINT_MIME
+from .guards.skills import configured_skill_roots
 from .protocol.health import write_server_health
 from .manager_models import (
     CellHistoryEntry,
@@ -107,6 +109,7 @@ class KernelManager:
         vendor_dir: Path | None = None,
         compat_dir: Path | None = None,
         python_exe: str | None = None,
+        default_cwd: Path | None = None,
         skill_roots: list[Path] | None = None,
         project_skill_roots: list[Path] | None = None,
         max_output_chars: int = _HOST_TEXT_BYTES,
@@ -130,9 +133,8 @@ class KernelManager:
         self.vendor_dir = vendor_dir or _default_vendor_dir()
         self.compat_dir = compat_dir or _default_compat_dir()
         self.python_exe = python_exe or sys.executable
-        self.skill_roots = skill_roots if skill_roots is not None else [
-            Path.home() / ".agents" / "skills",
-        ]
+        self.default_cwd = default_cwd
+        self.skill_roots = skill_roots if skill_roots is not None else configured_skill_roots()
         self.project_skill_roots = project_skill_roots if project_skill_roots is not None else [
             Path(".agents") / "skills",
         ]
@@ -177,12 +179,72 @@ class KernelManager:
                 names.add(name)
         return names
 
-    async def _ensure_kernel(self, key: str, storage: Path, *, cwd: Path | None = None) -> ManagedKernel:
-        requested = cwd.resolve(strict=True) if cwd is not None else None
+    def _resolve_requested_cwd(self, cwd: Path | None, anchor: Path | None) -> Path | None:
+        if cwd is None:
+            return None
+        expanded = cwd.expanduser()
+        if not expanded.is_absolute():
+            base = anchor or self.default_cwd or Path.cwd()
+            expanded = base.expanduser() / expanded
+        return expanded.resolve(strict=True)
+
+    def _fallback_work_dir(self, existing: ManagedKernel | None) -> Path:
+        if existing is not None and existing.cwd is not None:
+            return existing.cwd
+        if self.default_cwd is not None:
+            return self.default_cwd.expanduser().resolve()
+        return Path.cwd()
+
+    @staticmethod
+    def _merge_restart_skill_entries(existing: list[SkillEntry], fresh: list[SkillEntry]) -> list[SkillEntry]:
+        existing_by_name: dict[str, list[SkillEntry]] = {}
+        for entry in existing:
+            existing_by_name.setdefault(entry.import_name, []).append(entry)
+        fresh_by_name: dict[str, list[SkillEntry]] = {}
+        for entry in fresh:
+            fresh_by_name.setdefault(entry.import_name, []).append(entry)
+
+        merged: list[SkillEntry] = []
+        seen: set[str] = set()
+        for name, old_group in existing_by_name.items():
+            seen.add(name)
+            new_group = fresh_by_name.get(name)
+            if not new_group:
+                merged.extend(old_group)
+                continue
+            old_locs = {(entry.directory, entry.source_root) for entry in old_group}
+            new_projects = [entry for entry in new_group if entry.is_project]
+            if new_projects and any((entry.directory, entry.source_root) not in old_locs for entry in new_projects):
+                merged.extend(new_projects)
+            else:
+                merged.extend(old_group)
+        for name, new_group in fresh_by_name.items():
+            if name not in seen:
+                merged.extend(new_group)
+        return merged
+
+    async def _ensure_kernel(
+        self,
+        key: str,
+        storage: Path,
+        *,
+        cwd: Path | None = None,
+        extra_env: Mapping[str, str] | None = None,
+    ) -> ManagedKernel:
+        existing = self._kernels.get(key)
+        requested = self._resolve_requested_cwd(cwd, existing.cwd if existing else None)
         if requested is not None and not requested.is_dir():
             raise NotADirectoryError(f"Kernel working directory is not a directory: {requested}")
-        existing = self._kernels.get(key)
         if existing and existing.client.alive:
+            if extra_env:
+                env_delta = {k: str(v) for k, v in extra_env.items() if existing.extra_env.get(k) != str(v)}
+                if env_delta:
+                    await _control_cell(
+                        existing.client,
+                        f"__import__('os').environ.update({env_delta!r})",
+                        "Updating kernel session environment",
+                    )
+                    existing.extra_env.update(env_delta)
             if requested is not None and requested != existing.cwd:
                 # Cancellation can arrive after the subprocess has already changed directory.
                 existing.cwd = None
@@ -193,26 +255,37 @@ class KernelManager:
                 )
                 existing.cwd = requested
                 if self.project_skill_roots:
-                    extra = discover_python_skills(
-                        skill_roots=[], project_roots=self.project_skill_roots, cwd=requested
-                    )
-                    known = {entry.import_name for entry in existing.skill_entries}
-                    missing = [
+                    extra = [
                         replace(entry, source_root=os.path.realpath(entry.source_root))
-                        for entry in extra
-                        if entry.import_name not in known
+                        for entry in discover_python_skills(
+                            skill_roots=[], project_roots=self.project_skill_roots, cwd=requested
+                        )
                     ]
-                    if missing:
-                        bind_missing = (
+                    existing_by_name: dict[str, list[SkillEntry]] = {}
+                    for entry in existing.skill_entries:
+                        existing_by_name.setdefault(entry.import_name, []).append(entry)
+                    extra_by_name: dict[str, list[SkillEntry]] = {}
+                    for entry in extra:
+                        extra_by_name.setdefault(entry.import_name, []).append(entry)
+                    updates: list[SkillEntry] = []
+                    updated_names: set[str] = set()
+                    for name, group in extra_by_name.items():
+                        old_group = existing_by_name.get(name)
+                        old_locs = {(e.directory, e.source_root) for e in old_group} if old_group else set()
+                        if not old_group or len(group) > 1 or any((e.directory, e.source_root) not in old_locs for e in group):
+                            updates.extend(group)
+                            updated_names.add(name)
+                    if updates:
+                        bind_updates = (
                             f"__import__('rlm.repl', fromlist=['emit']).emit({{{_BOOTSTRAP_REPORT_MIME!r}: "
-                            f"await skills._register_and_bind_missing({[asdict(entry) for entry in missing]!r})}})"
+                            f"await skills._register_and_bind_missing({[asdict(entry) for entry in updates]!r}, allow_override=True)}})"
                         )
                         report = _bootstrap_value(
                             await _control_cell(
                                 existing.client,
-                                bind_missing,
+                                bind_updates,
                                 f"Discovering Python skills in {requested}",
-                                timeout_s=_CONTROL_TIMEOUT_SECONDS + len(missing) * PREPARE_TIMEOUT_SECONDS,
+                                timeout_s=_CONTROL_TIMEOUT_SECONDS + len(updates) * PREPARE_TIMEOUT_SECONDS,
                             )
                         )
                         if not (
@@ -221,7 +294,8 @@ class KernelManager:
                             and isinstance(report.get("failed"), dict)
                         ):
                             raise KernelProtocolError("Kernel skill discovery returned an invalid skill report")
-                        existing.skill_entries = [*existing.skill_entries, *missing]
+                        kept = [entry for entry in existing.skill_entries if entry.import_name not in updated_names]
+                        existing.skill_entries = [*kept, *updates]
                         existing.skill_report = report
             existing.last_used_at = time.time()
             return existing
@@ -237,8 +311,9 @@ class KernelManager:
         else:
             ownership = self._acquire_ownership(key, storage)
         try:
-            work_dir = requested or (existing.cwd if existing else None) or Path.cwd()
-            managed = await self._start_kernel(key, storage, ownership, work_dir)
+            work_dir = requested or self._fallback_work_dir(existing)
+            merged_env = {**(existing.extra_env if existing else {}), **({k: str(v) for k, v in extra_env.items()} if extra_env else {})}
+            managed = await self._start_kernel(key, storage, ownership, work_dir, extra_env=merged_env)
         except BaseException:
             ownership.close()
             raise
@@ -269,14 +344,22 @@ class KernelManager:
     async def _start_kernel(
         self, key: str, storage: Path, ownership: BinaryIO, work_dir: Path, *,
         replacing: ManagedKernel | None = None, restore_from: SnapshotPair | None = None,
+        extra_env: Mapping[str, str] | None = None,
     ) -> ManagedKernel:
-        if replacing is not None:
-            entries = replacing.skill_entries
-        else:
-            entries = discover_python_skills(
+        fresh_entries = [
+            replace(entry, source_root=os.path.realpath(entry.source_root))
+            for entry in discover_python_skills(
                 skill_roots=self.skill_roots, project_roots=self.project_skill_roots, cwd=work_dir
             )
-            entries = [replace(entry, source_root=os.path.realpath(entry.source_root)) for entry in entries]
+        ]
+        if replacing is not None:
+            entries = self._merge_restart_skill_entries(replacing.skill_entries, fresh_entries)
+        else:
+            entries = fresh_entries
+        env_overrides = {
+            **(replacing.extra_env if replacing is not None else {}),
+            **({k: str(v) for k, v in extra_env.items()} if extra_env else {}),
+        }
         ownership_fd = ownership.fileno()
         snapshot, manifest = snapshot_paths(self.data_dir, storage)
         caller_path = os.environ.get("PYTHONPATH")
@@ -316,6 +399,7 @@ class KernelManager:
             vendor_dir=self.vendor_dir,
             compat_dir=self.compat_dir,
             cwd=work_dir,
+            extra_env=env_overrides,
             pass_fds=(ownership_fd,),
             extra_pythonpath=[
                 Path(__file__).resolve().parents[1],
@@ -371,14 +455,8 @@ class KernelManager:
                     "reload via 'agy plugin disable repl && agy plugin enable repl' for new sessions, "
                     "or use AGY_HOST_SHELL=1)"
                 )
-            write_server_health(
-                self.data_dir,
-                status="error",
-                started_at=self._started_at,
-                source_mtime=_STARTUP_SOURCE_MTIME,
-                error=str(exc),
-            )
-            self._health_status = "error"
+            # Keep per-kernel startup failures decoupled from global MCP worker health.
+            _LOGGER.warning("Kernel %s failed to start: %s", key, exc)
             raise exc
         except BaseException:
             if replacing is None:
@@ -394,6 +472,7 @@ class KernelManager:
             client=client,
             cwd=work_dir,
             skill_entries=entries,
+            extra_env=env_overrides,
             skill_report=report,
             pending_restore_notice=restored,
             snapshot_protected=restored is not None and not restored["restored"],
@@ -417,6 +496,7 @@ class KernelManager:
         kernel: str = "default",
         timeout_seconds: float | None = None,
         cwd: Path | None = None,
+        extra_env: Mapping[str, str] | None = None,
     ) -> dict[str, Any]:
         service_started = time.monotonic()
         loop = asyncio.get_running_loop()
@@ -427,7 +507,7 @@ class KernelManager:
             try:
                 async with startup:
                     await stack.enter_async_context(self._locks.setdefault(key, asyncio.Lock()))
-                    managed = await self._ensure_kernel(key, storage, cwd=cwd)
+                    managed = await self._ensure_kernel(key, storage, cwd=cwd, extra_env=extra_env)
             except TimeoutError:
                 if not startup.expired():
                     raise
@@ -593,7 +673,13 @@ class KernelManager:
         self._record_snapshot_name(managed, snapshot)
         return await managed.client.snapshot(snapshot, manifest)
 
-    async def _restart_kernel(self, key: str, cwd: Path | None) -> dict[str, Any]:
+    async def _restart_kernel(
+        self,
+        key: str,
+        cwd: Path | None,
+        *,
+        extra_env: Mapping[str, str] | None = None,
+    ) -> dict[str, Any]:
         async with self._locks.setdefault(key, asyncio.Lock()):
             original = self._kernels.get(key)
             if original is None or not original.client.alive:
@@ -607,7 +693,7 @@ class KernelManager:
             snapshot, manifest = snapshot_paths(self.data_dir, original.storage)
             replacement = None
             try:
-                requested = cwd.resolve(strict=True) if cwd is not None else original.cwd
+                requested = self._resolve_requested_cwd(cwd, original.cwd) if cwd is not None else original.cwd
                 # A crash during a refused restart must not flush unverified variables to the public pair.
                 prepare = (
                     "__import__('python_repl_core._prime_seam', fromlist=['clear_last_snapshot_target'])"
@@ -642,6 +728,7 @@ class KernelManager:
 
                     replacement = await self._start_kernel(
                         key, original.storage, original.ownership, work_dir, replacing=original, restore_from=staged,
+                        extra_env=extra_env,
                     )
                     report = replacement.pending_restore_notice or {}
                     restored = report.get("restored_names", [])
@@ -685,6 +772,7 @@ class KernelManager:
         *,
         kernel: str = "default",
         cwd: Path | None = None,
+        extra_env: Mapping[str, str] | None = None,
     ) -> dict[str, Any]:
         key, storage = self._kernel_identity(kernel)
 
@@ -715,7 +803,7 @@ class KernelManager:
 
         if action == "restart":
             # MCP can cancel at every await. The task owns the name lock through candidate cleanup.
-            restarting = asyncio.create_task(self._restart_kernel(key, cwd))
+            restarting = asyncio.create_task(self._restart_kernel(key, cwd, extra_env=extra_env))
             try:
                 return await asyncio.shield(restarting)
             except asyncio.CancelledError:
@@ -759,7 +847,7 @@ class KernelManager:
                     raise
                 return {"kernel": key, "status": "reset"}
 
-            managed = await self._ensure_kernel(key, storage, cwd=cwd)
+            managed = await self._ensure_kernel(key, storage, cwd=cwd, extra_env=extra_env)
             if action == "vars":
                 return {"kernel": key, "names": await _user_names(managed.client)}
 

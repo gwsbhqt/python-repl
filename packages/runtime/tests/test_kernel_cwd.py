@@ -79,3 +79,16 @@ class KernelCwdTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(cell["result"], repr((target.name, target.name)))
         state = await self.manager.run_code("sorted(seen)")
         self.assertEqual(state["result"], repr(sorted(target.name for target in targets)))
+
+    async def test_relative_cwd_resolves_against_existing_or_default_cwd(self) -> None:
+        mgr = KernelManager(
+            data_dir=self.root / "data-default-cwd",
+            default_cwd=self.first,
+            skill_roots=[],
+            project_skill_roots=[],
+        )
+        self.addAsyncCleanup(mgr.shutdown_all)
+        initial = await mgr.run_code("Path('marker').read_text()")
+        self.assertEqual(initial["result"], repr(self.first.name))
+        nested = await mgr.run_code("Path('marker').read_text()", cwd=Path("working"))
+        self.assertEqual(nested["result"], repr(self.user_dir.name))

@@ -79,8 +79,10 @@ class _SkillsNamespace:
     def _set_project_roots(self, project_roots: list[Path | str] | None) -> None:
         self._project_roots = [Path(root) for root in project_roots] if project_roots else []
         self._project_root_fps: dict[Path, tuple[Any, ...]] = {}
+        self._last_project_repo_root: Path | None = None
         if self._project_roots:
             repo_root = find_repo_root(Path.cwd())
+            self._last_project_repo_root = repo_root
             self._project_root_fps[repo_root] = self._roots_fingerprint(
                 [repo_root / rel for rel in self._project_roots]
             )
@@ -185,18 +187,73 @@ class _SkillsNamespace:
             raise error
         return {"import_name": key, **receipt}
 
-    def _add_entries(self, entries: list[dict[str, Any]], *, overwrite: bool) -> list[str]:
+    def _evict_skill_modules(self, key: str, entry: dict[str, Any] | None) -> list[str]:
+        """Remove cached Python modules, bytecode, and stale sys.path roots for one skill."""
+        skills_root = Path(entry["directory"]).resolve().parent if entry and entry.get("directory") else None
+
+        def _is_private_helper(mod: Any) -> bool:
+            if skills_root is None:
+                return False
+            mod_file = getattr(mod, "__file__", None)
+            if not isinstance(mod_file, str) or not mod_file:
+                return False
+            try:
+                rel = Path(mod_file).resolve().relative_to(skills_root)
+            except ValueError:
+                return False
+            return bool(rel.parts) and rel.parts[0].startswith("_")
+
+        evicted_items = [
+            (name, mod)
+            for name, mod in list(sys.modules.items())
+            if name == key or name.startswith(f"{key}.") or _is_private_helper(mod)
+        ]
+        evicted = sorted(name for name, _ in evicted_items)
+        for mod_name, mod in evicted_items:
+            sys.modules.pop(mod_name, None)
+            self._unlink_bytecode(mod)
+        old_source = entry.get("source_root") if entry else None
+        if isinstance(old_source, str) and old_source:
+            shared = any(
+                other_key != key and other_entry.get("source_root") == old_source
+                for other_key, other_entry in self._entries.items()
+            )
+            if not shared:
+                while old_source in sys.path:
+                    sys.path.remove(old_source)
+        self._loaded.pop(key, None)
+        self._loaded_mtimes.pop(key, None)
+        self._failed.pop(key, None)
+        self._conflicts.pop(key, None)
+        importlib.invalidate_caches()
+        return evicted
+
+    def _add_entries(self, entries: list[dict[str, Any]], *, overwrite: bool, override_project: bool = False) -> list[str]:
         by_name: dict[str, list[dict[str, Any]]] = {}
         for entry in entries:
             by_name.setdefault(entry["import_name"], []).append(entry)
 
         added: list[str] = []
         for name, group in by_name.items():
-            if not overwrite and (name in self._entries or name in self._conflicts):
-                continue
             # Project skills win over global skills. Reject duplicate definitions at the chosen tier.
             chosen = [entry for entry in group if entry.get("is_project")] or group
+            if not overwrite:
+                existing_entry = self._entries.get(name)
+                in_conflicts = name in self._conflicts
+                if existing_entry is not None or in_conflicts:
+                    if not override_project or not any(entry.get("is_project") for entry in chosen):
+                        continue
+                    if (
+                        len(chosen) == 1
+                        and existing_entry is not None
+                        and not in_conflicts
+                        and existing_entry.get("directory") == chosen[0].get("directory")
+                        and existing_entry.get("source_root") == chosen[0].get("source_root")
+                    ):
+                        continue
+                    self._evict_skill_modules(name, existing_entry)
             if len(chosen) > 1:
+                self._entries.pop(name, None)
                 self._conflicts[name] = chosen
                 self._failed[name] = f"Ambiguous duplicate skill {name!r}"
                 continue
@@ -213,11 +270,22 @@ class _SkillsNamespace:
         self._add_entries(entries, overwrite=True)
         return len(self._entries.keys() - self._failed.keys())
 
-    async def _register_and_bind_missing(self, entries: list[dict[str, Any]]) -> dict[str, Any]:
-        """Register, prepare, and bind newly discovered entries without touching existing bindings."""
-        added = self._add_entries(entries, overwrite=False)
+    async def _register_and_bind_missing(
+        self,
+        entries: list[dict[str, Any]],
+        *,
+        allow_override: bool = False,
+    ) -> dict[str, Any]:
+        """Register, prepare, and bind newly discovered entries (and worktree overrides when enabled)."""
+        added = self._add_entries(entries, overwrite=False, override_project=allow_override)
         for name in added:
             await self._prepare_entry(self._entries[name], bind=True, notify_retry=False)
+        if allow_override and self._project_roots:
+            repo_root = find_repo_root(Path.cwd())
+            self._last_project_repo_root = repo_root
+            self._project_root_fps[repo_root] = self._roots_fingerprint(
+                [repo_root / rel for rel in self._project_roots]
+            )
         return {"loaded": sorted(self._loaded), "failed": self._failed.copy()}
 
     async def _sync_project_cwd(self, *, force: bool = False) -> None:
@@ -227,17 +295,29 @@ class _SkillsNamespace:
         repo_root = find_repo_root(cwd)
         roots = [repo_root / rel for rel in self._project_roots]
         fp = self._roots_fingerprint(roots)
-        if not force and self._project_root_fps.get(repo_root) == fp:
+        if not force and self._last_project_repo_root == repo_root and self._project_root_fps.get(repo_root) == fp:
             return
+        self._last_project_repo_root = repo_root
         self._project_root_fps[repo_root] = fp
         discovered = discover_python_skills(skill_roots=[], project_roots=self._project_roots, cwd=cwd)
-        missing = [
+        normalized = [
             {**asdict(entry), "source_root": os.path.realpath(entry.source_root)}
             for entry in discovered
-            if entry.import_name not in self._entries and entry.import_name not in self._conflicts
         ]
-        if missing:
-            await self._register_and_bind_missing(missing)
+        by_name: dict[str, list[dict[str, Any]]] = {}
+        for item in normalized:
+            by_name.setdefault(item["import_name"], []).append(item)
+        updates: list[dict[str, Any]] = []
+        for name, group in by_name.items():
+            existing = self._entries.get(name)
+            if existing is None or name in self._conflicts or len(group) > 1:
+                updates.extend(group)
+                continue
+            item = group[0]
+            if existing.get("directory") != item.get("directory") or existing.get("source_root") != item.get("source_root"):
+                updates.append(item)
+        if updates:
+            await self._register_and_bind_missing(updates, allow_override=True)
 
     async def _sync_skill_roots(self, *, force: bool = False) -> None:
         if not self._skill_roots:
@@ -407,31 +487,7 @@ class _SkillsNamespace:
             if self._on_retry is not None:
                 self._on_retry(key, reason)
             return {"import_name": key, "name": entry["name"], "status": "failed", "reason": reason}
-        skills_root = Path(entry["directory"]).resolve().parent
-
-        def _is_private_helper(mod: Any) -> bool:
-            mod_file = getattr(mod, "__file__", None)
-            if not isinstance(mod_file, str) or not mod_file:
-                return False
-            try:
-                rel = Path(mod_file).resolve().relative_to(skills_root)
-            except ValueError:
-                return False
-            return bool(rel.parts) and rel.parts[0].startswith("_")
-
-        evicted_items = [
-            (name, mod)
-            for name, mod in list(sys.modules.items())
-            if name == key or name.startswith(f"{key}.") or _is_private_helper(mod)
-        ]
-        evicted = sorted(name for name, _ in evicted_items)
-        for mod_name, mod in evicted_items:
-            sys.modules.pop(mod_name, None)
-            self._unlink_bytecode(mod)
-        self._loaded.pop(key, None)
-        self._loaded_mtimes.pop(key, None)
-        self._failed.pop(key, None)
-        importlib.invalidate_caches()
+        evicted = self._evict_skill_modules(key, entry)
         try:
             dep_receipt = await self._prepare_dependencies(Path(entry["directory"]))
             if dep_receipt["status"] != "ready":
