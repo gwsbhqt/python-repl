@@ -859,7 +859,7 @@ class _ReplHelper:
         concurrency: int = 16,
         max_files: int = 200,
     ) -> dict[str, Any]:
-        """Async (await): read multiple files concurrently from paths, glob/grep result, or {path: (start, end) | [(start, end), ...]}."""
+        """Async (await): read multiple files concurrently; returns .files dict ({path: result}). Accepts paths, glob/grep result, or {path: (start, end)} with inclusive line numbers."""
         return await _read_many_impl(
             paths,
             offset=offset,

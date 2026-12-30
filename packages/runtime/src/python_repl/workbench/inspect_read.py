@@ -41,7 +41,7 @@ def _normalize_slice_ranges(spec: Any, raw_path: str) -> list[tuple[int, int]]:
 
     for start, end in raw_ranges:
         if start < 1 or end < start:
-            raise ToolCallError("read_many", f"invalid line range ({start}, {end}) for {raw_path!r}; expected 1 <= start <= end")
+            raise ToolCallError("read_many", f"invalid line range ({start}, {end}) for {raw_path!r}; expected 1 <= start <= end (inclusive line numbers, not (start, limit))")
 
     raw_ranges.sort()
     merged: list[tuple[int, int]] = []
@@ -181,7 +181,7 @@ async def read_many(
     max_files: int = 200,
     file_guard: FileStampTracker | None = None,
 ) -> _ReadManyResult:
-    """Read multiple files concurrently (paths, glob/grep result, or {path: (start, end) | [(start, end), ...]})."""
+    """Read multiple files concurrently; returns .files dict ({path: result}). Accepts paths, glob/grep result, or {path: (start, end)} with inclusive line numbers."""
     if type(concurrency) is not int or concurrency < 1:
         raise ToolCallError("read_many", "concurrency must be a positive integer")
     if type(max_files) is not int or max_files < 1:

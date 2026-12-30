@@ -534,6 +534,17 @@ class InspectToolsTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(distinct, 2)
         self.assertEqual(top[0]["count"], 2)
 
+    async def test_read_many_invalid_range_hints_inclusive_end(self) -> None:
+        sample = self.workspace / "sample.py"
+        sample.write_text("a\nb\nc\n", encoding="utf-8")
+        manager = self.new_manager()
+        res = await manager.run_code(
+            f"await repl.read_many({{{str(sample)!r}: (225, 30)}})",
+            cwd=self.workspace,
+        )
+        self.assertEqual(res["status"], "error", res)
+        self.assertIn("inclusive line numbers, not (start, limit)", str(res))
+
 
 if __name__ == "__main__":
     unittest.main()
