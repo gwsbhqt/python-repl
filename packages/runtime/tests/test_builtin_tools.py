@@ -1607,6 +1607,61 @@ short_ok = await repl.require_complete(await bash("printf ok"))
         self.assertIn("alpha = 10", ok_file.read_text(encoding="utf-8"))
         self.assertIn("font-weight: 700;", multi_file.read_text(encoding="utf-8"))
 
+        # 5) Virtual-only near match (disk_match is None) must point to earlier change(s)
+        # instead of fabricating a disk read offset beyond EOF.
+        seed_file = self.workspace / "seed.py"
+        seed_orig = "seed\n"
+        seed_file.write_text(seed_orig, encoding="utf-8")
+        expanded = "".join(f"x_{idx} = {idx}\n" for idx in range(30)) + "unique_marker_123 = 4\n"
+        with self.assertRaises(ToolCallError) as v_only_ctx:
+            await tools["edit"](
+                str(seed_file),
+                [
+                    {"old_string": "seed\n", "new_string": expanded},
+                    {"old_string": "unique_marker_123 = 5", "new_string": "unique_marker_123 = 6"},
+                ],
+            )
+        v_only_msg = str(v_only_ctx.exception)
+        self.assertIn("virtual lines 31-31", v_only_msg)
+        self.assertIn("no matching lines on disk, 1 line(s) on disk", v_only_msg)
+        self.assertIn("Check earlier change(s) 1 new_string", v_only_msg)
+        self.assertNotIn("await read(", v_only_msg)
+        self.assertNotIn("offset=28", v_only_msg)
+        self.assertEqual(seed_file.read_text(encoding="utf-8"), seed_orig)
+
+        # 6) Failures beyond _MAX_HUNK_FAILURES skip extra fuzzy diagnostics while keeping
+        # exact failure count, ordering, and zero partial writes.
+        from python_repl.workbench import builtin_edit as builtin_edit_mod
+
+        cap_file = self.workspace / "many_fails.py"
+        cap_orig = "\n".join(f"line_{idx} = {idx}" for idx in range(1, 10)) + "\n"
+        cap_file.write_text(cap_orig, encoding="utf-8")
+        many_edits = [
+            {"old_string": "line_1 = 1", "new_string": "line_1 = 100"},
+            {"old_string": "line_2 = 999", "new_string": "line_2 = 200"},
+            {"old_string": "line_3 = 999", "new_string": "line_3 = 300"},
+            {"old_string": "line_4 = 999", "new_string": "line_4 = 400"},
+            {"old_string": "line_5 = 999", "new_string": "line_5 = 500"},
+            {"old_string": "line_6 = 999", "new_string": "line_6 = 600"},
+            {"old_string": "line_7 = 999", "new_string": "line_7 = 700"},
+            {"old_string": "line_8 = 999", "new_string": "line_8 = 800"},
+        ]
+        with patch.object(
+            builtin_edit_mod,
+            "_diagnose_edit_mismatch",
+            wraps=builtin_edit_mod._diagnose_edit_mismatch,
+        ) as diag_spy:
+            with self.assertRaises(ToolCallError) as cap_ctx:
+                await tools["edit"](str(cap_file), many_edits)
+        cap_msg = str(cap_ctx.exception)
+        self.assertEqual(diag_spy.call_count, builtin_edit_mod._MAX_HUNK_FAILURES)
+        self.assertIn("7 of 8 changes failed", cap_msg)
+        self.assertIn("change 2 of 8", cap_msg)
+        self.assertIn("change 5 of 8", cap_msg)
+        self.assertNotIn("change 6 of 8", cap_msg)
+        self.assertIn("... (+3 more failed change(s))", cap_msg)
+        self.assertEqual(cap_file.read_text(encoding="utf-8"), cap_orig)
+
     async def test_write_overwrites_non_utf8_and_caps_large_before_snapshot(self) -> None:
         tools = create_builtin_tools()
         bad_bytes = self.workspace / "corrupt.bin"

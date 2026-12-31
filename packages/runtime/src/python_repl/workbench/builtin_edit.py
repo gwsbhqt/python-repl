@@ -256,8 +256,8 @@ def _diagnose_edit_mismatch(
         kind, idx, ratio = match
         start_l = idx + 1
         end_l = min(len(file_lines), idx + win_len)
-        read_start_l = start_l
-        read_end_l = end_l
+        read_start_l: int | None = start_l
+        read_end_l: int | None = end_l
         disk_loc = ""
         if has_virtual:
             if disk_match is not None:
@@ -270,12 +270,15 @@ def _diagnose_edit_mismatch(
                 else:
                     disk_loc = f"lines {start_l}-{end_l} ({virtual_note})"
             else:
-                disk_loc = f"virtual lines {start_l}-{end_l} ({virtual_note})"
+                read_start_l, read_end_l = None, None
+                disk_count = len(disk_lines or ())
+                disk_loc = (
+                    f"virtual lines {start_l}-{end_l} ({virtual_note}; "
+                    f"no matching lines on disk, {disk_count} line(s) on disk)"
+                )
         else:
             disk_loc = f"lines {start_l}-{end_l}"
 
-        win_start = max(1, read_start_l - 3)
-        win_limit = max(10, max(win_len, read_end_l - read_start_l + 1) + 6)
         shifted = has_virtual and (disk_match is None or disk_match[1] != idx)
         diff_hint = _line_diff_hint(
             file_lines,
@@ -283,21 +286,29 @@ def _diagnose_edit_mismatch(
             old_lines,
             line_prefix="virtual L" if shifted else "L",
         )
-        read_label = "Re-read disk with" if has_virtual else "Re-read with"
+        if read_start_l is not None and read_end_l is not None:
+            win_start = max(1, read_start_l - 3)
+            win_limit = max(10, max(win_len, read_end_l - read_start_l + 1) + 6)
+            read_label = "Re-read disk with" if has_virtual else "Re-read with"
+            next_step = f"{read_label}: await read({str(target)!r}, offset={win_start}, limit={win_limit})"
+        else:
+            applied_desc = _format_change_indices(applied_indices or [])
+            next_step = (
+                f"Check earlier change(s) {applied_desc} new_string "
+                f"(disk is unchanged; do not use virtual line numbers as disk offsets)"
+            )
 
         if kind == "whitespace":
             detail = f" ({diff_hint})" if diff_hint else ""
             return (
                 f"was not found in {target}; whitespace/indentation mismatch at "
-                f"{disk_loc}{detail}{skipped_note}. "
-                f"{read_label}: await read({str(target)!r}, offset={win_start}, limit={win_limit})"
+                f"{disk_loc}{detail}{skipped_note}. {next_step}"
             )
 
         detail = f"; {diff_hint}" if diff_hint else ""
         return (
             f"was not found in {target}; closest match at {disk_loc} "
-            f"({int(ratio * 100)}% similar{detail}){skipped_note}. "
-            f"{read_label}: await read({str(target)!r}, offset={win_start}, limit={win_limit})"
+            f"({int(ratio * 100)}% similar{detail}){skipped_note}. {next_step}"
         )
 
     scope = f" ({virtual_note})" if has_virtual else ""
@@ -321,6 +332,7 @@ def _apply_edit_hunks(
     applied_indices: list[int] = []
     failed_records: list[str] = []
     failed_hunks: list[tuple[int, str]] = []
+    total_failed = 0
     total = len(edits)
 
     for i, change in enumerate(edits, 1):
@@ -336,40 +348,41 @@ def _apply_edit_hunks(
 
         updated, count = pattern.subn(replacement, text)
         if not count or (count > 1 and not change.get("replace_all")):
-            dep_indices = [
-                f_idx for f_idx, f_new in failed_hunks if count == 0 and pattern.search(f_new)
-            ]
-            if dep_indices:
-                reason = (
-                    f"was not found in {target} "
-                    f"(depends on failed change(s) {_format_change_indices(dep_indices)}, whose new_string introduces it)"
-                )
-            else:
-                reason = _diagnose_edit_mismatch(
-                    text,
-                    old,
-                    new,
-                    target,
-                    count=count,
-                    pattern=pattern,
-                    explicit=explicit,
-                    original=original if applied_indices else None,
-                    applied_indices=applied_indices,
-                    failed_indices=[f_idx for f_idx, _ in failed_hunks],
-                )
-            failed_records.append(f"change {i} of {total} old_string {reason}")
+            total_failed += 1
+            if len(failed_records) < _MAX_HUNK_FAILURES:
+                dep_indices = [
+                    f_idx for f_idx, f_new in failed_hunks if count == 0 and pattern.search(f_new)
+                ]
+                if dep_indices:
+                    reason = (
+                        f"was not found in {target} "
+                        f"(depends on failed change(s) {_format_change_indices(dep_indices)}, whose new_string introduces it)"
+                    )
+                else:
+                    reason = _diagnose_edit_mismatch(
+                        text,
+                        old,
+                        new,
+                        target,
+                        count=count,
+                        pattern=pattern,
+                        explicit=explicit,
+                        original=original if applied_indices else None,
+                        applied_indices=applied_indices,
+                        failed_indices=[f_idx for f_idx, _ in failed_hunks],
+                    )
+                failed_records.append(f"change {i} of {total} old_string {reason}")
             failed_hunks.append((i, new))
             continue
         results.append({"path": str(target), "before": text, "after": updated, "replacements": count})
         applied_indices.append(i)
         text = updated
 
-    if failed_records:
-        if len(failed_records) == 1:
+    if total_failed:
+        if total_failed == 1:
             raise ToolCallError(tool_name, f"{_BATCH_REJECT_PREFIX}{failed_records[0]}")
-        shown = failed_records[:_MAX_HUNK_FAILURES]
-        extra = len(failed_records) - len(shown)
-        lines = [f"  - {item}" for item in shown]
+        extra = total_failed - len(failed_records)
+        lines = [f"  - {item}" for item in failed_records]
         if extra > 0:
             lines.append(f"  - ... (+{extra} more failed change(s))")
         header_tail = (
@@ -379,7 +392,7 @@ def _apply_edit_hunks(
         )
         raise ToolCallError(
             tool_name,
-            f"{_BATCH_REJECT_PREFIX}{len(failed_records)} of {total} changes failed in {target}"
+            f"{_BATCH_REJECT_PREFIX}{total_failed} of {total} changes failed in {target}"
             f"{header_tail}:\n"
             + "\n".join(lines),
         )
