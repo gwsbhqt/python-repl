@@ -1495,6 +1495,118 @@ short_ok = await repl.require_complete(await bash("printf ok"))
         self.assertEqual(pos_res["applied"], 1)
         self.assertEqual(pos_edit_target.read_text(encoding="utf-8"), "ALPHA\nbeta\n")
 
+    async def test_edit_batch_mismatch_multi_diff_virtual_vs_disk_and_seq_dep(self) -> None:
+        from python_repl.workbench.builtin_edit import edit_many_impl
+
+        tools = create_builtin_tools(capture_dir=self.data / "captures")
+        ok_file = self.workspace / "untouched.txt"
+        ok_orig = "alpha = 1\nbeta = 2\n"
+        ok_file.write_text(ok_orig, encoding="utf-8")
+
+        multi_file = self.workspace / "layout.css"
+        multi_orig = (
+            ".hdr {\n\tdisplay: flex;\n}\n"
+            ".card {\n\tpadding: 8px;\n\tcolor: var(--fg);\n\tgap: 4px;\n}\n"
+            ".panel {\n\tfont-size: 14px;\n\tfont-weight: 600;\n\tline-height: 1.4;\n"
+            "\tborder: 1px solid #ccc;\n\tbackground: #fff;\n\topacity: 1;\n\tmargin: 0;\n}\n"
+        )
+        multi_file.write_text(multi_orig, encoding="utf-8")
+
+        # 1) Multi-file edit_many preflight surfaces multiple failing hunks, multi-line diffs,
+        # and virtual-vs-disk line distinction with zero partial writes.
+        with self.assertRaises(ToolCallError) as em_ctx:
+            await edit_many_impl({
+                str(ok_file): [{"old_string": "alpha = 1", "new_string": "alpha = 10"}],
+                str(multi_file): [
+                    {
+                        "old_string": ".hdr {\n\tdisplay: flex;\n}",
+                        "new_string": ".hdr {\n\tdisplay: grid;\n\tgap: 8px;\n\tpadding: 4px;\n}",
+                    },
+                    {
+                        "old_string": ".card {\n\tpadding: 8px;\n\twhite-space: nowrap;\n\tgap: 4px;\n}",
+                        "new_string": ".card {\n\tpadding: 12px;\n}",
+                    },
+                    {
+                        "old_string": (
+                            ".panel {\n\tfont-size: 14px;\n\tfont-weight: 650;\n\tline-height: 1.5;\n"
+                            "\tborder: 2px solid #ccc;\n\tbackground: #000;\n\topacity: 1;\n\tmargin: 0;\n}"
+                        ),
+                        "new_string": ".panel {\n\tmargin: 4px;\n}",
+                    },
+                ],
+            })
+        em_msg = str(em_ctx.exception)
+        self.assertIn("batch rejected (no files were modified)", em_msg)
+        self.assertIn("2 of 3 changes failed", em_msg)
+        self.assertIn("change 2 of 3", em_msg)
+        self.assertIn("change 3 of 3", em_msg)
+        self.assertIn("after virtual change(s) 1; disk is unchanged; disk lines 4-8", em_msg)
+        self.assertIn("first diff at virtual L8", em_msg)
+        self.assertIn("Re-read disk with: await read(", em_msg)
+        self.assertIn("offset=1,", em_msg)
+        self.assertIn("+1 more diffs (4 total)", em_msg)
+        self.assertIn("earlier change(s) 2 failed and were not applied", em_msg)
+        self.assertIn("re-read failed slice(s), rebuild failed hunk(s), and retry", em_msg)
+        self.assertEqual(ok_file.read_text(encoding="utf-8"), ok_orig)
+        self.assertEqual(multi_file.read_text(encoding="utf-8"), multi_orig)
+
+        # 2) Same-file sequential dependency: hunk 2 depends on failed hunk 1's new_string.
+        seq_file = self.workspace / "seq.py"
+        seq_orig = "a = 1\nb = 2\n"
+        seq_file.write_text(seq_orig, encoding="utf-8")
+        with self.assertRaises(ToolCallError) as seq_ctx:
+            await tools["edit"](
+                str(seq_file),
+                [
+                    {"old_string": "a = 99", "new_string": "a = 10\nmarker = True"},
+                    {"old_string": "marker = True", "new_string": "marker = False"},
+                ],
+            )
+        seq_msg = str(seq_ctx.exception)
+        self.assertIn("change 1 of 2", seq_msg)
+        self.assertIn("depends on failed change(s) 1, whose new_string introduces it", seq_msg)
+        self.assertEqual(seq_file.read_text(encoding="utf-8"), seq_orig)
+
+        # 3) Virtual overlap: hunk 2 still matches disk after virtual hunk 1 altered it.
+        ov_file = self.workspace / "overlap.py"
+        ov_orig = "x = 1\ny = 2\n"
+        ov_file.write_text(ov_orig, encoding="utf-8")
+        with self.assertRaises(ToolCallError) as ov_ctx:
+            await tools["edit"](
+                str(ov_file),
+                [
+                    {"old_string": "x = 1\n", "new_string": "x = 10\n"},
+                    {"old_string": "x = 1\n", "new_string": "x = 20\n"},
+                ],
+            )
+        ov_msg = str(ov_ctx.exception)
+        self.assertIn("after virtual change(s) 1; disk is unchanged", ov_msg)
+        self.assertIn("matches disk at lines 1-2", ov_msg)
+        self.assertEqual(ov_file.read_text(encoding="utf-8"), ov_orig)
+
+        # 4) Normal path succeeds cleanly after rebuilding the failed hunks.
+        applied = await edit_many_impl({
+            str(ok_file): [{"old_string": "alpha = 1", "new_string": "alpha = 10"}],
+            str(multi_file): [
+                {
+                    "old_string": ".hdr {\n\tdisplay: flex;\n}",
+                    "new_string": ".hdr {\n\tdisplay: grid;\n\tgap: 8px;\n\tpadding: 4px;\n}",
+                },
+                {
+                    "old_string": ".card {\n\tpadding: 8px;\n\tcolor: var(--fg);\n\tgap: 4px;\n}",
+                    "new_string": ".card {\n\tpadding: 12px;\n}",
+                },
+                {
+                    "old_string": "\tfont-weight: 600;\n\tline-height: 1.4;\n\tborder: 1px solid #ccc;",
+                    "new_string": "\tfont-weight: 700;\n\tline-height: 1.4;\n\tborder: 2px solid #ccc;",
+                },
+            ],
+        })
+        self.assertEqual(applied["totalFiles"], 2)
+        self.assertEqual(applied["applied"], 4)
+        self.assertIn("alpha = 10", ok_file.read_text(encoding="utf-8"))
+        self.assertIn("font-weight: 700;", multi_file.read_text(encoding="utf-8"))
+
     async def test_write_overwrites_non_utf8_and_caps_large_before_snapshot(self) -> None:
         tools = create_builtin_tools()
         bad_bytes = self.workspace / "corrupt.bin"

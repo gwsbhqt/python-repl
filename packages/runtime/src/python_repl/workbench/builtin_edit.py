@@ -93,76 +93,64 @@ def _clip_snippet(line: str, limit: int = 80) -> str:
     return line if len(line) <= limit else line[: limit - 1] + "…"
 
 
-def _first_line_diff_hint(file_lines: list[str], start_idx: int, old_lines: list[str]) -> str:
+_MAX_LINE_DIFFS = 3
+_MAX_HUNK_FAILURES = 4
+_BATCH_REJECT_PREFIX = "batch rejected (no change was applied): "
+
+
+def _format_change_indices(indices: list[int]) -> str:
+    if len(indices) == 1:
+        return str(indices[0])
+    if indices == list(range(indices[0], indices[-1] + 1)):
+        return f"{indices[0]}..{indices[-1]}"
+    return ", ".join(str(idx) for idx in indices)
+
+
+def _line_diff_hint(
+    file_lines: list[str],
+    start_idx: int,
+    old_lines: list[str],
+    *,
+    max_diffs: int = _MAX_LINE_DIFFS,
+    line_prefix: str = "L",
+) -> str:
+    diffs: list[tuple[int, str, str]] = []
     for offset, expected in enumerate(old_lines):
+        line_no = start_idx + offset + 1
         if start_idx + offset >= len(file_lines):
-            break
+            diffs.append((line_no, "<EOF>", expected))
+            continue
         actual = file_lines[start_idx + offset]
         if actual != expected:
-            line_no = start_idx + offset + 1
-            return (
-                f"first diff at L{line_no}: file has {_clip_snippet(actual)!r} "
-                f"vs old_string {_clip_snippet(expected)!r}"
-            )
-    return ""
+            diffs.append((line_no, actual, expected))
+    if not diffs:
+        return ""
+    first_ln, first_actual, first_expected = diffs[0]
+    actual_repr = "<EOF>" if first_actual == "<EOF>" else repr(_clip_snippet(first_actual))
+    parts = [
+        f"first diff at {line_prefix}{first_ln}: file has {actual_repr} "
+        f"vs old_string {_clip_snippet(first_expected)!r}"
+    ]
+    for line_no, actual, expected in diffs[1:max_diffs]:
+        a_repr = "<EOF>" if actual == "<EOF>" else repr(_clip_snippet(actual, 50))
+        parts.append(f"also {line_prefix}{line_no}: {a_repr} vs {_clip_snippet(expected, 50)!r}")
+    if len(diffs) > max_diffs:
+        parts.append(f"+{len(diffs) - max_diffs} more diffs ({len(diffs)} total)")
+    return "; ".join(parts)
 
 
-def _diagnose_edit_mismatch(
-    text: str,
-    old: str,
-    new: str,
-    target: Path,
-    *,
-    count: int,
-    pattern: re.Pattern[str],
-    explicit: bool,
-) -> str:
-    if count > 1:
-        line_nums = [text.count("\n", 0, m.start()) + 1 for m in pattern.finditer(text)]
-        shown = ", ".join(str(n) for n in line_nums[:6])
-        if len(line_nums) > 6:
-            shown += f", ... ({len(line_nums)} total)"
-        return (
-            f"matches {count} places in {target} (lines {shown}); "
-            "add surrounding context from one of those lines or set replace_all=True"
-        )
-
-    file_lines = text.splitlines()
+def _locate_near_match(file_lines: list[str], old_lines: list[str]) -> tuple[str, int, float] | None:
     if not file_lines:
-        return f"was not found in {target} (file is empty)"
-
-    # 1. Check if new_string is already present (common retry/re-apply mistake).
-    if len(new) >= 8 or "\n" in new:
-        new_pat = _compile_hunk_pattern(new, explicit=explicit)
-        if m_new := new_pat.search(text):
-            s_line = text.count("\n", 0, m_new.start()) + 1
-            e_line = text.count("\n", 0, m_new.end()) + 1
-            return (
-                f"was not found in {target}, but new_string already appears at "
-                f"lines {s_line}-{e_line} (edit may already be applied)"
-            )
-
-    old_lines = old.splitlines() or [old]
+        return None
     old_stripped = [ln.strip() for ln in old_lines]
     file_stripped = [ln.strip() for ln in file_lines]
     win_len = len(old_lines)
 
-    # 2. Exact stripped-line match (indentation / trailing whitespace mismatch).
     if any(old_stripped) and len(file_stripped) >= win_len:
         for idx in range(len(file_stripped) - win_len + 1):
             if file_stripped[idx : idx + win_len] == old_stripped:
-                start_l, end_l = idx + 1, idx + win_len
-                win_start = max(1, start_l - 3)
-                win_limit = max(10, win_len + 6)
-                diff_hint = _first_line_diff_hint(file_lines, idx, old_lines)
-                detail = f" ({diff_hint})" if diff_hint else ""
-                return (
-                    f"was not found in {target}; whitespace/indentation mismatch at "
-                    f"lines {start_l}-{end_l}{detail}. "
-                    f"Re-read with: await read({str(target)!r}, offset={win_start}, limit={win_limit})"
-                )
+                return ("whitespace", idx, 1.0)
 
-    # 3. Near-miss sliding window using anchor lines (or full scan for small files).
     candidates: set[int] = set()
     anchors = sorted(
         ((i, ln.strip()) for i, ln in enumerate(old_lines) if ln.strip()),
@@ -190,20 +178,131 @@ def _diagnose_edit_mismatch(
             best_idx = cand
 
     if best_idx >= 0 and best_ratio >= 0.55:
-        start_l = best_idx + 1
-        end_l = min(len(file_lines), best_idx + win_len)
-        win_start = max(1, start_l - 3)
-        win_limit = max(10, win_len + 6)
-        diff_hint = _first_line_diff_hint(file_lines, best_idx, old_lines)
-        detail = f"; {diff_hint}" if diff_hint else ""
+        return ("closest", best_idx, best_ratio)
+    return None
+
+
+def _diagnose_edit_mismatch(
+    text: str,
+    old: str,
+    new: str,
+    target: Path,
+    *,
+    count: int,
+    pattern: re.Pattern[str],
+    explicit: bool,
+    original: str | None = None,
+    applied_indices: list[int] | None = None,
+    failed_indices: list[int] | None = None,
+) -> str:
+    has_virtual = bool(applied_indices)
+    virtual_note = (
+        f"after virtual change(s) {_format_change_indices(applied_indices)}; disk is unchanged"
+        if applied_indices
+        else ""
+    )
+    skipped_note = (
+        f" (earlier change(s) {_format_change_indices(failed_indices)} failed and were not applied)"
+        if failed_indices
+        else ""
+    )
+
+    if count > 1:
+        line_nums = [text.count("\n", 0, m.start()) + 1 for m in pattern.finditer(text)]
+        shown = ", ".join(str(n) for n in line_nums[:6])
+        if len(line_nums) > 6:
+            shown += f", ... ({len(line_nums)} total)"
+        scope = f" in virtual buffer ({virtual_note})" if has_virtual else ""
         return (
-            f"was not found in {target}; closest match at lines {start_l}-{end_l} "
-            f"({int(best_ratio * 100)}% similar{detail}). "
-            f"Re-read with: await read({str(target)!r}, offset={win_start}, limit={win_limit})"
+            f"matches {count} places in {target}{scope} (lines {shown}){skipped_note}; "
+            "add surrounding context from one of those lines or set replace_all=True"
         )
 
+    file_lines = text.splitlines()
+    if not file_lines:
+        scope = f" ({virtual_note})" if has_virtual else ""
+        return f"was not found in {target} (file is empty{scope}){skipped_note}"
+
+    if has_virtual and original is not None:
+        if m_disk := pattern.search(original):
+            d_start = original.count("\n", 0, m_disk.start()) + 1
+            d_end = original.count("\n", 0, m_disk.end()) + 1
+            win_start = max(1, d_start - 3)
+            win_limit = max(10, (d_end - d_start + 1) + 6)
+            return (
+                f"was not found in {target} ({virtual_note}), but matches disk at lines {d_start}-{d_end} "
+                f"(an earlier change in this batch modified or overlaps it){skipped_note}. "
+                f"Re-read disk with: await read({str(target)!r}, offset={win_start}, limit={win_limit})"
+            )
+
+    if len(new) >= 8 or "\n" in new:
+        new_pat = _compile_hunk_pattern(new, explicit=explicit)
+        if m_new := new_pat.search(text):
+            s_line = text.count("\n", 0, m_new.start()) + 1
+            e_line = text.count("\n", 0, m_new.end()) + 1
+            scope = f" ({virtual_note})" if has_virtual else ""
+            return (
+                f"was not found in {target}{scope}, but new_string already appears at "
+                f"lines {s_line}-{e_line} (edit may already be applied){skipped_note}"
+            )
+
+    old_lines = old.splitlines() or [old]
+    win_len = len(old_lines)
+    match = _locate_near_match(file_lines, old_lines)
+    disk_lines = original.splitlines() if (has_virtual and original is not None) else None
+    disk_match = _locate_near_match(disk_lines, old_lines) if disk_lines is not None else None
+
+    if match is not None:
+        kind, idx, ratio = match
+        start_l = idx + 1
+        end_l = min(len(file_lines), idx + win_len)
+        read_start_l = start_l
+        read_end_l = end_l
+        disk_loc = ""
+        if has_virtual:
+            if disk_match is not None:
+                _, d_idx, _ = disk_match
+                d_start = d_idx + 1
+                d_end = min(len(disk_lines or ()), d_idx + win_len)
+                read_start_l, read_end_l = d_start, d_end
+                if d_idx != idx:
+                    disk_loc = f"virtual lines {start_l}-{end_l} ({virtual_note}; disk lines {d_start}-{d_end})"
+                else:
+                    disk_loc = f"lines {start_l}-{end_l} ({virtual_note})"
+            else:
+                disk_loc = f"virtual lines {start_l}-{end_l} ({virtual_note})"
+        else:
+            disk_loc = f"lines {start_l}-{end_l}"
+
+        win_start = max(1, read_start_l - 3)
+        win_limit = max(10, max(win_len, read_end_l - read_start_l + 1) + 6)
+        shifted = has_virtual and (disk_match is None or disk_match[1] != idx)
+        diff_hint = _line_diff_hint(
+            file_lines,
+            idx,
+            old_lines,
+            line_prefix="virtual L" if shifted else "L",
+        )
+        read_label = "Re-read disk with" if has_virtual else "Re-read with"
+
+        if kind == "whitespace":
+            detail = f" ({diff_hint})" if diff_hint else ""
+            return (
+                f"was not found in {target}; whitespace/indentation mismatch at "
+                f"{disk_loc}{detail}{skipped_note}. "
+                f"{read_label}: await read({str(target)!r}, offset={win_start}, limit={win_limit})"
+            )
+
+        detail = f"; {diff_hint}" if diff_hint else ""
+        return (
+            f"was not found in {target}; closest match at {disk_loc} "
+            f"({int(ratio * 100)}% similar{detail}){skipped_note}. "
+            f"{read_label}: await read({str(target)!r}, offset={win_start}, limit={win_limit})"
+        )
+
+    scope = f" ({virtual_note})" if has_virtual else ""
     return (
-        f"was not found in {target} ({len(file_lines)} lines); "
+        f"was not found in {target} ({len(file_lines)} lines{scope}){skipped_note}; "
         f"verify current contents with await grep(..., {str(target.parent)!r}) or await read({str(target)!r})"
     )
 
@@ -218,7 +317,12 @@ def _apply_edit_hunks(
     text = original
     first_break = re.search(r"\r?\n", text)
     default_ending = first_break[0] if first_break else "\n"
-    results = []
+    results: list[dict[str, Any]] = []
+    applied_indices: list[int] = []
+    failed_records: list[str] = []
+    failed_hunks: list[tuple[int, str]] = []
+    total = len(edits)
+
     for i, change in enumerate(edits, 1):
         old, new = change["old_string"], change["new_string"]
         explicit = "\r\n" in old or "\r\n" in new
@@ -232,15 +336,53 @@ def _apply_edit_hunks(
 
         updated, count = pattern.subn(replacement, text)
         if not count or (count > 1 and not change.get("replace_all")):
-            reason = _diagnose_edit_mismatch(
-                text, old, new, target, count=count, pattern=pattern, explicit=explicit
-            )
-            raise ToolCallError(
-                tool_name,
-                f"batch rejected (no change was applied): change {i} of {len(edits)} old_string {reason}",
-            )
+            dep_indices = [
+                f_idx for f_idx, f_new in failed_hunks if count == 0 and pattern.search(f_new)
+            ]
+            if dep_indices:
+                reason = (
+                    f"was not found in {target} "
+                    f"(depends on failed change(s) {_format_change_indices(dep_indices)}, whose new_string introduces it)"
+                )
+            else:
+                reason = _diagnose_edit_mismatch(
+                    text,
+                    old,
+                    new,
+                    target,
+                    count=count,
+                    pattern=pattern,
+                    explicit=explicit,
+                    original=original if applied_indices else None,
+                    applied_indices=applied_indices,
+                    failed_indices=[f_idx for f_idx, _ in failed_hunks],
+                )
+            failed_records.append(f"change {i} of {total} old_string {reason}")
+            failed_hunks.append((i, new))
+            continue
         results.append({"path": str(target), "before": text, "after": updated, "replacements": count})
+        applied_indices.append(i)
         text = updated
+
+    if failed_records:
+        if len(failed_records) == 1:
+            raise ToolCallError(tool_name, f"{_BATCH_REJECT_PREFIX}{failed_records[0]}")
+        shown = failed_records[:_MAX_HUNK_FAILURES]
+        extra = len(failed_records) - len(shown)
+        lines = [f"  - {item}" for item in shown]
+        if extra > 0:
+            lines.append(f"  - ... (+{extra} more failed change(s))")
+        header_tail = (
+            ""
+            if tool_name == "edit_many"
+            else " (disk is unchanged; re-read failed slice(s), rebuild failed hunk(s), and retry)"
+        )
+        raise ToolCallError(
+            tool_name,
+            f"{_BATCH_REJECT_PREFIX}{len(failed_records)} of {total} changes failed in {target}"
+            f"{header_tail}:\n"
+            + "\n".join(lines),
+        )
     return text, results
 
 
@@ -444,10 +586,15 @@ async def edit_many_impl(
 
     ready, errors = await asyncio.to_thread(_preflight)
     if errors and not best_effort:
-        detail = "\n".join(f"  {path}: {msg}" for path, msg in errors.items())
+        detail_lines = []
+        for path, msg in errors.items():
+            clean = msg.removeprefix(_BATCH_REJECT_PREFIX)
+            detail_lines.append(f"  {path}: {clean}")
+        detail = "\n".join(detail_lines)
         raise ToolCallError(
             "edit_many",
-            f"batch rejected (no files were modified): {len(errors)} of {len(groups)} file(s) failed pre-flight:\n{detail}",
+            f"batch rejected (no files were modified): {len(errors)} of {len(groups)} file(s) failed pre-flight:\n"
+            f"{detail}\nDisk is unchanged; re-read failed slice(s), rebuild failed hunk(s), and retry.",
         )
 
     # Phase 2: commit each validated file under flock, re-checking hunks against live contents.
