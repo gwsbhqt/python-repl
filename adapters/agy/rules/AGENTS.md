@@ -1,20 +1,18 @@
 # Python REPL
 
-Route Python, paths, multi-file ops, data, git, tests, builds to `mcp_repl_py_run` (**one call/turn**; batch `>=2` ops in 1 cell—`asyncio.gather` only for independent ops, sequential for dependent/same-file read-edit-write, never parallel `mcp_repl_py_run`). Parallel `read_file` for 1–2 small files (`<=800`L) or known ranges; turn 1: dir counts only, never dump `rglob`. Stay in REPL (`read`/`edit`/`write`/`repl.edit_many`/`Path.write_text`); native file tools only for single-file edits; `run_command` only for `IsDaemon=True`, TTY/sudo, `AGY_ACCOUNT=...`, `# host-shell` (>150s), or `AGY_HOST_SHELL=1`.
+Use `mcp_repl_py_run` for Python, paths, multi-file work, data, git, tests and builds. At most one REPL call per turn. Batch 2+ operations in one cell. Use `asyncio.gather` only for independent work. Sequence dependent operations and same-file reads, edits and writes. Never run REPL calls in parallel.
 
-## Prebound
+- Parallel `read_file` for 1–2 small files (≤800 lines) or known ranges. Start with directory counts, never dump `rglob`. Native edits only for a single file. Reserve `run_command` for `IsDaemon=True`, TTY/sudo, `AGY_ACCOUNT=...`, `# host-shell` (>150s) or `AGY_HOST_SHELL=1`.
+- Default `timeout_seconds=60`, max 150. Use events or host shell for longer work and streams. Never delegate to preserve cache. No temporary Python scripts via shell.
 
-- **Async**: `read(path, offset=1, limit=2000)` (`.lines[{number, text}]`, `.text`), `write(path, content)`, `edit(path, old_string, new_string)` (aliases `old`/`new`; `edits=[{"old_string","new_string"}]` or `{"old","new"}`, `.diff`), `bash(cmd, description=None, *, workdir=None, stdin=None, timeoutMs=None, env=None)` (`input=` alias; `.ok`, `.summary()`, `.errors()`, `.tail()`, `.exitCode`, `.stdout.text`, `.stderr.text`), `glob(pattern, path=None, *, scope="normal", limit=1000)` (`.paths`, `.iter_paths()`), `grep(pattern, path=None, *, include=None, scope="normal", limit=250)` (`.matches[{path, lineNumber, line}]`, `.paths`), `ToolCallError`, `asyncio`.
-- **Stdlib**: `Path`, `json`, `os`, `re`, `sys`, `time`, `Counter`, `defaultdict`, `timedelta`, `timezone`.
-- **Helpers**: `await repl.outline(target)`, `await repl.read_symbol(path, name)`, `await repl.read_many(paths_or_slices, limit=200)` (`.files`, `.errors`), `await repl.edit_many(edits, best_effort=False)` (`.files`, `.errors`, `.diff`), `repl.profile(v)`, `repl.vars(q='')`, `repl.helpers(q='')`, `repl.preview(v)`, `repl.size(v, details=False)`, `repl.prune(*names, keep=None, prefix=None)`, `await repl.restore_binding(name)`, `await repl.install(*pkgs)` (persists in REPL venv; restart if `stale`), `repl.help(topic='')`.
+## Prebound async calls
 
-## Skills & Output
+- `read(path, offset=1, limit=2000)` → `.text`, `.lines` (number, text). `glob(pattern, path=None, limit=1000)` → `.paths`. `grep(pattern, path=None, include=None, limit=250)` → `.matches` (path, lineNumber, line).
+- `write(path, content)`, `edit(path, old_string, new_string)` or `edit(path, edits=[{"old": ..., "new": ...}])`. Inspect symbols with `repl.outline(target)` or `repl.read_symbol(path, name)`. `repl.read_many(paths_or_slices, limit=200)`, `repl.edit_many(edits, best_effort=False)` → `.files`, `.errors`. Use small unique anchors. On mismatch read the reported disk slice, rebuild failed hunks and retry. Never bypass snapshot or file-stamp guards. Avoid whole-file rewrites and repeated large targets.
+- `r = await bash(cmd, workdir=None, stdin=None, timeoutMs=None, env=None)` → `.ok`, `.exitCode`, `.stdout.text`, `.stderr.text`. Print `"ok"` or `r.summary()`/`r.errors()`. If spilled use `await repl.require_complete(r)`. Keep failures intact. Guards in `~/.config/python-repl/guards.json` redirect CLIs and protect paths and block bare `git add -A`/`.` in scoped mode.
 
-- Python skills (`await skills.list()`): `run(cwd=<repo>)` or `os.chdir(<repo>)` loads project `.agents/skills`. Read `await skills.describe("<name>")` or `SKILL.md`, call `await skills.<underscore_name>.<fn>(...)`—never `import skills.<name>` or CLI (`allow_skill_cli=True`/`AGY_HOST_SHELL=1` for CLI tests). After edits, `await skills.reload("<name>")`.
-- Keep data/helpers in kernel vars (`Rule of Two`); never re-read unchanged files, end a cell with unsliced `read`/`read_many`/`grep`/large dicts (same-line `x = ...; None`), rewrite whole files, repeat large `old_string` blocks, or run temp `.py` via `bash("python3 ...")`. Use small unique anchors; on mismatch, re-read reported disk slice, rebuild failed hunks, and retry.
-- Assign `r = await bash(...)` silently; stdout `<=30` lines/`<=2` KB (no whole files/JSON/diffs). Default timeout `60s`; pass `timeout_seconds` up to `150` (omit `-v`); `>150s` or streams use `# host-shell` or event-driven monitors (never force-delegate tests for cache TTL). Never swallow failures or bypass snapshot/file-stamp guards: print `"ok"` or `r.summary()`/`r.errors()` (`await repl.require_complete(r)` if spilled).
-- Delegate bulk/`>150k` image reads to subagents returning text. Omit `#` comments and blank lines; prefix unpicklable handles with `_`; see `repl.help("recovery"|"skills"|"install")`.
+## Skills and output
 
-## Guards
-
-- Policy guards (`~/.config/python-repl/guards.json`) redirect CLIs and block destructive paths or bare `git add -A`/`.` (`PYTHON_REPL_SCOPED_COMMIT_ONLY=1`).
+- `run(cwd=<repo>)` or `os.chdir(<repo>)` discovers project skills. `await skills.list()`, read `await skills.describe("<name>")` or `SKILL.md`, then `await skills.<underscore_name>.<fn>(...)`. No direct imports or CLI wrappers. CLI tests only via `allow_skill_cli=True` or `AGY_HOST_SHELL=1`. After edits `await skills.reload("<name>")`.
+- Reuse kernel data and helpers. Assign large results, end with `None` to suppress display. No whole files, JSON or diffs. Limit stdout to 30 lines and 2 KB. Avoid verbose flags, comments and blank lines. Prefix unpicklable handles with `_`. Use `repl.help()` for signatures and `repl.help("recovery")` to recover state. Prebound names include `Path`, `json`, `os`, `re`, `asyncio`, `ToolCallError`. Use `await repl.install(*pkgs)` for the REPL venv, restart if stale.
+- Delegate bulk or >150k image reads for text summaries when authorized.
