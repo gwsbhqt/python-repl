@@ -176,6 +176,11 @@ class ImportHintTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("overflow_hint", big_json)
         plain_big = await self.mgr.run_code("print('c' * 20000)", kernel="ov1", cwd=self.workspace)
         self.assertNotIn("overflow_hint", plain_big)
+        from python_repl.manager import _is_bulk_print
+        for yes in ("print(doc.text)", "print(json.dumps(x))", "print('k=', doc.text)"):
+            self.assertTrue(_is_bulk_print(yes), yes)
+        for no in ("print(doc.text[:1500])", "print(len(doc.text))", "print(len(json.dumps(x)))", "print(doc.text.splitlines()[:10])", "print(doc.text.count('a'))"):
+            self.assertFalse(_is_bulk_print(no), no)
 
     def test_hints_render_above_stdout_and_read_many_dict_documented(self) -> None:
         repo_root = Path(__file__).resolve().parents[3]

@@ -78,6 +78,26 @@ _LOGGER = logging.getLogger(__name__)
 _UNSET = object()
 
 
+_SUMMARY_CALLS = frozenset({"len", "bool", "type", "isinstance", "hash", "id", "min", "max", "sum", "any", "all"})
+
+
+def _expr_is_bulk(node: ast.AST) -> bool:
+    if isinstance(node, ast.Subscript):
+        return False
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in _SUMMARY_CALLS:
+        return False
+    if isinstance(node, ast.Attribute) and node.attr == "text":
+        return True
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "dumps":
+        return True
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr in {"count", "startswith", "endswith", "find", "rfind", "index"}:
+        return False
+    for child in ast.iter_child_nodes(node):
+        if _expr_is_bulk(child):
+            return True
+    return False
+
+
 def _is_bulk_print(code: str) -> bool:
     if "print(" not in code or (".text" not in code and "dumps(" not in code):
         return False
@@ -88,12 +108,8 @@ def _is_bulk_print(code: str) -> bool:
     for node in ast.walk(tree):
         if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "print"):
             continue
-        for arg in node.args:
-            for sub in ast.walk(arg):
-                if isinstance(sub, ast.Attribute) and sub.attr == "text":
-                    return True
-                if isinstance(sub, ast.Call) and isinstance(sub.func, ast.Attribute) and sub.func.attr == "dumps":
-                    return True
+        if any(_expr_is_bulk(arg) for arg in node.args):
+            return True
     return False
 
 
