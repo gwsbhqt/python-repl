@@ -35,7 +35,7 @@ from python_repl_core.storage_gc import (
     snapshot_disk_usage as core_snapshot_disk_usage, try_lock_storage as core_try_lock_storage,
 )
 
-from .bootstrap import REUSE_HINT_MIME
+from .bootstrap import IMPORT_HINT_MIME, REUSE_HINT_MIME
 from .guards.skills import configured_skill_roots
 from .protocol.health import write_server_health
 from .manager_models import (
@@ -583,6 +583,31 @@ class KernelManager:
 
         if res.error is not None:
             out["error"] = res.error
+        if res.error is None and not res.timed_out:
+            for frame in res.displays:
+                payload = frame.get(IMPORT_HINT_MIME)
+                if isinstance(payload, dict) and isinstance(names := payload.get("names"), list) and names:
+                    shown = ", ".join(str(name) for name in names[:6])
+                    if len(names) > 6:
+                        shown += ", ..."
+                    emit_import_hint = managed.import_hints_sent < 2
+                    if emit_import_hint:
+                        managed.import_hints_sent += 1
+                        managed.import_repeats_since_hint = 0
+                    else:
+                        managed.import_repeats_since_hint += 1
+                        if managed.import_repeats_since_hint >= 5:
+                            managed.import_hints_sent += 1
+                            managed.import_repeats_since_hint = 0
+                            emit_import_hint = True
+                    if emit_import_hint:
+                        tail = (
+                            "Import only new names in later cells."
+                            if payload.get("mixed")
+                            else "Skip re-importing these in later cells."
+                        )
+                        out["import_hint"] = f"Redundant import (already in kernel): {shown}. {tail}"
+                    break
         for frame in res.displays:
             hint = frame.get(REUSE_HINT_MIME)
             if isinstance(hint, str) and hint.strip():

@@ -115,7 +115,7 @@ class HostOutputTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_small_results_and_short_channels_stay_readable(self) -> None:
         async with self.server() as (_, client):
-            small, text = await self.cell(client, "import sys\nprint('短')\nprint('提示', file=sys.stderr)\n6*7")
+            small, text = await self.cell(client, "print('短')\nprint('提示', file=sys.stderr)\n6*7")
             self.assertEqual(small, {"status": "ok", "stdout": "短\n", "stderr": "提示\n", "result": "42"})
             self.assertEqual(text, "短\n\n提示\n\n42")
             mixed, text = await self.cell(client, "print('甲'*9000)\nprint('提示', file=sys.stderr)\n6*7")
@@ -225,7 +225,7 @@ class HostOutputTests(unittest.IsolatedAsyncioTestCase):
             stdout = 'first "line"\n  second line\n\n'
             self.assertEqual(await self.cell(client, f"print({stdout!r}, end='')"),
                              ({"status": "ok", "stdout": stdout}, stdout))
-            payload, text = await self.cell(client, "import sys\nprint('warning', file=sys.stderr)")
+            payload, text = await self.cell(client, "print('warning', file=sys.stderr)")
             self.assertEqual(payload, {"status": "ok", "stderr": "warning\n"})
             self.assertEqual(text, "warning\n")
 
@@ -455,7 +455,7 @@ class HostOutputTests(unittest.IsolatedAsyncioTestCase):
         async with self.server() as (_, client):
             cell, text = await self.cell(
                 client,
-                "import csv, re\n"
+                "import csv\n"
                 "m = re.search('a', 'abc')\n"
                 "reader = csv.DictReader(['price', '12'])\n"
                 "gen = (n for n in range(3))\n"
@@ -499,7 +499,7 @@ class HostOutputTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_reuse_hint_is_only_attached_to_the_cell_that_emitted_it(self) -> None:
         async with self.server() as (_, client):
-            code = "from pathlib import Path\nsample_path = Path('fixture')\n42"
+            code = "sample_path = Path('fixture')\n42"
             first, text = await self.cell(client, code)
             self.assertNotIn("reuse_hint", first)
             self.assertEqual(text, "42")

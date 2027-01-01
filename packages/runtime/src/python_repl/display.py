@@ -246,6 +246,8 @@ def render_run_code(receipt: dict[str, Any]) -> str:
         parts.append(message)
     if hint := receipt.get("style_hint"):
         parts.append(hint)
+    if hint := receipt.get("import_hint"):
+        parts.append(hint)
     if error := receipt.get("snapshot_error"):
         parts.append(f"Snapshot save failed: {error}")
     if receipt.get("snapshot_skipped_count") == 0:

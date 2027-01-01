@@ -184,6 +184,8 @@ class ManagedKernel:
     debounce_task: asyncio.Task[None] | None = None
     style_hints_sent: int = 0
     cells_since_style_hint: int = 3
+    import_hints_sent: int = 0
+    import_repeats_since_hint: int = 0
 
     def auto_save_notice(self, skipped: list[dict[str, str]], manifest: Path) -> dict[str, Any]:
         skipped = filter_actionable_skipped(skipped)

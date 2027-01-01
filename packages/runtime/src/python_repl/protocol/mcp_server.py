@@ -14,12 +14,14 @@ from mcp.types import CallToolResult, TextContent
 from pydantic import Field
 from pydantic.json_schema import SkipJsonSchema
 
+from python_repl_core.prelude import NAMES as _PRELOAD_NAMES
 from python_repl.display import render_kernel_state, render_run_code
 from python_repl.manager import KernelManager
 from python_repl.manager_models import _STARTUP_SOURCE_MTIME
 from python_repl.protocol.health import write_server_health
 
 ToolReply = Annotated[CallToolResult, dict[str, Any]]
+_PREBOUND_LIST = ", ".join((*_PRELOAD_NAMES, "asyncio", "ToolCallError"))
 
 APP_URI = "ui://python-repl/panel.html"
 DEFAULT_PANE_META: dict[str, Any] = {"ui": {"resourceUri": APP_URI}}
@@ -119,6 +121,7 @@ class ReplMcpServer:
         async def run_code(
             code: Annotated[str, Field(description=(
                 "Python source to run in the persistent kernel (top-level await is supported). "
+                f"Prebound: {_PREBOUND_LIST}. Do not re-import prebound names or modules imported in earlier cells. "
                 "Keep parsed datasets and helper functions in persistent kernel variables across turns—never re-read unchanged files, "
                 "write temp .py scripts to run via bash, or rewrite whole files from multiline strings (use edit(...)). "
                 "Assign working data silently and keep stdout concise (never print() whole files/diffs); stdout and a non-None trailing expression display."

@@ -54,6 +54,8 @@ from python_repl.workbench.inspect_tools import (
 
 SKILL_RETRY_MIME = "application/vnd.python-repl.skill-retry+json"
 REUSE_HINT_MIME = "application/vnd.python-repl.reuse-hint+json"
+IMPORT_HINT_MIME = "application/vnd.python-repl.import-hint+json"
+_IMPORT_MISSING = object()
 SNAPSHOT_BUILTINS = BUILTIN_TOOL_NAMES | {"asyncio", "ToolCallError"}
 _PATH_TYPE = type(Path())
 _ORIGINAL_BINDINGS: dict[str, Any] = {}
@@ -337,6 +339,123 @@ def _install_skill_error_hint(skills_ns: Any, bindings: dict[str, Any]) -> None:
         return error_event_with_hint
 
     _prime_seam.wrap_error_event(make_wrapper, marker_attr="_agy_skill_error_hint")
+
+
+def _walk_attr(obj: Any, parts: list[str]) -> Any:
+    cur = obj
+    for part in parts:
+        cur = getattr(cur, part, _IMPORT_MISSING)
+        if cur is _IMPORT_MISSING:
+            return _IMPORT_MISSING
+    return cur
+
+
+def _top_level_rebound(node: ast.stmt) -> set[str]:
+    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+        return {node.name}
+    names: set[str] = set()
+    if isinstance(node, (ast.Assign, ast.AnnAssign, ast.AugAssign, ast.Delete)):
+        targets = node.targets if isinstance(node, (ast.Assign, ast.Delete)) else [node.target]
+        for target in targets:
+            for sub in ast.walk(target):
+                if isinstance(sub, ast.Name) and isinstance(sub.ctx, (ast.Store, ast.Del)):
+                    names.add(sub.id)
+    return names
+
+
+def _redundant_imports(code: str, namespace: dict[str, Any]) -> tuple[list[str], bool]:
+    if "import" not in code:
+        return [], False
+    try:
+        tree = ast.parse(code)
+    except SyntaxError:
+        return [], False
+    redundant: list[str] = []
+    seen: set[str] = set()
+    has_new = False
+    rebound: set[str] = set()
+    for node in tree.body:
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.asname:
+                    bound = alias.asname
+                    label = bound
+                    mod = sys.modules.get(alias.name)
+                    cur = namespace.get(bound, _IMPORT_MISSING)
+                    is_dup = bound not in rebound and cur is not _IMPORT_MISSING and (
+                        (mod is not None and cur is mod)
+                        or prelude.is_preloaded(alias.name, cur)
+                        or (alias.name in _ORIGINAL_BINDINGS and cur is _ORIGINAL_BINDINGS[alias.name])
+                    )
+                    rebound.add(bound)
+                else:
+                    parts = alias.name.split(".")
+                    top = parts[0]
+                    label = alias.name
+                    top_val = namespace.get(top, _IMPORT_MISSING)
+                    if len(parts) == 1:
+                        mod = sys.modules.get(top)
+                        is_dup = top not in rebound and top_val is not _IMPORT_MISSING and (
+                            (mod is not None and top_val is mod)
+                            or prelude.is_preloaded(top, top_val)
+                            or (top in _ORIGINAL_BINDINGS and top_val is _ORIGINAL_BINDINGS[top])
+                        )
+                    else:
+                        top_mod = sys.modules.get(top)
+                        sub_mod = sys.modules.get(alias.name)
+                        is_dup = (
+                            top not in rebound
+                            and top_mod is not None
+                            and top_val is top_mod
+                            and sub_mod is not None
+                            and _walk_attr(top_val, parts[1:]) is sub_mod
+                        )
+                    rebound.add(top)
+                if is_dup:
+                    if label not in seen:
+                        seen.add(label)
+                        redundant.append(label)
+                else:
+                    has_new = True
+        elif isinstance(node, ast.ImportFrom):
+            if node.level != 0 or not node.module or node.module == "__future__":
+                continue
+            mod = sys.modules.get(node.module)
+            for alias in node.names:
+                if alias.name == "*":
+                    has_new = True
+                    continue
+                bound = alias.asname or alias.name
+                cur = namespace.get(bound, _IMPORT_MISSING)
+                is_dup = bound not in rebound and cur is not _IMPORT_MISSING and (
+                    (mod is not None and getattr(mod, alias.name, _IMPORT_MISSING) is cur)
+                    or (prelude.NAMES.get(alias.name) == (node.module, alias.name) and prelude.is_preloaded(alias.name, cur))
+                    or (alias.name == "ToolCallError" and node.module.endswith("builtin_results") and cur is _ORIGINAL_BINDINGS.get("ToolCallError"))
+                )
+                rebound.add(bound)
+                if is_dup:
+                    if bound not in seen:
+                        seen.add(bound)
+                        redundant.append(bound)
+                else:
+                    has_new = True
+        else:
+            rebound.update(_top_level_rebound(node))
+    return redundant, has_new
+
+
+def _install_import_hint(prime: Any, namespace: dict[str, Any]) -> None:
+    def make_wrapper(compile_cell: Any) -> Any:
+        def compile_cell_with_import_hint(code: str, filename: str) -> tuple[list[types.CodeType], bool]:
+            compiled = compile_cell(code, filename)
+            redundant, has_new = _redundant_imports(code, namespace)
+            if redundant:
+                prime.emit({IMPORT_HINT_MIME: {"names": redundant, "mixed": has_new}})
+            return compiled
+
+        return compile_cell_with_import_hint
+
+    _prime_seam.wrap_compile_cell(make_wrapper, marker_attr="_agy_import_hint")
 
 
 def _install_reuse_hint(prime: Any, namespace: dict[str, Any]) -> None:
@@ -984,6 +1103,7 @@ def install_antigravity_surface(
     ns.update(bindings)
     prelude.install(ns)
     _install_reuse_hint(prime, ns)
+    _install_import_hint(prime, ns)
     _install_skill_error_hint(skills_ns, bindings)
     fixed_names = _prime_seam.get_always_skip().difference(SNAPSHOT_BUILTINS) | {"skills", "repl"}
     _prime_seam.set_always_skip(_SnapshotSkipNames(fixed_names, ns))
