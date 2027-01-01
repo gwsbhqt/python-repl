@@ -201,7 +201,8 @@ def render_run_code(receipt: dict[str, Any]) -> str:
         if receipt.get("interrupt_failed"):
             hint += " The cell did not respond to interrupt and the kernel was shut down; the next call will start fresh from the last saved snapshot."
         if receipt.get("bash_timeout_note"):
-            hint += " Note: bash(timeoutMs=...) only caps the subprocess and cannot extend the 60s default cell limit without timeout_seconds on `run`."
+            limit_label = "60s default cell limit" if not (type(limit) in (int, float) and float(limit) != 60.0) else f"{limit:g}s cell limit"
+            hint += f" Note: bash(timeoutMs=...) only caps the subprocess and cannot extend the {limit_label} without a higher timeout_seconds on `run`."
         parts.append(f"{timing}{budget}{hint}")
     elif status == "error":
         parts.append("Execution failed.")

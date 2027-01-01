@@ -227,6 +227,12 @@ class DisplayAndHintRound3Tests(unittest.TestCase):
         self.assertIn("clamped to 150s", rendered)
         self.assertIn("did not respond to interrupt", rendered)
         self.assertIn("bash(timeoutMs=...)", rendered)
+        from python_repl.manager import _should_emit_bash_timeout_note
+        self.assertTrue(_should_emit_bash_timeout_note("await bash('x', timeoutMs=150000)", None, 60.0))
+        self.assertTrue(_should_emit_bash_timeout_note("await bash('x', timeoutMs=150000)", 60.0, 60.0))
+        self.assertFalse(_should_emit_bash_timeout_note("await bash('x', timeoutMs=30000)", 60.0, 60.0))
+        r90 = render_run_code({"status": "timeout", "timeout_seconds": 90.0, "bash_timeout_note": True})
+        self.assertIn("90s cell limit", r90)
 
 
 class BootstrapShadowHintUnitTests(unittest.TestCase):

@@ -13,6 +13,6 @@ Use `mcp_repl_py_run` for Python, paths, multi-file work, data, git, tests and b
 
 ## Skills and output
 
-- `run(cwd=<repo>)` or `os.chdir(<repo>)` discovers project skills. `await skills.list()`, read `await skills.describe("<name>")` or `SKILL.md`, then `await skills.<underscore_name>.<fn>(...)`. No direct imports or CLI wrappers. CLI tests only via `allow_skill_cli=True` or `AGY_HOST_SHELL=1`. After edits `await skills.reload("<name>")`.
+- `run(cwd=<repo>)` or `os.chdir(<repo>)` discovers project skills. `await skills.list()`, read `await skills.describe("<name>")` or `SKILL.md`, then call `skills.<underscore_name>.<fn>(...)` (await if async). No direct imports or CLI wrappers. CLI tests only via `allow_skill_cli=True` or `AGY_HOST_SHELL=1`. After edits `await skills.reload("<name>")`.
 - Reuse kernel data and helpers. Assign large results, end with `None` to suppress display. No whole files, JSON or diffs. Limit stdout to 30 lines and 2 KB. Avoid verbose flags, comments and blank lines. Prefix unpicklable handles with `_`. Use `repl.help()` for signatures and `repl.help("recovery")` to recover state. Prebound: `json`, `os`, `re`, `sys`, `time`, `Path`, `Counter`, `defaultdict`, `timedelta`, `timezone`, `asyncio`, `ToolCallError`. Do not re-import prebound names or modules imported in earlier cells. Use `await repl.install(*pkgs)` for the REPL venv, restart if stale.
 - Delegate bulk or >150k image reads for text summaries when authorized.

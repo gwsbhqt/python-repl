@@ -135,6 +135,15 @@ def _env_int(name: str, default: int | None) -> int | None:
     return value if value > 0 else None
 
 
+def _should_emit_bash_timeout_note(code: str, timeout_seconds: float | None, effective_limit: float | None) -> bool:
+    if timeout_seconds is None and re.search(r"\btimeout_?[mM]s\s*=", code):
+        return True
+    m_tms = re.search(r"\btimeout_?[mM]s\s*=\s*(\d+(?:\.\d+)?)", code)
+    if m_tms and type(effective_limit) in (int, float) and float(m_tms.group(1)) > float(effective_limit) * 1000:
+        return True
+    return False
+
+
 class KernelManager:
     """Manages named Prime Python kernels, snapshots, and execution history."""
 
@@ -565,11 +574,12 @@ class KernelManager:
             status = "timeout" if res.timed_out else res.status
             out: dict[str, Any] = {"status": status}
             if status == "timeout":
-                out["timeout_seconds"] = timeout_seconds if deadline is not None else remaining
+                effective_limit = timeout_seconds if deadline is not None else remaining
+                out["timeout_seconds"] = effective_limit
                 if interrupt_failed:
                     out["interrupt_failed"] = True
                     out["kernel_recycled"] = True
-                if timeout_seconds is None and re.search(r"\btimeout_?[mM]s\s*=", code):
+                if _should_emit_bash_timeout_note(code, timeout_seconds, effective_limit):
                     out["bash_timeout_note"] = True
             if managed.pending_state_loss:
                 out["state_loss"] = "The previous kernel exited. Its live state was lost because no snapshot was restored."
