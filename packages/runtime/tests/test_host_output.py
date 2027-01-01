@@ -505,7 +505,7 @@ class HostOutputTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(text, "42")
             repeated, text = await self.cell(client, code)
             self.assertIn("sample_path", repeated["reuse_hint"])
-            self.assertEqual(text.splitlines(), ["42", f"Hint: {repeated['reuse_hint']}"])
+            self.assertEqual(text.splitlines(), [f"Hint: {repeated['reuse_hint']}", "42"])
             self.assertEqual((await self.cell(client, "sample_path.name"))[1], "'fixture'")
 
     async def test_management_actions_summarize_their_own_status_and_names(self) -> None:

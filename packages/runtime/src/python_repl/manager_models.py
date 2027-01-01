@@ -184,8 +184,31 @@ class ManagedKernel:
     debounce_task: asyncio.Task[None] | None = None
     style_hints_sent: int = 0
     cells_since_style_hint: int = 3
+    style_repeats_since_hint: int = 0
     import_hints_sent: int = 0
     import_repeats_since_hint: int = 0
+    subprocess_hints_sent: int = 0
+    subprocess_repeats_since_hint: int = 0
+    reread_hints_sent: int = 0
+    reread_repeats_since_hint: int = 0
+    overflow_hints_sent: int = 0
+    overflow_repeats_since_hint: int = 0
+
+    def should_emit_repeat_hint(self, prefix: str, *, first_immediate: int = 2, every: int = 5) -> bool:
+        sent_attr = f"{prefix}_hints_sent"
+        since_attr = f"{prefix}_repeats_since_hint"
+        sent = getattr(self, sent_attr)
+        if sent < first_immediate:
+            setattr(self, sent_attr, sent + 1)
+            setattr(self, since_attr, 0)
+            return True
+        since = getattr(self, since_attr) + 1
+        if since >= every:
+            setattr(self, sent_attr, sent + 1)
+            setattr(self, since_attr, 0)
+            return True
+        setattr(self, since_attr, since)
+        return False
 
     def auto_save_notice(self, skipped: list[dict[str, str]], manifest: Path) -> dict[str, Any]:
         skipped = filter_actionable_skipped(skipped)

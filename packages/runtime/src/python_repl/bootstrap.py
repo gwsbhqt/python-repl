@@ -55,7 +55,10 @@ from python_repl.workbench.inspect_tools import (
 SKILL_RETRY_MIME = "application/vnd.python-repl.skill-retry+json"
 REUSE_HINT_MIME = "application/vnd.python-repl.reuse-hint+json"
 IMPORT_HINT_MIME = "application/vnd.python-repl.import-hint+json"
+SUBPROCESS_HINT_MIME = "application/vnd.python-repl.subprocess-hint+json"
+REREAD_HINT_MIME = "application/vnd.python-repl.reread-hint+json"
 _IMPORT_MISSING = object()
+_SUBPROCESS_SHELL_CALLS = frozenset({"run", "Popen", "check_output", "check_call", "call"})
 SNAPSHOT_BUILTINS = BUILTIN_TOOL_NAMES | {"asyncio", "ToolCallError"}
 _PATH_TYPE = type(Path())
 _ORIGINAL_BINDINGS: dict[str, Any] = {}
@@ -458,16 +461,173 @@ def _install_import_hint(prime: Any, namespace: dict[str, Any]) -> None:
     _prime_seam.wrap_compile_cell(make_wrapper, marker_attr="_agy_import_hint")
 
 
+def _uses_subprocess_shell(code: str, namespace: dict[str, Any]) -> bool:
+    if "subprocess" not in code and not any(n in code for n in _SUBPROCESS_SHELL_CALLS):
+        return False
+    try:
+        tree = ast.parse(code)
+    except SyntaxError:
+        return False
+    sub_mod = sys.modules.get("subprocess")
+    sub_aliases: set[str] = set()
+    fn_aliases: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.name == "subprocess":
+                    sub_aliases.add(alias.asname or alias.name)
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module == "subprocess":
+            for alias in node.names:
+                if alias.name in _SUBPROCESS_SHELL_CALLS:
+                    fn_aliases.add(alias.asname or alias.name)
+    if sub_mod is not None:
+        for name, val in namespace.items():
+            if val is sub_mod:
+                sub_aliases.add(name)
+            elif any(val is getattr(sub_mod, fn, _IMPORT_MISSING) for fn in _SUBPROCESS_SHELL_CALLS):
+                fn_aliases.add(name)
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        func = node.func
+        if isinstance(func, ast.Attribute) and func.attr in _SUBPROCESS_SHELL_CALLS:
+            if isinstance(func.value, ast.Name) and func.value.id in sub_aliases:
+                return True
+        elif isinstance(func, ast.Name) and func.id in fn_aliases:
+            return True
+    return False
+
+
+def _install_subprocess_hint(prime: Any, namespace: dict[str, Any]) -> None:
+    def make_wrapper(compile_cell: Any) -> Any:
+        def compile_cell_with_subprocess_hint(code: str, filename: str) -> tuple[list[types.CodeType], bool]:
+            compiled = compile_cell(code, filename)
+            if _uses_subprocess_shell(code, namespace):
+                prime.emit({SUBPROCESS_HINT_MIME: True})
+            return compiled
+
+        return compile_cell_with_subprocess_hint
+
+    _prime_seam.wrap_compile_cell(make_wrapper, marker_attr="_agy_subprocess_hint")
+
+
+def _file_stamp(path: Path) -> tuple[int, int, int] | None:
+    try:
+        st = os.stat(path)
+    except OSError:
+        return None
+    return (st.st_mtime_ns, st.st_size, st.st_ino)
+
+
+def _check_or_record_read(
+    cache: dict[tuple[str, int | None, int | None], tuple[int, int, int]],
+    raw_path: str,
+    offset: int | None,
+    limit: int | None,
+) -> str | None:
+    try:
+        resolved = Path(raw_path).expanduser().resolve()
+    except (OSError, ValueError):
+        return None
+    stamp = _file_stamp(resolved)
+    if stamp is None:
+        return None
+    key = (str(resolved), offset, limit)
+    prev = cache.get(key)
+    if prev == stamp:
+        return resolved.name
+    cache[key] = stamp
+    return None
+
+
+def _literal_reread_name(
+    code: str,
+    cache: dict[tuple[str, int | None, int | None], tuple[int, int, int]],
+) -> str | None:
+    if "read_text" not in code and "read_bytes" not in code:
+        return None
+    try:
+        tree = ast.parse(code)
+    except SyntaxError:
+        return None
+    repeated: str | None = None
+    for stmt in tree.body:
+        if isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            continue
+        for node in ast.walk(stmt):
+            if (
+                isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Attribute)
+                and node.func.attr in {"read_text", "read_bytes"}
+                and isinstance(node.func.value, ast.Call)
+                and isinstance(node.func.value.func, ast.Name) and node.func.value.func.id == "Path"
+                and len(node.func.value.args) == 1
+                and isinstance(node.func.value.args[0], ast.Constant)
+                and isinstance(node.func.value.args[0].value, str)
+            ):
+                hit = _check_or_record_read(cache, node.func.value.args[0].value, None, None)
+                if hit and repeated is None:
+                    repeated = hit
+    return repeated
+
+
+def _install_reread_hint(prime: Any, cache: dict[tuple[str, int | None, int | None], tuple[int, int, int]]) -> None:
+    def make_wrapper(compile_cell: Any) -> Any:
+        def compile_cell_with_reread_hint(code: str, filename: str) -> tuple[list[types.CodeType], bool]:
+            compiled = compile_cell(code, filename)
+            name = _literal_reread_name(code, cache)
+            if name is not None:
+                prime.emit({REREAD_HINT_MIME: {"name": name}})
+            return compiled
+
+        return compile_cell_with_reread_hint
+
+    _prime_seam.wrap_compile_cell(make_wrapper, marker_attr="_agy_reread_hint")
+
+
+class _ReadHintProxy:
+    def __init__(
+        self,
+        tool: Any,
+        prime: Any,
+        cache: dict[tuple[str, int | None, int | None], tuple[int, int, int]],
+    ) -> None:
+        self._tool = tool
+        self._prime = prime
+        self._cache = cache
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._tool, name)
+
+    async def __call__(self, *args: Any, **kwargs: Any) -> Any:
+        from python_repl.workbench.builtin_tools import _fold_arguments
+        result = await self._tool(*args, **kwargs)
+        try:
+            payload = _fold_arguments("read", args, kwargs)
+            raw_path = payload.get("file_path")
+            if isinstance(raw_path, (str, Path)):
+                offset = payload.get("offset", 1)
+                limit = payload.get("limit", 2000)
+                name = _check_or_record_read(self._cache, str(raw_path), offset, limit)
+                if name is not None:
+                    self._prime.emit({REREAD_HINT_MIME: {"name": name}})
+        except Exception:
+            pass
+        return result
+
+
 def _install_reuse_hint(prime: Any, namespace: dict[str, Any]) -> None:
-    reported: set[str] = set()
+    counts: dict[str, int] = {}
 
     def make_wrapper(compile_cell: Any) -> Any:
         def compile_cell_with_hint(code: str, filename: str) -> tuple[list[types.CodeType], bool]:
             compiled = compile_cell(code, filename)
-            name = _reused_path(code, namespace, reported)
+            name = _reused_path(code, namespace, set())
             if name is not None:
-                reported.add(name)
-                prime.emit({REUSE_HINT_MIME: f"`{name[:80]}` already held that path at cell entry. Use it directly in later cells."})
+                count = counts.get(name, 0) + 1
+                counts[name] = count
+                if count == 1 or (count - 1) % 5 == 0:
+                    prime.emit({REUSE_HINT_MIME: f"`{name[:80]}` already held that path at cell entry. Use it directly in later cells."})
             return compiled
 
         return compile_cell_with_hint
@@ -1098,12 +1258,17 @@ def install_antigravity_surface(
         "asyncio": asyncio,
         **tools_surface,
     }
+    read_cache: dict[tuple[str, int | None, int | None], tuple[int, int, int]] = {}
+    if "read" in bindings:
+        bindings["read"] = _ReadHintProxy(bindings["read"], prime, read_cache)
     _ORIGINAL_BINDINGS.clear()
     _ORIGINAL_BINDINGS.update(bindings)
     ns.update(bindings)
     prelude.install(ns)
     _install_reuse_hint(prime, ns)
     _install_import_hint(prime, ns)
+    _install_subprocess_hint(prime, ns)
+    _install_reread_hint(prime, read_cache)
     _install_skill_error_hint(skills_ns, bindings)
     fixed_names = _prime_seam.get_always_skip().difference(SNAPSHOT_BUILTINS) | {"skills", "repl"}
     _prime_seam.set_always_skip(_SnapshotSkipNames(fixed_names, ns))

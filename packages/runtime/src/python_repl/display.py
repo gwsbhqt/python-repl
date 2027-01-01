@@ -216,6 +216,8 @@ def render_run_code(receipt: dict[str, Any]) -> str:
                 "Output truncated. Slice in Python (<=30 lines / <=2KB) or grep/read the saved file "
                 "(await read(path, offset=1, limit=30) or Path(path).expanduser().read_text()[:2000] in Python)."
             )
+        if hint := receipt.get("overflow_hint"):
+            parts.append(hint)
         if receipt.get("details_truncated"):
             parts.append("Diagnostics truncated.")
         paths = receipt.get("overflow_files", [])
@@ -248,6 +250,12 @@ def render_run_code(receipt: dict[str, Any]) -> str:
         parts.append(hint)
     if hint := receipt.get("import_hint"):
         parts.append(hint)
+    if hint := receipt.get("subprocess_hint"):
+        parts.append(hint)
+    if hint := receipt.get("reread_hint"):
+        parts.append(hint)
+    if hint := receipt.get("reuse_hint"):
+        parts.append(f"Hint: {' '.join(hint.split())}")
     if error := receipt.get("snapshot_error"):
         parts.append(f"Snapshot save failed: {error}")
     if receipt.get("snapshot_skipped_count") == 0:
@@ -325,6 +333,4 @@ def render_run_code(receipt: dict[str, Any]) -> str:
                 "persistently into the REPL venv (use the PyPI name if different; do not fall back to `bash` / `uv run`). "
                 "For a local module, check `cwd` or `sys.path`."
             )
-    if hint := receipt.get("reuse_hint"):
-        parts.append(f"Hint: {' '.join(hint.split())}")
     return _join(parts)

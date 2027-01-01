@@ -110,5 +110,84 @@ class ImportHintTests(unittest.IsolatedAsyncioTestCase):
             self.assertIn(name, _PREBOUND_LIST, name)
 
 
+    async def test_style_hint_relapses_after_two_hints(self) -> None:
+        r1 = await self.mgr.run_code("# c1\na = 1", kernel="s1", cwd=self.workspace)
+        self.assertIn("style_hint", r1)
+        for _ in range(3):
+            r = await self.mgr.run_code("# c\na = 1", kernel="s1", cwd=self.workspace)
+        self.assertIn("style_hint", r)
+        for _ in range(4):
+            quiet = await self.mgr.run_code("# q\na = 1", kernel="s1", cwd=self.workspace)
+            self.assertNotIn("style_hint", quiet)
+        relapse = await self.mgr.run_code("# r\na = 1", kernel="s1", cwd=self.workspace)
+        self.assertIn("style_hint", relapse)
+
+    async def test_subprocess_hint_and_no_string_false_positive(self) -> None:
+        clean = await self.mgr.run_code("x = \"subprocess.run(['ls'])\"\nlen(x)", kernel="sp1", cwd=self.workspace)
+        self.assertNotIn("subprocess_hint", clean)
+        hit1 = await self.mgr.run_code("import subprocess\nsubprocess.run(['true'], check=True)\nprint('done')", kernel="sp1", cwd=self.workspace)
+        self.assertIn("subprocess_hint", hit1)
+        rendered = render_run_code(hit1)
+        self.assertLess(rendered.index("Prefer await bash"), rendered.index("done"))
+        hit2 = await self.mgr.run_code("from subprocess import call\ncall(['true'])", kernel="sp1", cwd=self.workspace)
+        self.assertIn("subprocess_hint", hit2)
+        for _ in range(4):
+            quiet = await self.mgr.run_code("subprocess.run(['true'])", kernel="sp1", cwd=self.workspace)
+            self.assertNotIn("subprocess_hint", quiet)
+        relapse = await self.mgr.run_code("subprocess.run(['true'])", kernel="sp1", cwd=self.workspace)
+        self.assertIn("subprocess_hint", relapse)
+
+    async def test_reread_hint_respects_slices_and_mtime_changes(self) -> None:
+        sample = self.workspace / "sample.txt"
+        sample.write_text("alpha\nbeta\ngamma\n", encoding="utf-8")
+        r1 = await self.mgr.run_code(f"doc = await read({str(sample)!r}, offset=1, limit=2)\nprint('first')", kernel="rr1", cwd=self.workspace)
+        self.assertNotIn("reread_hint", r1)
+        page2 = await self.mgr.run_code(f"doc2 = await read({str(sample)!r}, offset=3, limit=2)\nprint('p2')", kernel="rr1", cwd=self.workspace)
+        self.assertNotIn("reread_hint", page2)
+        dup = await self.mgr.run_code(f"doc3 = await read({str(sample)!r}, offset=1, limit=2)\nprint('dup')", kernel="rr1", cwd=self.workspace)
+        self.assertIn("reread_hint", dup)
+        rendered = render_run_code(dup)
+        self.assertLess(rendered.index("Already read unchanged file"), rendered.index("dup"))
+        sample.write_text("alpha-v2\nbeta\ngamma\n", encoding="utf-8")
+        after_edit = await self.mgr.run_code(f"doc4 = await read({str(sample)!r}, offset=1, limit=2)\nprint('changed')", kernel="rr1", cwd=self.workspace)
+        self.assertNotIn("reread_hint", after_edit)
+
+        lit1 = await self.mgr.run_code(f"t = Path({str(sample)!r}).read_text()\nlen(t)", kernel="rr2", cwd=self.workspace)
+        self.assertNotIn("reread_hint", lit1)
+        lit2 = await self.mgr.run_code(f"t2 = Path({str(sample)!r}).read_text()\nlen(t2)", kernel="rr2", cwd=self.workspace)
+        self.assertIn("reread_hint", lit2)
+
+    async def test_reuse_hint_relapses_and_overflow_hint_for_bulk_print(self) -> None:
+        setup = "target_dir = Path('fixture')"
+        await self.mgr.run_code(setup, kernel="ru1", cwd=self.workspace)
+        first = await self.mgr.run_code(setup + "\nprint('one')", kernel="ru1", cwd=self.workspace)
+        self.assertIn("reuse_hint", first)
+        rendered = render_run_code(first)
+        self.assertLess(rendered.index("Hint:"), rendered.index("one"))
+        for _ in range(4):
+            quiet = await self.mgr.run_code(setup, kernel="ru1", cwd=self.workspace)
+            self.assertNotIn("reuse_hint", quiet)
+        relapse = await self.mgr.run_code(setup, kernel="ru1", cwd=self.workspace)
+        self.assertIn("reuse_hint", relapse)
+
+        big_text = await self.mgr.run_code("from types import SimpleNamespace\nobj = SimpleNamespace(text='a' * 20000)\nprint(obj.text)", kernel="ov1", cwd=self.workspace)
+        self.assertIn("overflow_hint", big_text)
+        big_json = await self.mgr.run_code("print(json.dumps({'k': 'b' * 20000}))", kernel="ov1", cwd=self.workspace)
+        self.assertIn("overflow_hint", big_json)
+        plain_big = await self.mgr.run_code("print('c' * 20000)", kernel="ov1", cwd=self.workspace)
+        self.assertNotIn("overflow_hint", plain_big)
+
+    def test_hints_render_above_stdout_and_read_many_dict_documented(self) -> None:
+        repo_root = Path(__file__).resolve().parents[3]
+        disp = (repo_root / "packages/runtime/src/python_repl/display.py").read_text(encoding="utf-8")
+        stdout_pos = disp.index('stdout = receipt.get("stdout")')
+        for key in ("overflow_hint", "style_hint", "import_hint", "subprocess_hint", "reread_hint", "reuse_hint"):
+            self.assertLess(disp.index(f'receipt.get("{key}")'), stdout_pos, key)
+        ag_text = (repo_root / "adapters/agy/rules/AGENTS.md").read_text(encoding="utf-8")
+        self.assertIn("dict[path, result]", ag_text)
+        pi_text = (repo_root / "adapters/pi/rules/REPL.md").read_text(encoding="utf-8")
+        self.assertIn("`.files` dict", pi_text)
+
+
 if __name__ == "__main__":
     unittest.main()

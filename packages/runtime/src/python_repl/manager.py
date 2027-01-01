@@ -35,7 +35,8 @@ from python_repl_core.storage_gc import (
     snapshot_disk_usage as core_snapshot_disk_usage, try_lock_storage as core_try_lock_storage,
 )
 
-from .bootstrap import IMPORT_HINT_MIME, REUSE_HINT_MIME
+import ast
+from .bootstrap import IMPORT_HINT_MIME, REREAD_HINT_MIME, REUSE_HINT_MIME, SUBPROCESS_HINT_MIME
 from .guards.skills import configured_skill_roots
 from .protocol.health import write_server_health
 from .manager_models import (
@@ -75,6 +76,25 @@ from .snapshot_paths import NAMED_DIR, flat_names, has_snapshot, kernel_identity
 
 _LOGGER = logging.getLogger(__name__)
 _UNSET = object()
+
+
+def _is_bulk_print(code: str) -> bool:
+    if "print(" not in code or (".text" not in code and "dumps(" not in code):
+        return False
+    try:
+        tree = ast.parse(code)
+    except SyntaxError:
+        return False
+    for node in ast.walk(tree):
+        if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "print"):
+            continue
+        for arg in node.args:
+            for sub in ast.walk(arg):
+                if isinstance(sub, ast.Attribute) and sub.attr == "text":
+                    return True
+                if isinstance(sub, ast.Call) and isinstance(sub.func, ast.Attribute) and sub.func.attr == "dumps":
+                    return True
+    return False
 
 
 def _env_float(name: str, default: float | None) -> float | None:
@@ -574,11 +594,15 @@ class KernelManager:
             if managed.pending_restore_notice is not None:
                 out["restored"] = managed.pending_restore_notice
                 managed.pending_restore_notice = None
-            if res.error is None and not res.timed_out and managed.style_hints_sent < 2:
-                managed.cells_since_style_hint += 1
-                if managed.cells_since_style_hint >= 3 and (hint := _compact_cell_hint(code)):
-                    managed.style_hints_sent += 1
-                    managed.cells_since_style_hint = 0
+            if res.error is None and not res.timed_out:
+                if managed.style_hints_sent < 2:
+                    managed.cells_since_style_hint += 1
+                    if managed.cells_since_style_hint >= 3 and (hint := _compact_cell_hint(code)):
+                        managed.style_hints_sent += 1
+                        managed.cells_since_style_hint = 0
+                        managed.style_repeats_since_hint = 0
+                        out["style_hint"] = hint
+                elif (hint := _compact_cell_hint(code)) and managed.should_emit_repeat_hint("style", first_immediate=0, every=5):
                     out["style_hint"] = hint
 
         if res.error is not None:
@@ -590,23 +614,24 @@ class KernelManager:
                     shown = ", ".join(str(name) for name in names[:6])
                     if len(names) > 6:
                         shown += ", ..."
-                    emit_import_hint = managed.import_hints_sent < 2
-                    if emit_import_hint:
-                        managed.import_hints_sent += 1
-                        managed.import_repeats_since_hint = 0
-                    else:
-                        managed.import_repeats_since_hint += 1
-                        if managed.import_repeats_since_hint >= 5:
-                            managed.import_hints_sent += 1
-                            managed.import_repeats_since_hint = 0
-                            emit_import_hint = True
-                    if emit_import_hint:
+                    if managed.should_emit_repeat_hint("import"):
                         tail = (
                             "Import only new names in later cells."
                             if payload.get("mixed")
                             else "Skip re-importing these in later cells."
                         )
                         out["import_hint"] = f"Redundant import (already in kernel): {shown}. {tail}"
+                    break
+            for frame in res.displays:
+                if frame.get(SUBPROCESS_HINT_MIME) is True:
+                    if managed.should_emit_repeat_hint("subprocess"):
+                        out["subprocess_hint"] = "Prefer await bash(...) for shell commands so guards, timeouts, and output caps apply."
+                    break
+            for frame in res.displays:
+                payload = frame.get(REREAD_HINT_MIME)
+                if isinstance(payload, dict) and isinstance(fname := payload.get("name"), str) and fname:
+                    if managed.should_emit_repeat_hint("reread"):
+                        out["reread_hint"] = f"Already read unchanged file ({fname}) in this kernel. Reuse the variable instead of re-reading."
                     break
         for frame in res.displays:
             hint = frame.get(REUSE_HINT_MIME)
@@ -617,6 +642,9 @@ class KernelManager:
         out = _output_receipt(out, res, self.data_dir / "overflow" / storage, self.max_output_chars)
         is_truncated = bool(out.get("truncated"))
         output_truncated = is_truncated and bool(out.get("output_truncated", True))
+        if output_truncated and res.error is None and not res.timed_out and _is_bulk_print(code):
+            if managed.should_emit_repeat_hint("overflow"):
+                out["overflow_hint"] = "Avoid printing full .text or json.dumps(...); print len, keys, or slices."
         details_truncated = is_truncated and bool(out.get("details_truncated", False))
 
         self._recorded_kernels.add(key)

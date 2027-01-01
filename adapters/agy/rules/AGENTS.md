@@ -8,7 +8,7 @@ Use `mcp_repl_py_run` for Python, paths, multi-file work, data, git, tests and b
 ## Prebound async calls
 
 - `read(path, offset=1, limit=2000)` → `.text`, `.lines` (number, text). `glob(pattern, path=None, limit=1000)` → `.paths`. `grep(pattern, path=None, include=None, limit=250)` → `.matches` (path, lineNumber, line).
-- `write(path, content)`, `edit(path, old_string, new_string)` or `edit(path, edits=[{"old": ..., "new": ...}])`. Inspect symbols with `repl.outline(target)` or `repl.read_symbol(path, name)`. `repl.read_many(paths_or_slices, limit=200)`, `repl.edit_many(edits, best_effort=False)` → `.files`, `.errors`. Use small unique anchors. On mismatch read the reported disk slice, rebuild failed hunks and retry. Never bypass snapshot or file-stamp guards. Avoid whole-file rewrites and repeated large targets.
+- `write(path, content)`, `edit(path, old_string, new_string)` or `edit(path, edits=[{"old": ..., "new": ...}])`. Inspect symbols with `repl.outline(target)` or `repl.read_symbol(path, name)`. `repl.read_many(paths_or_slices, limit=200)` → `.files` (`dict[path, result]`), `.errors` (`dict`). `repl.edit_many(edits, best_effort=False)` → `.files`, `.errors`. Use small unique anchors. On mismatch read the reported disk slice, rebuild failed hunks and retry. Never bypass snapshot or file-stamp guards. Avoid whole-file rewrites and repeated large targets.
 - `r = await bash(cmd, workdir=None, stdin=None, timeoutMs=None, env=None)` → `.ok`, `.exitCode`, `.stdout.text`, `.stderr.text`. Print `"ok"` or `r.summary()`/`r.errors()`. If spilled use `await repl.require_complete(r)`. Keep failures intact. Guards in `~/.config/python-repl/guards.json` redirect CLIs and protect paths and block bare `git add -A`/`.` in scoped mode.
 
 ## Skills and output
